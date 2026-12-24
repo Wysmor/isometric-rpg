@@ -1095,6 +1095,8 @@ Object.assign(LOOKS.Skeleton,{gait:{step:4.8,lift:1.7,toe:.3,base:-.2,bob:.2,swa
     if(race==='orc'){L.gait=Object.assign({},L.gait,{bob:0,give:0});L.run=Object.assign({},L.run,{bob:0,hop:0,level:1});L.feel=Object.assign({},L.feel,{nod:0})}
     if(['orc','ember','lizard'].includes(race))L.slimHips=.85; // narrower hips and leaner legs
     if(race==='ice'){L.beef=sex==='f'?1.1:1.16;L.smooth=1} // frost folk: heavy all over, with full joints
+    // frost women walk tall: on their slimmer trunk the men's forward lean reads as a slouch
+    if(race==='ice'&&sex==='f')L.gait=Object.assign({},L.gait,{lean:.3,give:.3});
     // ancient men drive harder than the women: barely any skip, more lean, pumping arms
     if(race==='ancient'&&sex==='m'){L.run=Object.assign({},L.run,{hop:.6,drive:3,reach:1.38,lean:3.2,bob:1,base:-.8,track:.8,out:2,sway:.45,twist:.34,roll:.05,arm:.92,fold:1.25,trail:0,cycle:3.4});L.feel={drag:.08,nod:.55}}
     // eldritch men stalk heavier than the women: wider set feet, more shoulder, a firmer footfall
