@@ -225,7 +225,8 @@ const WINDOWS=new Set(["39,19", "44,19", "39,30", "44,30", "34,23", "34,26", "49
 const BUILDINGS=[[22, 23, 29, 30], [34, 19, 49, 30], [20, 40, 26, 46], [30, 44, 36, 50], [40, 40, 46, 46]].map(([l,t,r,b])=>[l+PAD,t,r+PAD,b]); // left, top, right, bottom
 // The armoury fills the ground floor of the largest building: racks against the walls, chests about the floor
 const DECOR=new Map();
-const GATE=CAPE,VENDOR={x:33+PAD,y:49},START={x:33+PAD,y:38}; // you arrive in the middle of town, beside the well
+const GATE=CAPE,VENDOR={x:33+PAD,y:49},START={x:33+PAD,y:38}, // you arrive in the middle of town, beside the well
+  WAKE={x:GATE.x+1,y:GATE.y,dir:0}; // and come back from death on the portal's doorstep, facing away from it down the land bridge
 const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
 {const put=(x,y,o)=>DECOR.set((x+PAD)+','+y,Object.assign({x:x+PAD,y},o));
   // wall racks: [x, y, kind], grouped by the wall they stand against
@@ -786,12 +787,12 @@ function steer(){
 }
 const RESPAWN=3.5;let deadFor=0;
 function respawn(){
-  Object.assign(player,{hp:player.max,sta:player.sm,cd:0,atk:0,flash:0,dir:0,hurt:0,strike:null});
+  Object.assign(player,{hp:player.max,sta:player.sm,cd:0,atk:0,flash:0,dir:WAKE.dir,hurt:0,strike:null});
   for(const e of ents){e.angry=false;e.cd=0;
     // anything standing on the square is moved off it
-    if(e!==player&&e.hp>0&&e.x===START.x&&e.y===START.y){e.x=e.fx=START.x+2;e.y=e.fy=START.y}}
+    if(e!==player&&e.hp>0&&e.x===WAKE.x&&e.y===WAKE.y){e.x=e.fx=WAKE.x+2;e.y=e.fy=WAKE.y}}
   deadFor=0;attack=false;tap=null;held.clear();openDoors.clear();
-  travel(START.x,START.y,'You awaken beside the town well.');ui();
+  travel(WAKE.x,WAKE.y,'You awaken before the ancient portal.');ui();
 }
 function update(dt){
   swingDoors();
@@ -2789,30 +2790,32 @@ const MUSIC=(()=>{
   // ---- Where each is heard: the town's own reaches two squares beyond its outermost walls ----
   const edge=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...BUILDINGS.map(b=>b[i]))+(i<2?-2:2));
   const zone=(x,y)=>y>=120?'cave':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
-  const FADE=2.5,GAP=3; // seconds: for one track to go, the silence after it, and FADE again for the next to come
-  let quiet=GAP; // how long it has been silent
-  let ctx=null,master=null,epoch=0,playing=false,resting=0,on=recall('music')!==false,volume=recall('volume')??.6;
+  const FADE=2.5,GAP=1.5; // seconds: for one track to go, the silence after it, and FADE again for the next to come
+  const HOME=.3; // coming in from the wilds is quick, with no silence: the town is playing by the time you reach its walls
+  let quiet=GAP,outside=false; // how long it has been silent, and whether the player was last in the wilds
+  let ctx=null,master=null,playing=false,resting=0,on=recall('music')!==false,volume=recall('volume')??.6;
   const tracks={},ready={};let making=null;
   function settle(){ // fade out before going quiet, so nothing clicks
     if(!ctx)return;const live=on&&playing&&!document.hidden;clearTimeout(resting);
     master.gain.setTargetAtTime(live?volume*volume*1.6:0,ctx.currentTime,.08);
     if(live)ctx.resume();else resting=setTimeout(()=>ctx.suspend(),400);
   }
-  function begin(name){ // set a finished track running, silently, until the player is somewhere it belongs
+  function begin(name){ // a finished track waits, silent, until the player is somewhere it belongs
     if(!ctx||!ready[name]||tracks[name])return;
-    const buffer=ready[name],src=ctx.createBufferSource(),gain=ctx.createGain(),when=ctx.currentTime+.1;
-    gain.gain.value=0;src.buffer=buffer;src.loop=true;src.connect(gain);gain.connect(master);
-    src.start(when,(when-epoch)%buffer.duration); // all run off one clock
-    tracks[name]={gain,level:0};
+    const gain=ctx.createGain();gain.gain.value=0;gain.connect(master);tracks[name]={gain,level:0,src:null};
+  }
+  function halt(t,after=0){if(t.src)t.src.stop(ctx.currentTime+after);t.src=null}
+  function fromTheTop(name){ // every arrival hears the tune from its first bar
+    const t=tracks[name];halt(t);t.src=ctx.createBufferSource();t.src.buffer=ready[name];t.src.loop=true;t.src.connect(t.gain);t.src.start();
   }
   // written while the player is still choosing a character, so the town is ready to be heard on arrival
   const prepare=()=>making=making||(async()=>{for(const name in SCORES){ready[name]=await perform(SCORES[name]);begin(name)}})().catch(e=>console.warn('No music:',e));  document.addEventListener('visibilitychange',settle);if(on)setTimeout(prepare,300);
   return{zone,perform,SCORES,line,tracks,
     get on(){return on},get volume(){return volume},
     start(){
-      playing=true;quiet=GAP;for(const t of Object.values(tracks)){t.level=0;t.gain.gain.value=0}
+      playing=true;quiet=GAP;outside=false;for(const t of Object.values(tracks)){halt(t);t.level=0;t.gain.gain.value=0}
       if(!ctx){
-        ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);epoch=ctx.currentTime;
+        ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
         for(const name in ready)begin(name)}
       if(on)prepare();settle()},
     stop(){playing=false;settle()},
@@ -2820,11 +2823,16 @@ const MUSIC=(()=>{
     setVolume(v){volume=v;remember('volume',v);settle()},
     follow(dt){ // town and wilds take turns: one fades right out, and after a silence the other comes in. Caves cut in and out at once
       const here=zone(player.x,player.y),names=Object.keys(tracks),cut=here==='cave'||tracks.cave?.level>0;
+      if(here!=='town')outside=here==='wilds';
+      const homeward=outside&&here==='town',fade=homeward?HOME:FADE,gap=homeward?0:GAP;
       const others=names.some(n=>n!==here&&tracks[n].level),mine=tracks[here]?.level;
-      quiet=others?0:quiet+dt;const clear=cut||!others&&(mine>0||quiet>=GAP); // turning back mid-fade needs no silence
-      for(const name of names){const t=tracks[name],was=t.level,step=cut?1:dt/FADE;
+      quiet=others?0:quiet+dt;const clear=cut||!others&&(mine>0||quiet>=gap); // turning back mid-fade needs no silence
+      for(const name of names){const t=tracks[name],was=t.level,step=cut?1:dt/fade;
         t.level=name!==here?Math.max(0,was-step):clear?Math.min(1,was+step):was;
-        if(t.level!==was)t.gain.gain.setTargetAtTime(Math.sin(t.level*Math.PI/2),ctx.currentTime,cut?.004:.02)}
+        if(t.level===was)continue;
+        if(!was)fromTheTop(name);
+        t.gain.gain.setTargetAtTime(Math.sin(t.level*Math.PI/2),ctx.currentTime,cut?.004:.02);
+        if(!t.level)halt(t,.2)}
     }};
 })();
 const musicButton=()=>$('t-music').setAttribute('aria-pressed',MUSIC.on);
