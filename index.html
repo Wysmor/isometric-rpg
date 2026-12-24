@@ -32,7 +32,7 @@ button[aria-pressed=true]{border-style:inset;font-weight:bold}
 .slot svg{width:30px;height:30px}.slot span{font-size:8.5px;overflow:hidden;color:#6f6650;text-align:center;line-height:1.1}
 .hands{grid-column:1/-1;display:flex;justify-content:center;gap:18px;padding-top:2px}
 #bar{z-index:1000;position:sticky;bottom:0;margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px 6px calc(2px + env(safe-area-inset-bottom,0px));background:var(--panel);border:3px ridge var(--edge)}
-#bar .gap{width:14px}
+#bar .gap{width:14px}#volume{width:90px;margin:0 0 5px;accent-color:var(--edge)}
 #view{min-width:0}#game{position:relative}
 .grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.grip:active{cursor:grabbing}
 div.grip{background:#3a2a1a;color:#f0d78c;text-align:center;font-size:12px;letter-spacing:.04em;line-height:19px;border:2px ridge #a8955f}
@@ -102,7 +102,7 @@ legend{font-weight:bold;padding:0 4px}
 <section class="win" id="pack" aria-label="Backpack" hidden><h2 class="grip">Backpack</h2><div id="cells"></div></section>
 <section class="win" id="chest" aria-label="Armoury chest" hidden><h2 class="grip" id="chest-t">Chest</h2><button id="chest-x" type="button" aria-label="Close chest">&times;</button><div id="loot"></div><button id="chest-all" class="takeall" type="button">Take all</button></section>
 <section class="win" id="corpse" aria-label="Body" hidden><h2 class="grip" id="corpse-t">Body</h2><button id="corpse-x" type="button" aria-label="Close">&times;</button><div id="body"></div><button id="corpse-all" class="takeall" type="button">Take all</button></section>
-<section class="win" id="keys" aria-label="Keymapping" hidden><h2 class="grip">Keymapping</h2><h3>Move</h3><dl><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrows</dt><dd>Walk (hold two for diagonals)</dd><dt><kbd>Shift</kbd></dt><dd>Hold to sprint, tap to toggle</dd></dl><h3>Combat</h3><dl><dt>Left click</dt><dd>Target a creature</dd><dt><kbd>Q</kbd></dt><dd>Attack mode on or off</dd><dt><kbd>E</kbd></dt><dd>Search a body or open a chest (or click it)</dd><dt><kbd>Q</kbd> then click a foe</dt><dd>With a bow and arrows equipped, shoot (stand still, 2 to 14 tiles)</dd><dt>Walk into a door / double-click it</dt><dd>Open it</dd><dt>Double-click an item</dt><dd>Equip it from the backpack, or take it from a body or chest</dd><dt>Drag an item</dt><dd>Wear, carry or store it</dd><dt><kbd>T</kbd></dt><dd>Target protection on or off</dd><dt><kbd>1</kbd></dt><dd>Draw a carried dagger (again to put away)</dd><dt><kbd>2</kbd></dt><dd>Draw a carried broadsword (again to put away)</dd></dl><h3>Windows</h3><dl><dt><kbd>C</kbd></dt><dd>Character sheet</dd><dt><kbd>M</kbd></dt><dd>Minimap</dd><dt><kbd>B</kbd></dt><dd>Backpack</dd><dt><kbd>K</kbd></dt><dd>Keymapping</dd><dt>Drag title bar</dt><dd>Move a box</dd><dt>Drag edge arrows</dt><dd>Stretch a box</dd><dt>Drag corners</dt><dd>Zoom the game or minimap</dd></dl></section>
+<section class="win" id="keys" aria-label="Keymapping" hidden><h2 class="grip">Keymapping</h2><h3>Move</h3><dl><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrows</dt><dd>Walk (hold two for diagonals)</dd><dt><kbd>Shift</kbd></dt><dd>Hold to sprint, tap to toggle</dd></dl><h3>Combat</h3><dl><dt>Left click</dt><dd>Target a creature</dd><dt><kbd>Q</kbd></dt><dd>Attack mode on or off</dd><dt><kbd>E</kbd></dt><dd>Search a body or open a chest (or click it)</dd><dt><kbd>Q</kbd> then click a foe</dt><dd>With a bow and arrows equipped, shoot (stand still, 2 to 14 tiles)</dd><dt>Walk into a door / double-click it</dt><dd>Open it</dd><dt>Double-click an item</dt><dd>Equip it from the backpack, or take it from a body or chest</dd><dt>Drag an item</dt><dd>Wear, carry or store it</dd><dt><kbd>T</kbd></dt><dd>Target protection on or off</dd><dt><kbd>1</kbd></dt><dd>Draw a carried dagger (again to put away)</dd><dt><kbd>2</kbd></dt><dd>Draw a carried broadsword (again to put away)</dd></dl><h3>Windows</h3><dl><dt><kbd>C</kbd></dt><dd>Character sheet</dd><dt><kbd>M</kbd></dt><dd>Minimap</dd><dt><kbd>B</kbd></dt><dd>Backpack</dd><dt><kbd>K</kbd></dt><dd>Keymapping</dd><dt><kbd>N</kbd></dt><dd>Music on or off</dd><dt>Drag title bar</dt><dd>Move a box</dd><dt>Drag edge arrows</dt><dd>Stretch a box</dd><dt>Drag corners</dt><dd>Zoom the game or minimap</dd></dl></section>
 </div>
 <aside id="side">
 <div class="win" id="w-map"><div class="grip">Minimap</div><canvas id="mm" width="440" height="300" aria-label="Minimap"></canvas></div>
@@ -126,6 +126,7 @@ legend{font-weight:bold;padding:0 4px}
 <button id="t-sheet" aria-pressed="true">Character (C)</button><button id="t-map" aria-pressed="true">Minimap (M)</button><button id="t-pack" aria-pressed="false">Backpack (B)</button>
 <button id="t-new">New character</button>
 <button id="t-keys" aria-pressed="false">Keymapping (K)</button>
+<button id="t-music" aria-pressed="true">Music (N)</button><input id="volume" type="range" min="0" max="100" aria-label="Music volume" title="Music volume">
 </nav>
 </main>
 <script>
@@ -2615,15 +2616,224 @@ addEventListener('keydown',e=>{
     setTimeout(()=>{if(shiftAt===at&&!sprintOn&&!spent)log('You are sprinting.')},SPRINT.tapMs);return}
   const k={Digit1:'1',Digit2:'2'}[e.code]||e.key.toLowerCase(); // Shift must not change the weapon keys
   if(k==='e'){const c=nearChest(),b=nearBody();if(corpse)showBody(null);else if(openBox)showChest(null);else if(b&&(!c||flat(player,b)<flat(player,c)))showBody(b);else if(c)useChest(c)}
-  if(k==='escape'){showChest(false);showBody(null)}if(k==='k')toggleKeys();if(k==='c')toggleSheet();if(k==='b')togglePack();if(k==='m')toggleMap();if(k==='q')toggleAttack();if(k==='t')toggleProtect();if(k==='1'||k==='2')equip(+k);
+  if(k==='escape'){showChest(false);showBody(null)}if(k==='n')toggleMusic();if(k==='k')toggleKeys();if(k==='c')toggleSheet();if(k==='b')togglePack();if(k==='m')toggleMap();if(k==='q')toggleAttack();if(k==='t')toggleProtect();if(k==='1'||k==='2')equip(+k);
 });
 $('chest-x').onclick=()=>showChest(null);$('chest-all').onclick=()=>takeAll('stash');$('corpse-all').onclick=()=>takeAll('corpse');$('corpse-x').onclick=()=>showBody(null);
 for(let i=0;i<CORPSE_SLOTS;i++)$('body').append(document.createElement('div'));
 for(let i=0;i<20;i++){const d=document.createElement('div');d.title='Empty';$('loot').append(d)}
 $('t-keys').onclick=toggleKeys;$('t-pack').onclick=togglePack;$('t-sheet').onclick=toggleSheet;$('t-map').onclick=toggleMap;
+// ---- Music: three original loops in the manner of the General MIDI scores of old online RPGs ----
+// Each is written out below as note lines, one per instrument, and played into a buffer by a small built-in sound set.
+// Only one is ever heard at a time.
+const MUSIC=(()=>{
+  const RATE=32000,TAIL=5,STEP_IN={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+  const pitch=n=>{const [,l,s,o]=/^([a-g])([#b]?)(\d)$/.exec(n);return 12*(+o+1)+STEP_IN[l]+(s==='#'?1:s==='b'?-1:0)};
+  const hz=m=>440*2**((m-69)/12);
+  // "g4:2 a4 -:3" is a G for two steps, an A for one, three steps of rest; | only marks the bars
+  const line=text=>{let at=0;const out=[];for(const w of text.split(/[\s|]+/).filter(Boolean)){
+    const [n,d]=w.split(':'),len=+(d||1);if(n!=='-')out.push({at,len,m:pitch(n)});at+=len}out.size=at;return out};
+  const chord=n=>{const [,l,s,minor]=/^([A-G])([#b]?)(m?)$/.exec(n);return{root:pitch(l.toLowerCase()+s+'2'),third:minor?3:4}};
+  // one entry per bar; "C/D" changes chord halfway through
+  const chords=(text,bar)=>text.trim().split(/\s+/).flatMap((b,i)=>b.split('/').map((n,j,all)=>({at:i*bar+j*bar/all.length,len:bar/all.length,...chord(n)})));
+
+  // ---- The sound set ----
+  let grit=1;const rnd=()=>(grit=grit*48271%2147483647)/1073741823.5-1; // the same noise every time
+  function sounds(o,strung){
+    const buffer=(secs,fn,ch=1)=>{const b=o.createBuffer(ch,Math.ceil(secs*RATE),RATE);for(let c=0;c<ch;c++)fn(b.getChannelData(c));return b};
+    if(!strung.has('hiss'))strung.set('hiss',buffer(3,d=>{for(let i=0;i<d.length;i++)d[i]=rnd()}));const hiss=strung.get('hiss');
+    const gain=(v,out)=>{const x=o.createGain();x.gain.value=v;x.connect(out);return x};
+    const filter=(type,f,q,out,db)=>{const x=o.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;if(db)x.gain.value=db;x.connect(out);return x};
+    const env=(t,d,rise,fall,v,out)=>{const x=gain(0,out),top=Math.max(d,rise);x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(v,t+rise);
+      x.gain.setValueAtTime(v,t+top);x.gain.linearRampToValueAtTime(0,t+top+fall);return x};
+    const ping=(t,d,v,out)=>{const x=gain(0,out);x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(v,t+.003);x.gain.exponentialRampToValueAtTime(v*.001,t+d);return x};
+    const osc=(type,f,t,end,out,cents=0)=>{const x=o.createOscillator();if(typeof type==='string')x.type=type;else x.setPeriodicWave(type);
+      x.frequency.value=f;x.detune.value=cents;x.connect(out);x.start(t);x.stop(end);return x};
+    const noise=(t,end,out)=>{const x=o.createBufferSource();x.buffer=hiss;x.loop=true;x.connect(out);x.start(t,t*.37%2);x.stop(end)};
+    const vibrato=(xs,t,end,rate,cents,wait)=>{const g=o.createGain();g.gain.setValueAtTime(0,t);g.gain.setValueAtTime(0,t+wait);g.gain.linearRampToValueAtTime(cents,t+wait+.25);
+      osc('sine',rate,t,end,g);for(const x of xs)g.connect(x.detune)};
+    const wave=h=>o.createPeriodicWave(new Float32Array(h.length+1),new Float32Array([0,...h]));
+    const REED=wave([1,.42,.36,.16,.12,.05]),PIPES=wave([1,.55,.4,.35,0,.22,0,.18,0,0,0,.08]),FLUTE=wave([1,.28,.12,.04]),BOW=wave([1,.4,.24,.12,.07,.04]);
+    // plucked strings: a burst of noise running round a tuned loop, duller each time
+    const string=(f,bright,ring)=>{
+      const key=[f.toFixed(2),bright,ring].join();if(strung.has(key))return strung.get(key);
+      const b=buffer(ring,d=>{
+        const p=RATE/f-.5,n=Math.floor(p-.1),fr=p-n,c=(1-fr)/(1+fr),loop=new Float32Array(n),keep=.001**(1/(f*ring));
+        let low=0,mean=0;for(let i=0;i<n;i++){low+=(rnd()-low)*bright;loop[i]=low;mean+=low/n}
+        let top=0;for(let i=0;i<n;i++){loop[i]-=mean;top=Math.max(top,Math.abs(loop[i]))}
+        let last=0,pi=0,po=0;for(let i=0,k=0;i<d.length;i++){const x=loop[k]/top;d[i]=x*Math.min(1,(d.length-i)/800);
+          const y=keep*.5*(x+last);last=x;po=c*y+pi-c*po;pi=y;loop[k]=po*top;k=k+1===n?0:k+1}});
+      strung.set(key,b);return b};
+    const pluck=(bright,ring)=>(t,d,m,v,out)=>{const x=o.createBufferSource();x.buffer=string(hz(m),bright,ring);x.connect(gain(v,out));x.start(t)};
+    return{buffer,gain,filter,
+      harp:pluck(.28,3.4),psaltery:pluck(.5,2.6),harpsichord:pluck(.95,2.2),
+      // a rounded fiddle with next to no tremble in it
+      softfiddle(t,d,m,v,out){const end=t+d+.2,x=osc(BOW,hz(m),t,end,filter('lowpass',1700,.4,env(t,d,.09,.14,v*.5,out)));vibrato([x],t,end,4.6,2.5,.4)},
+      // the chanter never stops for breath, so notes are parted by a quick flick of the finger above
+      pipes(t,d,m,v,out){const end=t+d+.05,x=osc(REED,hz(m),t,end,filter('lowpass',2200,.4,env(t,d,.045,.09,v*.5,out)));vibrato([x],t,end,4.7,6,.3);
+        x.frequency.setValueAtTime(hz(m+2),t);x.frequency.setValueAtTime(hz(m),t+.038)},
+      drone(t,d,m,v,out){osc(REED,hz(m),t,t+d+.9,filter('lowpass',520,.4,env(t,d,.8,.8,v*.4,out)))},
+      flute(t,d,m,v,out){const end=t+d+.2,e=env(t,d,.055,.12,v*.6,out),x=osc(FLUTE,hz(m),t,end,e);vibrato([x],t,end,4.9,11,.2);noise(t,end,filter('bandpass',hz(m)*2,3,env(t,.05,.03,.12,v*.13,out)))},
+      choir(t,d,m,v,out){const end=t+d+1,e=env(t,d,.4,.8,v*.95,out),mouth=o.createGain(),xs=[-8,0,7].map(c=>osc('sawtooth',hz(m),t,end,mouth,c));
+        for(const [f,q,a] of [[560,5,.8],[980,8,.45],[2500,10,.14]])mouth.connect(filter('bandpass',f,q,gain(a,e)));mouth.connect(filter('lowpass',420,.5,gain(.22,e)));vibrato(xs,t,end,4.4,10,.5)},
+      organ(t,d,m,v,out){const e=filter('lowpass',1700,.4,env(t,d,.12,.5,v*.3,out));for(const c of [-4,4])osc(PIPES,hz(m),t,t+d+.6,e,c)},
+      bell(t,d,m,v,out){for(const [r,a,l] of [[.5,.3,4.5],[1,.5,3.6],[1.19,.22,2.6],[2,.26,2],[2.74,.14,1.3],[4.07,.07,.7]])osc('sine',hz(m)*r,t,t+l,ping(t,l,v*a,out))},
+      frame(t,d,m,v,out){const x=osc('sine',hz(m)*1.6,t,t+.4,ping(t,.38,v,out));x.frequency.setValueAtTime(hz(m)*1.6,t);x.frequency.exponentialRampToValueAtTime(hz(m),t+.07);noise(t,t+.06,filter('bandpass',900,.8,ping(t,.05,v*.5,out)))},
+      timpani(t,d,m,v,out){const x=osc('sine',hz(m)*1.15,t,t+2.2,ping(t,2.2,v,out));x.frequency.setValueAtTime(hz(m)*1.15,t);x.frequency.exponentialRampToValueAtTime(hz(m),t+.09);osc('sine',hz(m)*1.5,t,t+1,ping(t,1,v*.35,out));noise(t,t+.12,filter('lowpass',500,.6,ping(t,.12,v*.8,out)))},
+      tambourine(t,d,m,v,out){noise(t,t+.13,filter('highpass',6500,.7,ping(t,.12,v,out)))},
+      block(t,d,m,v,out){osc('sine',hz(m),t,t+.1,ping(t,.09,v,out));osc('sine',hz(m)*1.52,t,t+.07,ping(t,.05,v*.5,out))},
+      drip(t,d,m,v,out){const x=osc('sine',hz(m),t,t+.16,ping(t,.14,v,out));x.frequency.setValueAtTime(hz(m)*.7,t);x.frequency.exponentialRampToValueAtTime(hz(m),t+.05)},
+      wind(t,d,m,v,out){const f=filter('bandpass',330,2.2,env(t,d,TAIL-1,TAIL-1,v,out)),l=o.createGain();l.gain.value=130;l.connect(f.frequency);osc('sine',2/d,t,t+d+TAIL,l);noise(t,t+d+TAIL,f)}};
+  }
+
+  // ---- The scores ----
+  // Town: an estampie, the old street dance, on G with a flat seventh. Recorder and smallpipes carry all of it over
+  // open fifths and a drone; a psaltery and a fiddle only fill in behind them.
+  const dance='g4:2 a4 b4:2 d5 | c5:2 b4 a4:3 | b4:2 c5 d5:2 b4 | a4:5 - | d5:2 e5 f5:2 d5 | e5:2 d5 c5:2 b4 | a4:2 g4 f4:2 a4 | g4:5 -',
+    town={step:.18,bar:6,bars:48,room:2.4,play(p){
+      const A='G F G Dm Dm C F G',B='G G F Dm G C F G',C='C G F G C F Dm G',all=chords([A,A,B,B,C,C].join(' '),6);
+      const square='g4 a4 b4 d5:2 b4 | c5:2 b4 g4:3 | a4 g4 f4 a4:2 c5 | d5:2 c5 a4:3 | b4:2 c5 d5:2 b4 | e5:2 d5 c5:2 g4 | a4:2 g4 f4:2 a4 | g4:5 -',
+        hearth='e5:3 d5:2 c5 | d5:3 b4:3 | c5:2 b4 a4:2 g4 | b4:2 a4 g4:3 | c5:2 d5 e5:2 g5 | f5:2 e5 c5:3 | d5:2 c5 a4:2 f4 | g4:5 -',
+        low='e4:3 d4:2 c4 | d4:3 b3:3 | c4:2 b3 a3:2 g3 | b3:2 a3 g3:3 | c4:2 d4 e4:2 g4 | f4:2 e4 c4:3 | d4:2 c4 a3:2 f3 | g3:5 -';
+      // the market: recorder alone, then again with the pipes moving in fourths and fifths beneath it
+      p('flute',-.1,.62,.35,dance+'|'+dance);p('softfiddle',-.3,.09,.4,dance,8);
+      p('pipes',.2,.55,.4,'d4:3 g4:3 | g4:3 f4:3 | g4:3 g4:3 | d4:5 - | a4:3 a4:3 | g4:3 g4:3 | f4:3 c4:3 | d4:5 -',8);
+      // the square: pipes in front, the recorder answering above them the second time
+      p('pipes',.15,.95,.4,square+'|'+square,16);
+      p('flute',-.2,.36,.4,'d5:3 g5:3 | e5:3 d5:3 | c5:3 f5:3 | f5:3 d5:3 | d5:3 g5:3 | g5:3 e5:3 | f5:3 c5:3 | d5:5 -',24);
+      // home: a gentle recorder air, then recorder and pipes together an octave apart
+      p('flute',-.1,.55,.45,hearth+'|'+hearth,32);p('pipes',.2,.58,.45,low,40);
+      p('softfiddle',-.3,.08,.45,'g4:6 | g4:6 | f4:6 | g4:6 | g4:6 | a4:6 | f4:6 | d4:6',32);
+      p('drone',.05,.1,.35,[{at:0,len:144,m:50},{at:0,len:144,m:55}],8);
+      const pluck=[];for(const c of all)for(const [i,n] of [[0,12],[2,19],[3,24],[5,19]])pluck.push({at:c.at+i,len:1,m:c.root+n,v:i%3?.6:1});
+      p('psaltery',.35,.26,.4,pluck);
+      const beat=(name,pan,vol,m,bars,at)=>p(name,pan,vol,.15,bars.flatMap(b=>at.map(([s,v])=>({at:b*6+s,len:1,m,v}))));
+      const span=(a,b,by=1)=>Array.from({length:(b-a)/by},(_,i)=>a+i*by);
+      beat('frame',-.1,.2,45,[...span(0,8),...span(32,48)],[[0,1],[3,.5]]);              // a tabor, light on its feet
+      beat('frame',-.1,.27,45,span(8,32),[[0,1],[2,.4],[3,.7],[5,.45]]);
+      beat('tambourine',.4,.08,60,span(8,32),[[3,1],[5,.4]]);
+      beat('block',.5,.04,91,span(17,32,2),[[3,1],[5,.6]]);             // a smith at work, a street or two away
+    }},
+  // Wilds: a slow air on A with the raised sixth, in the lilt of the old green-countryside ballads but its own tune.
+  // Recorder first, pipes across the valley, a light harp in open fifths and a drone like wind over grass.
+    wilds={step:.4,bar:6,bars:32,room:2.8,play(p){
+      const A='Am G Am Em C G F/G Am',B='C G Am Em C G Am/G Am',all=chords([A,A,B,A].join(' '),6);
+      const air='a4:2 e5 e5:1.5 d5:.5 c5 | b4:2 d5 g4:3 | c5:2 e5 a5:1.5 g5:.5 e5 | g5:2 f#5 e5:3 | e5:2 g5 a5:1.5 g5:.5 e5 | d5:2 e5 b4:2 g4 | a4:1.5 b4:.5 c5 b4:2 g4 | a4:5 -';
+      // the air alone, then with the pipes moving in fourths and fifths below
+      p('flute',-.1,.6,.45,air+'|'+air);p('softfiddle',-.3,.07,.5,air,8);
+      p('pipes',.25,.54,.55,'e4:3 a4:3 | g4:3 d4:3 | e4:3 a4:3 | b4:3 e4:3 | g4:3 g4:3 | g4:3 d4:3 | f4:3 d4:3 | e4:5 -',8);
+      // the pipes answer with the second strain, the recorder floating over them
+      p('pipes',.2,.8,.5,'g4:3 g4:1.5 f#4:.5 e4 | d4:2 b3 g3:3 | a3:2 c4 e4:2 c4 | b3:2 g3 b3:3 | g4:3 a4:1.5 g4:.5 e4 | d4:2 g4 b4:3 | a4:1.5 g4:.5 e4 d4:2 b3 | a3:5 -',16);
+      p('flute',-.2,.28,.55,'e5:3 g5:3 | g5:3 d5:3 | e5:3 a5:3 | g5:3 e5:3 | g5:3 e5:3 | d5:3 g5:3 | e5:3 d5:3 | e5:5 -',16);
+      // open country: only the harp, with recorder and pipes calling to each other from far off
+      p('flute',-.35,.52,.7,'-:12 | e5:1 g5 a5:4 | -:12 | b5:1 a5 g5:4 | -:12',24);
+      p('pipes',.4,.52,.75,'-:18 | b3:1 d4 e4:4 | -:12 | a3:1.5 b3:.5 c4 b3:2 g3 | a3:5 -',24);
+      p('drone',0,.1,.5,[0,48,96,144].flatMap(at=>[45,52].map(m=>({at,len:52,m}))));
+      const harp=[];for(const c of all)[12,19,24,31,24,19].slice(0,c.len).forEach((n,i)=>harp.push({at:c.at+i,len:2,m:c.root+n,v:i%3?.6:1}));
+      p('harp',.3,.34,.45,harp);
+      p('frame',-.1,.11,.3,Array.from({length:16},(_,b)=>[{at:b*6,len:1,m:45,v:1},{at:b*6+3,len:1,m:45,v:.4}]).flat(),8); // a walking pace
+    }},
+  // Cave: dungeon synth as a buried plainchant on D, where the flat second (E flat) never lets it settle. Voices and organ
+  // move in bare fourths and fifths; the pipes and recorder of the world above come back hollow.
+    cave={step:.4,bar:8,bars:24,room:4.4,play(p){
+      const A='Dm Dm Bb Cm Dm Eb Cm Dm',B='Dm Eb Dm Eb Bb Gm Eb Dm',all=chords([A,B,A].join(' '),8);
+      const chant='d5:4 f5:2 eb5:2 | d5:3 c5 d5:2 a4:2 | bb4:4 d5:2 f5:2 | eb5:2 d5:2 c5:4 | a5:4 g5:2 f5:2 | eb5:4 g5:2 bb4:2 | c5:2 d5:2 eb5:2 c5:2 | d5:8',
+        under='a4:4 c5:2 bb4:2 | a4:3 g4 a4:2 d4:2 | f4:4 a4:2 c5:2 | bb4:2 a4:2 g4:4 | d5:4 d5:2 c5:2 | bb4:4 d5:2 f4:2 | g4:2 a4:2 bb4:2 g4:2 | a4:8',
+        below='d4:4 f4:2 eb4:2 | d4:3 c4 d4:2 a3:2 | bb3:4 d4:2 f4:2 | eb4:2 d4:2 c4:4 | a4:4 g4:2 f4:2 | eb4:4 g4:2 bb3:2 | c4:2 d4:2 eb4:2 c4:2 | d4:8',
+        toll='d5:3 a4 ab4:4 | bb4:3 g4 eb5:4 | f5:3 e5 d5:4 | eb5:3 d5 bb4:4 | d5:2 f5:2 bb5:4 | a5 bb5 g5:2 d5:4 | g5:2 eb5:2 bb4:2 g4:2 | a4:8';
+      p('choir',-.15,.46,.55,chant);p('choir',.15,.32,.55,under);              // the monks, or what is left of them
+      p('bell',.25,.34,.55,toll,8);                                           // then the bell, with pipes below it
+      p('pipes',-.2,.5,.65,'d4:6 -:2 | eb4:6 -:2 | f4:4 d4:4 | eb4:6 -:2 | d4:4 f4:4 | g4:4 d4:4 | eb4:4 bb3:4 | a3:7 -',8);
+      p('flute',.45,.24,.95,'-:8 | -:4 g5 f5 eb5:2 | -:8 | -:4 bb5 a5 g5:2 | -:8 | -:4 bb5 a5 g5:2 | -:8 | -:4 eb5 d5 a4:2',8);
+      p('choir',-.15,.46,.55,chant,16);p('organ',.2,.3,.45,under,16);p('pipes',.1,.46,.5,below,16); // and all of it together
+      const figure=[],low=[],pad=[];
+      for(const c of all){
+        if(c.at<64||c.at>=128)[0,7,12,19,12,7,12,7].forEach((n,i)=>figure.push({at:c.at+i,len:1,m:c.root+24+n,v:i%4?.55:1}));
+        low.push({at:c.at,len:8,m:c.root-12},{at:c.at,len:8,m:c.root});
+        for(const n of [12,19])pad.push({at:c.at,len:8,m:c.root+n})}
+      p('harpsichord',.35,.17,.5,figure);p('organ',0,.26,.3,low);p('choir',0,.13,.6,pad);
+      p('drone',0,.11,.4,[0,64,128].flatMap(at=>[50,57].map(m=>({at,len:69,m}))));
+      p('timpani',-.1,.46,.45,all.flatMap((c,i)=>i%2?[{at:c.at+6,len:1,m:38,v:.45},{at:c.at+7,len:1,m:38,v:.6}]:[{at:c.at,len:2,m:38,v:1}]));
+      p('block',-.45,.1,.6,[2,5,9,11,13,18,21].flatMap(b=>[[5,1],[5.25,.6],[5.5,.8],[6.5,.5]].map(([s,v],i)=>({at:b*8+s,len:1,m:84+i*2%5,v})))); // bones, shifting
+      p('drip',.6,.09,.9,[13,41,58,77,83,104,121,150,171].map((at,i)=>({at:at+.4,len:1,m:88+i*5%9})));
+      p('wind',0,.5,.2,[{at:0,len:204,m:60}]);
+    }};
+  const SCORES={town,wilds,cave};
+
+  // Play a score into a buffer, a few bars at a time (far quicker than all at once). What still rings after the last
+  // bar is laid over the first, so the loop has no seam.
+  const PIECE=4,loan=new OfflineAudioContext(2,1,RATE);
+  async function perform(score){
+    const secs=score.bars*score.bar*score.step,len=Math.round(secs*RATE),out=loan.createBuffer(2,len,RATE),pieces=new Map(),strung=new Map();
+    score.play((name,pan,vol,send,notes,bar=0)=>{
+      for(const n of typeof notes==='string'?line(notes):notes){
+        const at=(bar*score.bar+n.at)*score.step,dur=n.len*score.step*.94,k=Math.floor(at/PIECE),list=pieces.get(k)||[];
+        list.push({name,pan,send,at:at-k*PIECE,dur,m:n.m,v:vol*(n.v||(n.at%3?.88:1))});pieces.set(k,list)}
+    });
+    let hallSound=null;
+    for(const [k,list] of pieces){
+      const o=new OfflineAudioContext(2,Math.ceil((Math.max(...list.map(n=>n.at+n.dur))+TAIL)*RATE),RATE),S=sounds(o,strung),hall=o.createConvolver(),places=new Map();
+      hallSound=hallSound||S.buffer(score.room,d=>{let low=0;for(let i=0;i<d.length;i++){low+=(rnd()-low)*.45;d[i]=low*(1-i/d.length)**3}},2);
+      hall.buffer=hallSound;hall.connect(o.destination);
+      for(const n of list){
+        const key=n.pan+','+n.send;let place=places.get(key);
+        if(!place){place=o.createStereoPanner();place.pan.value=n.pan;place.connect(o.destination);place.connect(S.gain(n.send*1.6,hall));places.set(key,place)}
+        S[n.name](n.at,n.dur,n.m,n.v,place)}
+      const raw=await o.startRendering(),from=Math.round(k*PIECE*RATE);
+      for(let c=0;c<2;c++){const a=raw.getChannelData(c),b=out.getChannelData(c);for(let i=0;i<a.length;i++)b[(from+i)%len]+=a[i]}
+    }
+    let sum=0,top=0;for(let c=0;c<2;c++)for(const v of out.getChannelData(c)){sum+=v*v;top=Math.max(top,Math.abs(v))}
+    const k=Math.min(.12/Math.sqrt(sum/len/2),.95/top); // all three equally loud
+    for(let c=0;c<2;c++){const b=out.getChannelData(c);for(let i=0;i<len;i++)b[i]*=k}
+    return out;
+  }
+  // ---- Where each is heard: the town's own reaches two squares beyond its outermost walls ----
+  const edge=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...BUILDINGS.map(b=>b[i]))+(i<2?-2:2));
+  const zone=(x,y)=>y>=120?'cave':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
+  const FADE=2.5,GAP=3; // seconds: for one track to go, the silence after it, and FADE again for the next to come
+  let quiet=GAP; // how long it has been silent
+  let ctx=null,master=null,epoch=0,playing=false,resting=0,on=recall('music')!==false,volume=recall('volume')??.6;
+  const tracks={},ready={};let making=null;
+  function settle(){ // fade out before going quiet, so nothing clicks
+    if(!ctx)return;const live=on&&playing&&!document.hidden;clearTimeout(resting);
+    master.gain.setTargetAtTime(live?volume*volume*1.6:0,ctx.currentTime,.08);
+    if(live)ctx.resume();else resting=setTimeout(()=>ctx.suspend(),400);
+  }
+  function begin(name){ // set a finished track running, silently, until the player is somewhere it belongs
+    if(!ctx||!ready[name]||tracks[name])return;
+    const buffer=ready[name],src=ctx.createBufferSource(),gain=ctx.createGain(),when=ctx.currentTime+.1;
+    gain.gain.value=0;src.buffer=buffer;src.loop=true;src.connect(gain);gain.connect(master);
+    src.start(when,(when-epoch)%buffer.duration); // all run off one clock
+    tracks[name]={gain,level:0};
+  }
+  // written while the player is still choosing a character, so the town is ready to be heard on arrival
+  const prepare=()=>making=making||(async()=>{for(const name in SCORES){ready[name]=await perform(SCORES[name]);begin(name)}})().catch(e=>console.warn('No music:',e));  document.addEventListener('visibilitychange',settle);if(on)setTimeout(prepare,300);
+  return{zone,perform,SCORES,line,tracks,
+    get on(){return on},get volume(){return volume},
+    start(){
+      playing=true;quiet=GAP;for(const t of Object.values(tracks)){t.level=0;t.gain.gain.value=0}
+      if(!ctx){
+        ctx=new AudioContext();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);epoch=ctx.currentTime;
+        for(const name in ready)begin(name)}
+      if(on)prepare();settle()},
+    stop(){playing=false;settle()},
+    toggle(){on=!on;remember('music',on);if(on)prepare();settle()},
+    setVolume(v){volume=v;remember('volume',v);settle()},
+    follow(dt){ // town and wilds take turns: one fades right out, and after a silence the other comes in. Caves cut in and out at once
+      const here=zone(player.x,player.y),names=Object.keys(tracks),cut=here==='cave'||tracks.cave?.level>0;
+      const others=names.some(n=>n!==here&&tracks[n].level),mine=tracks[here]?.level;
+      quiet=others?0:quiet+dt;const clear=cut||!others&&(mine>0||quiet>=GAP); // turning back mid-fade needs no silence
+      for(const name of names){const t=tracks[name],was=t.level,step=cut?1:dt/FADE;
+        t.level=name!==here?Math.max(0,was-step):clear?Math.min(1,was+step):was;
+        if(t.level!==was)t.gain.gain.setTargetAtTime(Math.sin(t.level*Math.PI/2),ctx.currentTime,cut?.004:.02)}
+    }};
+})();
+const musicButton=()=>$('t-music').setAttribute('aria-pressed',MUSIC.on);
+const toggleMusic=()=>{MUSIC.toggle();musicButton()};
+musicButton();$('t-music').onclick=toggleMusic;$('volume').value=MUSIC.volume*100;
+$('volume').oninput=e=>MUSIC.setVolume(e.target.value/100);$('volume').onchange=e=>e.target.blur();
 function loop(t){if(!started)return; // back at the race picker
   const dt=Math.max(0,Math.min(.05,(t-last)/1000||0)); // a frame stamp can predate the click that started us
-  last=t;update(dt);draw();hud();frameId=requestAnimationFrame(loop)}
+  last=t;update(dt);MUSIC.follow(dt);draw();hud();frameId=requestAnimationFrame(loop)}
 // ---- Race picking: the world is only entered once a character is chosen ----
 let picked=null,frameId=0;
 for(const [race,label] of RACES){
@@ -2642,7 +2852,7 @@ for(const [race,label] of RACES){
 }
 // Leave the world and pick again; entering afterwards starts a fresh character
 $('t-new').onclick=()=>{
-  started=false;picked=null;held.clear();tap=null;document.activeElement.blur();
+  MUSIC.stop();started=false;picked=null;held.clear();tap=null;document.activeElement.blur();
   cancelAnimationFrame(frameId);
   for(const b of $('races').querySelectorAll('button'))b.setAttribute('aria-pressed','false');
   $('enter').disabled=true;$('enter').textContent='Select a character';
@@ -2651,7 +2861,7 @@ $('t-new').onclick=()=>{
 };
 $('enter').onclick=()=>{
   if(!picked||started)return;
-  chosen=picked;started=true;document.activeElement.blur();
+  chosen=picked;started=true;document.activeElement.blur();MUSIC.start();
   $('choose').hidden=true;$('game').hidden=false;$('bar').hidden=false;
   $('log').replaceChildren();restoreLayout();reset();last=performance.now();frameId=requestAnimationFrame(loop);
   scrollTo(0,0);
