@@ -882,10 +882,10 @@ const HUMAN_RUN={reach:1.18,kick:.82,drive:3,lean:1.9,bob:1.15,base:-.35,sway:.2
   ELF_RUN={reach:1.14,kick:0.48,lean:3.6,bob:0.42,base:-.7,sway:.25,twist:.15,roll:.05,arm:0.3,fold:0.42,trail:.45,out:1.2,track:.35,cycle:2.95},
   RACE_RUN={human:HUMAN_RUN,
     ancient:{reach:1.34,kick:.92,drive:2.8,hop:2,lean:2,bob:.85,base:-.2,sway:.25,twist:.24,roll:.05,arm:.66,fold:.95,trail:.3,out:1.45,track:.32,cycle:3.7}, // bounding
-    eldritch:{reach:1.45,kick:.66,drive:1.6,hop:.5,lean:4.8,bob:.35,base:-3.5,sway:.2,twist:.14,roll:.02,arm:.4,fold:.5,trail:0,out:1.5,track:.4,cycle:3.3,stalk:1,duck:.7,pump:.3}, // long, low, quick strides
+    eldritch:{reach:1.42,kick:.82,drive:2.4,hop:.9,lean:4.7,bob:.55,base:-2.8,sway:.2,twist:.2,roll:.035,arm:.44,fold:1,trail:.35,out:1.5,track:.4,cycle:3.3,duck:2.1}, // the ancient elves' flowing stride, sunk low like an assassin: head down, arms tucked and trailing
     dwarf:{reach:.76,kick:0.42,lean:3.8,bob:0.8,base:-1.2,sway:1.05,twist:.26,roll:.09,arm:0.52,fold:0.7,trail:0,out:2.2,track:1.3,cycle:1.9},
     ice:{reach:1.22,kick:.58,lean:0,bob:1.15,base:-.35,sway:.6,twist:.32,roll:.06,arm:.6,fold:.6,trail:0,out:2.3,track:1.15,cycle:2.9},
-    ember:{reach:1.16,kick:0.68,lean:8.2,bob:0.9,base:-2.3,sway:.85,twist:.48,roll:.08,arm:0.76,fold:0.88,trail:0,out:3.1,track:1.3,cycle:2.75},
+    ember:{reach:1.16,kick:0.68,lean:3.4,bob:0.9,base:-2.3,sway:.85,twist:.48,roll:.08,arm:0.76,fold:0.88,trail:0,out:3.1,track:1.3,cycle:2.75},
     orc:{reach:.95,kick:.66,lean:6.6,bob:1.5,base:-2.4,sway:1.7,twist:.28,roll:.15,arm:.66,fold:.72,trail:0,out:3.3,track:1.7,cycle:2.3},
     lizard:{reach:1.22,kick:.3,lean:8.4,bob:.16,base:-2.9,sway:1.45,twist:.44,roll:.015,arm:.14,fold:.55,trail:.75,out:2.3,track:1.6,cycle:3.05}};
 // one leg through a running cycle: [time, foot forward, foot height, toe angle], smoothed between the keys
@@ -1100,7 +1100,7 @@ Object.assign(LOOKS.Skeleton,{gait:{step:4.8,lift:1.7,toe:.3,base:-.2,bob:.2,swa
     // ancient men drive harder than the women: barely any skip, more lean, pumping arms
     if(race==='ancient'&&sex==='m'){L.run=Object.assign({},L.run,{hop:.6,drive:3,reach:1.38,lean:3.2,bob:1,base:-.8,track:.8,out:2,sway:.45,twist:.34,roll:.05,arm:.92,fold:1.25,trail:0,cycle:3.4});L.feel={drag:.08,nod:.55}}
     // eldritch men stalk heavier than the women: wider set feet, more shoulder, a firmer footfall
-    if(race==='eldritch'&&sex==='m'){L.run=Object.assign({},L.run,{reach:1.34,track:.95,out:2.3,sway:.7,twist:.3,roll:.06,bob:.8,arm:.55,pump:.45,cycle:3});L.feel={drag:.06,nod:.6}}
+    if(race==='eldritch'&&sex==='m'){L.run=Object.assign({},L.run,{reach:1.38,drive:2.6,hop:.4,track:.7,out:1.95,sway:.45,twist:.28,roll:.045,bob:.7,arm:.5,cycle:3.1});L.feel={drag:.06,nod:.6}}
     LOOKS[race+'-'+sex]=L;
   }
 })();
@@ -1444,10 +1444,7 @@ function render(name,weap,dir,pose,frame){
     const arm=(d,amp)=>{const p=(cycle+(d>0?0:.5))%1-.9,th=-Math.cos(Math.PI*2*p)*amp-M.trail,fold=M.fold+(-Math.cos(Math.PI*2*(p-feel.drag))*amp-M.trail)*.45,s0=flow([d*sx,lean*.75,37.1+bob-drop*.3]);
       const e=[s0[0]+d*M.out,s0[1]+Math.sin(th)*6.7,s0[2]-Math.cos(th)*6.7];
       return[s0,e,[e[0]-d*.7,e[1]+Math.sin(th+fold)*5.9,e[2]-Math.cos(th+fold)*5.9]]};
-    const reach=(d,a,bend,tuck,amp,flex=0)=>{const s0=flow([d*sx,lean*.75,37.1+bob-drop*.3]),beat=-Math.cos(Math.PI*2*((cycle+(d>0?0:.5))%1-.9)),sway_=beat*amp,e=[s0[0]+d*M.out,s0[1]+Math.sin(a+sway_)*6.7,s0[2]-Math.cos(a+sway_)*6.7];
-      const b=a+sway_+bend+beat*flex;
-      return[s0,e,[e[0]-d*tuck,e[1]+Math.sin(b)*5.9,e[2]-Math.cos(b)*5.9]]};
-    const l=M.stalk?reach(-1,-.62,.4,.2,M.pump||.06):arm(-1,(carry?.5:1)*M.arm),r=M.stalk?reach(1,.34,1.05,1.1,(M.pump||.06)+.34,.2):arm(1,(held==='none'?1:.7)*M.arm);
+    const l=arm(-1,(carry?.5:1)*M.arm),r=arm(1,(held==='none'?1:.7)*M.arm);
     ls=l[0];le.splice(0,3,...l[1]);lh.splice(0,3,...l[2]);
     if(swingT<0){rs=r[0];re=r[1];rh=r[2]}else rs=flow(sh);
   }else if(walk){ // arms hang loose and follow through, the elbow folding as each comes forward
