@@ -27,9 +27,11 @@ button[aria-pressed=true]{border-style:inset;font-weight:bold}
 #stats{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 6px;margin:4px 0 7px;padding:5px 6px;background:#14120e;border:2px inset #6d6451;font-size:12px}
 #stats dt{color:#a89a72}#stats dd{margin:0;text-align:right}#stats .wide{grid-column:2/-1}
 #doll{display:grid;grid-template-columns:44px 1fr 44px;grid-template-rows:repeat(6,44px) auto;gap:4px}
+#unspent{margin:0 0 4px;text-align:center;font-size:12px;color:#ffd23e}
+button.up{min-width:0;min-height:0;margin:0 5px 0 0;padding:0 4px;border-width:2px;background:#5a4a1e;color:#ffd23e;font-size:12px;line-height:12px}button.up[hidden]{display:none}
 #portrait{grid-column:2;grid-row:1/7;width:100%;height:100%;object-fit:contain;background:radial-gradient(ellipse at 50% 75%,#4a4534,#14120e);border:2px inset #6d6451}
 .slot{width:44px;height:44px;border:2px inset #8a7b55;background:#17140f;position:relative;display:flex;align-items:center;justify-content:center}
-.slot svg{width:30px;height:30px}.slot span{font-size:8.5px;overflow:hidden;color:#6f6650;text-align:center;line-height:1.1}
+.slot svg{width:38px;height:38px}.slot span{font-size:8.5px;overflow:hidden;color:#6f6650;text-align:center;line-height:1.1}
 .hands{grid-column:1/-1;display:flex;justify-content:center;gap:18px;padding-top:2px}
 #bar{z-index:1000;position:sticky;bottom:0;margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px 6px calc(2px + env(safe-area-inset-bottom,0px));background:var(--panel);border:3px ridge var(--edge)}
 #bar .gap{width:14px}#volume{width:90px;margin:0 0 5px;accent-color:var(--edge)}
@@ -56,12 +58,27 @@ div.grip{background:#3a2a1a;color:#f0d78c;text-align:center;font-size:12px;lette
 #body div{border:2px inset #8a7b55;background:#1a130c}
 [data-box]{touch-action:none;-webkit-user-select:none;user-select:none}[data-box]:has(svg){cursor:grab}
 #cells div,#loot div,#body div{display:flex;align-items:center;justify-content:center;overflow:hidden}
-#cells svg,#loot svg,#body svg{width:30px;height:30px}
+#cells svg,#loot svg,#body svg{width:32px;height:32px}
 .takeall{display:block;width:100%;min-width:0;min-height:0;margin-top:6px;padding:3px 0;background:#e0d8c4;color:#2a1a0a;font-weight:bold;font-size:12px;cursor:pointer}
+#talk{position:absolute;z-index:3;width:236px;background:#efe6cc;color:#2a1a0a;border:2px solid #5a4326;border-radius:9px;padding:7px 10px 8px;box-shadow:0 4px 14px #0009;font-size:13px;text-align:center}
+#talk::after{content:"";position:absolute;left:calc(50% - 7px);bottom:-9px;border:solid transparent;border-width:9px 7px 0;border-top-color:#5a4326}
+#talk b{color:#6b3f12}#talk p{margin:3px 0 7px}#talk button{margin:0 2px 3px;padding:3px 10px;background:#3a2a1a;color:#f0d78c;font-weight:bold;font-size:12px}
+#tip{position:fixed;z-index:2001;max-width:230px;pointer-events:none;background:#14120eee;border:1px solid #a8955f;padding:4px 7px;font-size:12px;color:#cfc3a0;box-shadow:0 2px 8px #0009}#tip b,#tip span{display:block}
+#split{position:fixed;z-index:1999;width:190px;background:#3a2a1a;color:#f0d78c;border:3px ridge #c9a850;padding:7px;box-shadow:0 4px 14px #0009;font-size:12px;text-align:center}
+#split input{display:block;width:100%;margin:6px 0;padding:3px 5px;background:#14120e;color:#ffd23e;border:2px inset #8a7b55;font:14px Georgia,serif;text-align:center}
+#split button{margin:0 2px;padding:3px 9px;background:#e0d8c4;color:#2a1a0a;font-weight:bold;font-size:12px}
 #ghost{position:fixed;z-index:2000;width:38px;height:38px;pointer-events:none;filter:drop-shadow(0 3px 4px #000a)}#ghost svg{width:100%;height:100%}
 #chest{position:absolute;left:24px;top:34px;z-index:3;background:#3a2a1a;color:#f0d78c;border:3px ridge #c9a850;padding:5px 7px 7px;box-shadow:0 4px 14px #0009}
 #chest h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em;padding:0 16px}
 #chest-x{position:absolute;right:3px;top:2px;min-width:0;min-height:0;padding:0 5px;background:#e0d8c4;color:#2a1a0a;font-size:15px;line-height:17px;cursor:pointer}
+#shop{position:absolute;left:24px;top:34px;width:270px;z-index:3;background:#3a2a1a;color:#f0d78c;border:3px ridge #a884d8;padding:5px 7px 7px;box-shadow:0 4px 14px #0009}
+#shop h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em;padding:0 16px}
+#shop-x{position:absolute;right:3px;top:2px;min-width:0;min-height:0;padding:0 5px;background:#e0d8c4;color:#2a1a0a;font-size:15px;line-height:17px;cursor:pointer}
+.ware{display:grid;grid-template-columns:36px 1fr auto;gap:7px;align-items:center;background:#1a130c;border:2px inset #8a7b55;padding:3px 5px;margin-bottom:3px;font-size:12px}
+.ware svg{width:34px;height:34px}.ware b{display:block;color:#f0d78c}.ware small{color:#cfc3a0;font-size:11px}
+.ware button{margin:0;min-width:0;min-height:0;padding:3px 7px;background:#e0d8c4;color:#2a1a0a;font-weight:bold;font-size:12px;cursor:pointer}.ware button:disabled{opacity:.45;cursor:default}
+#till{margin-top:5px;padding:9px 6px;text-align:center;font-size:12px;color:#cfc3a0;background:#1a130c;border:2px dashed #8a7b55}
+#purse{margin-top:5px;text-align:center;font-size:12px;color:#ffd23e}
 #loot{display:grid;grid-template-columns:repeat(5,36px);grid-template-rows:repeat(4,36px);gap:3px}
 #loot div{border:2px inset #8a7b55;background:#1a130c}
 #pack{position:absolute;right:252px;top:30px;z-index:2;background:#3a2a1a;color:#f0d78c;border:3px ridge #a8955f;padding:5px 7px 7px;box-shadow:0 4px 14px #0009}
@@ -69,7 +86,7 @@ div.grip{background:#3a2a1a;color:#f0d78c;text-align:center;font-size:12px;lette
 #keys h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em}
 #keys h3{margin:7px 0 3px;font-size:12px}
 #keys dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;padding:5px 7px;background:#14120e;border:2px inset #6d6451}
-#keys dt{color:#f0d78c;white-space:nowrap}#keys dd{margin:0;color:#e6dcc0}
+#keys dt{color:#f0d78c;white-space:nowrap}#keys dd{margin:0;color:#e6dcc0;text-align:right}
 #keys kbd{display:inline-block;min-width:11px;text-align:center;padding:0 3px;border:1px solid #a8955f;border-radius:3px;font:11px monospace}
 @media(max-width:600px){#keys{left:8px}}
 #pack h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em}
@@ -102,7 +119,25 @@ legend{font-weight:bold;padding:0 4px}
 <section class="win" id="pack" aria-label="Backpack" hidden><h2 class="grip">Backpack</h2><div id="cells"></div></section>
 <section class="win" id="chest" aria-label="Armoury chest" hidden><h2 class="grip" id="chest-t">Chest</h2><button id="chest-x" type="button" aria-label="Close chest">&times;</button><div id="loot"></div><button id="chest-all" class="takeall" type="button">Take all</button></section>
 <section class="win" id="corpse" aria-label="Body" hidden><h2 class="grip" id="corpse-t">Body</h2><button id="corpse-x" type="button" aria-label="Close">&times;</button><div id="body"></div><button id="corpse-all" class="takeall" type="button">Take all</button></section>
-<section class="win" id="keys" aria-label="Keymapping" hidden><h2 class="grip">Keymapping</h2><h3>Move</h3><dl><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrows</dt><dd>Walk (hold two for diagonals)</dd><dt><kbd>Shift</kbd></dt><dd>Hold to sprint, tap to toggle</dd></dl><h3>Combat</h3><dl><dt>Left click</dt><dd>Target a creature</dd><dt><kbd>Q</kbd></dt><dd>Attack mode on or off</dd><dt><kbd>E</kbd></dt><dd>Search a body or open a chest (or click it)</dd><dt><kbd>Q</kbd> then click a foe</dt><dd>With a bow and arrows equipped, shoot (stand still, 2 to 14 tiles)</dd><dt>Walk into a door / double-click it</dt><dd>Open it</dd><dt>Double-click an item</dt><dd>Equip it from the backpack, or take it from a body or chest</dd><dt>Drag an item</dt><dd>Wear, carry or store it</dd><dt><kbd>T</kbd></dt><dd>Target protection on or off</dd><dt><kbd>1</kbd></dt><dd>Draw a carried dagger (again to put away)</dd><dt><kbd>2</kbd></dt><dd>Draw a carried broadsword (again to put away)</dd></dl><h3>Windows</h3><dl><dt><kbd>C</kbd></dt><dd>Character sheet</dd><dt><kbd>M</kbd></dt><dd>Minimap</dd><dt><kbd>B</kbd></dt><dd>Backpack</dd><dt><kbd>K</kbd></dt><dd>Keymapping</dd><dt><kbd>N</kbd></dt><dd>Music on or off</dd><dt>Drag title bar</dt><dd>Move a box</dd><dt>Drag edge arrows</dt><dd>Stretch a box</dd><dt>Drag corners</dt><dd>Zoom the game or minimap</dd></dl></section>
+<section class="win" id="shop" aria-label="Shop" hidden><h2 class="grip" id="shop-t">Alchemist's shop</h2><button id="shop-x" type="button" aria-label="Close shop">&times;</button><div id="wares"></div><div id="till">To sell, drag something here from your backpack</div><div id="purse"></div></section>
+<section id="talk" aria-label="Conversation" aria-live="polite" hidden><b id="talk-who"></b><p id="talk-says"></p><div id="talk-do"></div></section>
+<section class="win" id="keys" aria-label="Keymapping" hidden><h2 class="grip">Keymapping</h2>
+<dl><dt>Movement</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / arrows</dd>
+<dt>Sprint</dt><dd><kbd>Shift</kbd></dd>
+<dt>Target creature</dt><dd>Left click</dd>
+<dt>Attack mode on / off</dt><dd><kbd>Q</kbd></dd>
+<dt>Target protection on / off</dt><dd><kbd>T</kbd></dd>
+<dt>Open / close / talk</dt><dd><kbd>Space</kbd></dd>
+<dt>Pick up item</dt><dd><kbd>E</kbd></dd>
+<dt>Equip or use item</dt><dd>Double-click</dd>
+<dt>Move or drop item</dt><dd>Drag</dd>
+<dt>Split stacked items</dt><dd><kbd>Shift</kbd> + click</dd></dl>
+<h3>Windows</h3>
+<dl><dt>Character</dt><dd><kbd>C</kbd></dd>
+<dt>Backpack</dt><dd><kbd>B</kbd></dd>
+<dt>Minimap</dt><dd><kbd>M</kbd></dd>
+<dt>Keymapping</dt><dd><kbd>K</kbd></dd>
+<dt>Music on / off</dt><dd><kbd>N</kbd></dd></dl></section>
 </div>
 <aside id="side">
 <div class="win" id="w-map"><div class="grip">Minimap</div><canvas id="mm" width="440" height="300" aria-label="Minimap"></canvas></div>
@@ -111,17 +146,21 @@ legend{font-weight:bold;padding:0 4px}
 <h2 id="who"></h2>
 <div class="bar"><i id="hp" style="background:#a32b22"></i><span id="hpt"></span></div>
 <div class="bar"><i id="st" style="background:#3f7a35"></i><span id="stt"></span></div>
+<div class="bar"><i id="xp" style="background:#6a4a9c"></i><span id="xpt"></span></div>
+<div id="unspent" hidden></div>
 <dl id="stats">
-<dt>STR</dt><dd id="s-str"></dd><dt>DEX</dt><dd id="s-dex"></dd>
-<dt>CON</dt><dd id="s-con"></dd><dt>Skill</dt><dd id="s-skill"></dd>
+<dt title="Strength: melee and ranged damage, accuracy, how much you can carry">STR</dt><dd><button class="up" type="button" data-stat="str" aria-label="Raise Strength" hidden>+</button><span id="s-str"></span></dd><dt title="Dexterity: chance to avoid attacks, and 1 armour class for every 2 points">DEX</dt><dd><button class="up" type="button" data-stat="dex" aria-label="Raise Dexterity" hidden>+</button><span id="s-dex"></span></dd>
+<dt title="Intelligence: stamina. Spell success and spell damage will follow with magic">INT</dt><dd><button class="up" type="button" data-stat="int" aria-label="Raise Intelligence" hidden>+</button><span id="s-int"></span></dd><dt title="Constitution: 7 health a point, health regeneration, stamina">CON</dt><dd><button class="up" type="button" data-stat="con" aria-label="Raise Constitution" hidden>+</button><span id="s-con"></span></dd>
 <dt>Dmg</dt><dd id="s-dmg"></dd><dt>Swing</dt><dd id="s-spd"></dd>
-<dt>Armour</dt><dd class="wide" id="s-arm"></dd>
-<dt>Target</dt><dd class="wide" id="s-target"></dd>
+<dt title="Armour class: softens each hit you take. What you wear, plus 1 for every 2 dexterity">AC</dt><dd class="wide" id="s-arm"></dd>
+<dt title="Weight worn and carried, and the most you can bear. Go over it and you have no stamina">Carried</dt><dd class="wide" id="s-load"></dd>
 </dl>
 <div id="doll"><canvas id="portrait" width="192" height="280" aria-label="Your character"></canvas></div>
 </section>
 </aside>
 </div>
+<div id="tip" hidden><b></b><span></span></div>
+<form id="split" hidden><label id="split-t" for="split-n"></label><input id="split-n" type="number" min="1" step="1" required inputmode="numeric" autocomplete="off"><div><button type="submit">Pick up</button><button id="split-x" type="button">Cancel</button></div></form>
 <nav id="bar" aria-label="Toolbar" hidden>
 <button id="t-sheet" aria-pressed="true">Character (C)</button><button id="t-map" aria-pressed="true">Minimap (M)</button><button id="t-pack" aria-pressed="false">Backpack (B)</button>
 <button id="t-new">New character</button>
@@ -140,7 +179,7 @@ function fit(){
   if(w===VW&&h===VH)return;
   VW=w;VH=h;cv.width=Math.round(w*2*ZOOM);cv.height=Math.round(h*2*ZOOM);g.setTransform(2*ZOOM,0,0,2*ZOOM,0,0);
 }
-const WEAPONS={0:{name:'Fists',min:1,max:2,speed:1.3,cost:3,skill:30},1:{name:'Fast Dagger',min:3,max:6,speed:1.2,cost:4,skill:30},2:{name:'Heavy Broadsword',min:9,max:16,speed:2.4,cost:9,skill:20},3:{name:'Basic Sword',min:6,max:7,speed:1.3,cost:4,skill:30},4:{name:'Basic Bow',min:3,max:3,speed:1.8,cost:3,skill:30,bow:1}};
+const WEAPONS={0:{name:'Fists',min:1,max:2,speed:1.3,cost:3,acc:75},1:{name:'Fast Dagger',min:3,max:6,speed:1.2,cost:4,acc:75},2:{name:'Heavy Broadsword',min:9,max:16,speed:2.4,cost:9,acc:70},3:{name:'Basic Sword',min:6,max:7,speed:1.3,cost:4,acc:75},4:{name:'Basic Bow',min:3,max:3,speed:1.8,cost:3,acc:80,bow:1}}; // acc: chance to hit, in percent, before strength and dodging
 // World exported from the Goblin Field prototype: one letter per tile, run-length encoded
 const PAD=48,SRC=120,W=SRC+PAD,H=188,RLE='470w3g111w8g108w10g83w5g20w11g85w5g17w12g86w7g13w13g86w11g2w1g6w13g86w34g66w3g16w34g65w8g12w34g64w9g12w33g63w11g12w33g36w19g3w16g13w32g34w40g14w32g32w42g14w31g31w43g15w30g31w25g16W3g14w30g31w26g1W14b1W4g12w31g31w26g1W14b1W5g10w31g31w27g1W4b1W9b1W5g10w30g31w16g8W4g1W4b1W9b1W5g9w31g31w16g1W2S1H2S1C1W4g1W4b1W9b1W5g7w33g31w16g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W8b3W3b1W44g31w17g1W6b1W4g1W14b1W44g31w17g1W6b1W4g1W14b1W44g31w17g4W1D3W4g7W1D8W44g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d53g30w21g1d5g3p6g1d53g30w18g9d1p1O1p9d52g29w18g1d8g3p8g1d52g29w18g1d9g1d9g1d53g28w18g1d9g1d9g1d61g20w15g3W1D3W6g1d6g3W1D3W60g18w15g1W5b1W6g1d6g1W5b1W61g17w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5T1W3g3W1D3W3g1W5T1W63g15w15g1W5b1W3g1W5b1W3g1W5b1W64g14w15g7W3g1W5b1W3g7W64g14w25g1W5b1W25g2o49g12w25g1W5T1W78g10w25g1W5b1W79g9w25g7W79g9w86g2w24g8w87g1w24g8w67g2o18g1w24g8w87g1w24g8w87g2w23g8w79g2o7g1w23g8w88g1w23g9w63g10f14g1w23g9w62g2f8m3f6g2o4g1w23g9w60g3f6m2M2m3f11g2w22g9w60g2f2m8M2m2f13g2w20g9w59g2f3m9M2m2f13g1w20g10w57g2f2m13M1m3f11g2w18g11w56g3f1m14M3m2f11g1w18g11w55g3f2m15M3m1f11g1w18g11w55g2f2m16M3m2f10g2w17g11w54g3f1m18M2m2f4s7g1w18g10w49g2o3g2f2m19M1m5w3s5g1w18g10w54g1f3m19M2m1f3s2w1g4s1g2w17g10w53g2f2m21M1m2f1g3s4w3s1w16g11w53g2f2m21M1m2f3g4s5w2s13g11w53g3f2m21M1m2f7g3s2w5s10g11w53g3f1m22M1m1f1m9g2s3w1g4s7g12w48g2o3g3f1m21M2m1f1m1f1g2o6g4s3w1g2s4g14w54g2f1m21M2m3f12g3s3w2s17w54g2f2m20M4m1f14g3s20w53g3f2m20M4m1f2o14g5s16w53g4f2m19M2m2f21g2s15w54g3f2m19M2m2f22g2s14w50g2o3g3f2m17M3m1f24g2s13w57g3f1m16M2m2f26g12w59g3f1m14M2m2f28g11w60g3f1m12M3m1f1m1f27g11w61g3f3m6M1m3M4f1m27g11w60g5f9m1M1E1M1f1m2f29g10w59g1f1g1f1g5f3m6f1m2f31g9w64g12f2g1f33g8w63g4f6g2f37g8w64g1f48g8w112g8w111g9w111g9w109g11w109g11w108g12w108g13w99g5w1g17w92g41w78g47w26g22w24g50w18g32w18g57w8g40w11g2067w1763x2c2x2c96x2c15x3c2x2c95x3c15x7c94x4c13x9c90x8c13x9c91x6c17x3c1x2c95x2c17x3c1x2c92x5c17x3c1x2c92x5c17x6c92x2c20x6c92x2c20x6c92x2c20x6c92x2c18x8c89x5c18x8c89x5c18x8c89x2c21x8c89x2c9x20c89x4c7x20c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x2c10x2c1x2c6x2c2x4c89x17c4x10c89x31c101x2c2x9c4x2c101x2c7x4c3x3c101x4c5x4c3x3c84x3c14x4c5x4c3x3c84x3c14x4c5x4c3x3c81x24c4x11c81x23c5x11c82x4c4x10c1x2c6x7c1x3c82x4c4x3c5x5c6x7c1x2c83x4c4x3c5x5c6x10c83x4c4x4c4x5c6x10c68x52c68x52c73x4c7x11c6x7c3x5c77x4c7x11c6x7c3x5c96x1c119x1X1619x';
 const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -216,6 +255,7 @@ const {MAP,CAPE,SQUARE,SMOOTH,NECK}=(()=>{
     for(let j=-reach;j<=reach;j++)for(let i=-reach;i<=reach;i++)if(Math.abs(i)+Math.abs(j)<=reach&&cells[(y+j)*W+x+i]==='w')beach=true;
     cells[y*W+x]=beach?'s':'g';
   }
+  for(const [x,y] of [[21,44],[31,48],[41,44]])cells[y*W+x+PAD]=cells[y*W+x+4+PAD]='b'; // every shop counter stops short of both walls: a way through, and clear of the west window
   return {MAP:cells.join(''),CAPE:cape,SQUARE:sq,
     NECK:{x0:sq.x1+1,x1:coast.x+3,row,wet:new Set(added.filter(([x])=>x>sq.x1).map(([x,y])=>x+','+y))},SMOOTH:(x,y)=>y<120&&x>sq.x1+2&&!neck(x,y)&&!channel(x,y)};
 })();
@@ -225,7 +265,8 @@ const WINDOWS=new Set(["39,19", "44,19", "39,30", "44,30", "34,23", "34,26", "49
 const BUILDINGS=[[22, 23, 29, 30], [34, 19, 49, 30], [20, 40, 26, 46], [30, 44, 36, 50], [40, 40, 46, 46]].map(([l,t,r,b])=>[l+PAD,t,r+PAD,b]); // left, top, right, bottom
 // The armoury fills the ground floor of the largest building: racks against the walls, chests about the floor
 const DECOR=new Map();
-const GATE=CAPE,VENDOR={x:33+PAD,y:49},START={x:33+PAD,y:38}, // you arrive in the middle of town, beside the well
+const GATE=CAPE,VENDOR={x:33+PAD,y:49},APOTHECARY={x:23+PAD,y:45},STIR_SPOT={x:24+PAD,y:41},TO_DOOR=6, // TO_DOOR: the way both vendors face
+  START={x:33+PAD,y:38}, // you arrive in the middle of town, beside the well
   WAKE={x:GATE.x+1,y:GATE.y,dir:0}; // and come back from death on the portal's doorstep, facing away from it down the land bridge
 const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
 {const put=(x,y,o)=>DECOR.set((x+PAD)+','+y,Object.assign({x:x+PAD,y},o));
@@ -234,6 +275,9 @@ const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
   for(const [y,k] of [[21,'mail'],[22,'arms'],[25,'mail'],[28,'arms']])put(35,y,{rack:k,wall:'west'});
   for(const [y,k] of [[22,'arms'],[25,'mail'],[28,'arms']])put(48,y,{rack:k,wall:'east'});
   for(const [x,y,turn] of [[37,24,1],[37,27,0],[38,29,0],[40,22,1],[45,23,0],[46,27,1],[47,27,0],[44,29,0],[44,21,1],[35,20,0]])put(x,y,{box:1,turn});
+  // the alchemist's shop, the small building furthest west: shelves of potions round the walls, a cauldron in the corner of the shop floor, a workbench behind the counter
+  for(const x of [21,22])put(x,41,{rack:'potions',wall:'north'});
+  for(const y of [42,43,45])put(21,y,{rack:'potions',wall:'west'});put(25,41,{brew:1});put(22,45,{bench:1});
   DECOR.set(CHEST.x+','+CHEST.y,{x:CHEST.x,y:CHEST.y,relic:1});
 }
 let chestOpen=false,openBox=null,byChest=false;
@@ -244,39 +288,103 @@ const CURSOR=c=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http:
 let gear={};
 let ents,player,target,attack,protect,weapon,floats,goal,last=0;
 
-function make(name,x,y,kind,str,dex,con,color,extra){
-  const max=40+con*5,sm=50+con*2;
-  return Object.assign({name,x,y,fx:x,fy:y,kind,str,dex,con,color,hp:max,max,sta:sm,sm,cd:0,path:[],flash:0},extra);
+// ---- Stats ----
+// STR: melee and ranged damage, accuracy, how much can be carried
+// DEX: chance to avoid attacks, and 1 armour class for every 2 points
+// INT: stamina; later, how often spells succeed and how hard they hit
+// CON: 7 health a point, health regeneration, stamina
+const BODY={You:12,Merchant:22,Alchemist:20,Goblin:26,'Goblin Scout':30,'Orc Brute':16,Skeleton:24}; // health before constitution
+const CRIT_CHANCE=8;
+const might=e=>Math.floor((e.str-10)/2); // damage added to every blow and arrow
+const hitChance=(a,d,acc)=>acc+(a.str-d.dex)*2;
+const capacity=()=>40+player.str*6;
+// ---- Levels: kills give experience; each level heals you and gives points to spend on stats ----
+const KIND={'Goblin Scout':{level:1,xp:20},Goblin:{level:2,xp:25},Skeleton:{level:3,xp:35},'Orc Brute':{level:5,xp:80}},
+  NEXT_LEVEL=[100,130,170,220,290,380,490,640,830], // experience needed to leave level 1, 2, 3 ... 9
+  TOP_LEVEL=NEXT_LEVEL.length+1,POINTS=2,RETURNS=180; // RETURNS: seconds before a slain foe is back at its post
+// tougher foes are worth 10% more a level; those more than one level beneath you lose 8% a level, down to 30%
+const xpFor=e=>{const k=KIND[e.name];if(!k)return 0;const up=k.level-player.level;return Math.round(k.xp*(up>0?1+up*.1:Math.max(.3,1+Math.min(0,up+1)*.08)))};
+function gainXp(n){
+  const p=player;if(!n||p.level>=TOP_LEVEL)return;
+  p.xp+=n;log(`You gain ${n} experience.`);floats.push({x:p.fx,y:p.fy,t:`+${n} XP`,c:'#c9a4ff',life:1.2});
+  while(p.level<TOP_LEVEL&&p.xp>=NEXT_LEVEL[p.level-1]){
+    p.xp-=NEXT_LEVEL[p.level-1];p.level++;p.points+=POINTS;p.hp=p.max;p.sta=p.sm;
+    floats.push({x:p.fx,y:p.fy,t:'LEVEL UP!',c:'#ffd23e',life:2});
+    log(`You have reached level ${p.level}! You have ${p.points} points to spend on your character sheet.`)}
+  if(p.level>=TOP_LEVEL)p.xp=0;
+  ui();
+}
+const fromGear=stat=>Object.values(gear).reduce((n,it)=>n+(it?.[stat]||0),0); // what worn things add to a stat
+const potionPower=()=>1+fromGear('potion'); // every potion's effect is to be multiplied by this, once there are potions to drink
+function toughen(p){ // health and stamina follow the stats; what is gained is gained at once
+  const max=BODY.You+p.con*7,sm=50+p.int+fromGear('int')+p.con;p.hp+=max-p.max;p.sta=Math.max(0,p.sta+sm-p.sm);p.max=max;p.sm=sm;
+}
+function spendPoint(stat){
+  const p=player;if(!p.points||p.hp<=0)return;
+  p.points--;p[stat]++;toughen(p);ui();
+}
+// ---- The dead: a body lies 5 minutes, then only a skeleton is left, with whatever it still carried in a pile on top; in time that goes too ----
+const ROT={bones:300,gone:600}; // seconds after death
+let waiting=[]; // slain foes on their way back to their posts
+function bonesOf(e){ // a skeleton of the creature's own size, lying as it fell
+  const id=e.name+'-bones';
+  if(!LOOKS[id]){LOOKS[id]=Object.assign({},LOOKS.Skeleton,{s:LOOKS[e.look||e.name].s});if(FALLS[e.name])FALLS[id]=FALLS[e.name]}
+  return id;
+}
+function comeBack(dt){
+  for(const q of waiting){ // they return to where they first stood, never within sight of you
+    const [x,y]=q.foe.home;q.t+=dt;
+    if(q.t<RETURNS||flat(player,{x,y})<20||occupied(x,y,q.foe))continue;
+    q.back=true;ents.push(Object.assign(q.foe,{x,y,fx:x,fy:y,hp:q.foe.max,sta:q.foe.sm,cd:0,atk:0,hurt:0,flash:0,path:[],strike:null,loot:null,alert:false,shot:false,angry:false}));
+  }
+  waiting=waiting.filter(q=>!q.back);
+  for(const e of ents){
+    if(e===player||e.hp>0)continue;
+    e.gone=(e.gone||0)+dt;
+    if(e.gone>=ROT.bones&&!e.bones){
+      const left=(e.loot||[]).filter(Boolean);e.bones=true;e.look=bonesOf(e);e.loot=null;
+      if(corpse===e){showBody(null);log('The body has rotted away to bones.')}
+      for(const it of left)layDown(it,e.x,e.y,0,1);
+      if(left.length)keepLitter();
+    }
+  }
+  if(ents.some(e=>e.gone>=ROT.gone))ents=ents.filter(e=>!(e.gone>=ROT.gone));
+}
+function make(name,x,y,kind,str,dex,int,con,color,extra){
+  const max=(BODY[name]??20)+con*7,sm=50+int+con;
+  return Object.assign({name,x,y,fx:x,fy:y,kind,str,dex,int,con,color,hp:max,max,sta:sm,sm,cd:0,path:[],flash:0,level:KIND[name]?.level||1,xp:0,points:0},extra);
 }
 let chosen='human-m',started=false;
 const raceName=id=>{const [r,x]=id.split('-');return `${RACES.find(a=>a[0]===r)[1]} ${SEXES.find(a=>a[0]===x)[1].toLowerCase()}`};
 function reset(){
-  player=make('You',START.x,START.y,'player',15,14,14,'#3f6fb5',{dir:0,look:chosen});
-  ents=[player,make('Villager',VENDOR.x,VENDOR.y,'neutral',10,10,9,'#e0c136',{w:{min:2,max:4,speed:2,cost:3,skill:5}})];
+  player=make('You',START.x,START.y,'player',15,14,14,14,'#3f6fb5',{dir:0,look:chosen});
+  ents=[player,make('Merchant',VENDOR.x,VENDOR.y,'neutral',10,10,10,9,'#e0c136',{dir:TO_DOOR,home:[VENDOR.x,VENDOR.y],w:{min:2,max:4,speed:2,cost:3,acc:62}}),
+    make('Alchemist',APOTHECARY.x,APOTHECARY.y,'neutral',8,9,16,8,'#e0c136',{dir:TO_DOOR,home:[APOTHECARY.x,APOTHECARY.y],w:{min:1,max:3,speed:2,cost:3,acc:60}})];
   let seed=7;const r=n=>(seed=(seed*48271)%2147483647)%n;
-  const foes=(n,name,str,dex,con,w,ok)=>{for(let i=0,t=0;i<n&&t<20000;t++){const x=r(SRC)+PAD,y=r(H); // foes keep to the mainland
+  const foes=(n,name,str,dex,int,con,w,ok)=>{for(let i=0,t=0;i<n&&t<20000;t++){const x=r(SRC)+PAD,y=r(H); // foes keep to the mainland
     if(!ok(x,y)||ents.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<5))continue;
-    ents.push(make(name,x,y,'hostile',str,dex,con,'#888',{w,home:[x,y]}));i++}};
+    ents.push(make(name,x,y,'hostile',str,dex,int,con,'#888',{w,home:[x,y]}));i++}};
   const wild=(x,y)=>at(x,y)==='g'&&!(x>=18+PAD&&x<=51+PAD&&y>=17&&y<=52);
   // goblins keep to three quarters of the island as seen on screen, well away from the town
   const mid={x:62+PAD,y:54},quarter={'top right':[1,-1],'bottom right':[1,1],'bottom left':[-1,1]};
   Object.values(quarter).forEach(([sx,sy],q)=>{
     const here=(x,y)=>wild(x,y)&&y<120&&sx*((x-y)-(mid.x-mid.y))>6&&sy*((x+y)-(mid.x+mid.y))>6&&
       Math.hypot(x-33-PAD,y-37)>30&&!ents.some(e=>e.kind==='hostile'&&Math.hypot(e.x-x,e.y-y)<8);
-    foes(q?6:7,'Goblin',11,11,7,{min:3,max:7,speed:2,cost:4,skill:15},here);
-    foes(2,'Goblin Scout',9,15,5,{min:2,max:5,speed:1.5,cost:3,skill:15},here);
+    foes(q?6:7,'Goblin',11,11,7,7,{min:3,max:7,speed:2,cost:4,acc:67},here);
+    foes(2,'Goblin Scout',9,15,8,5,{min:2,max:5,speed:1.5,cost:3,acc:78},here);
   });
-  foes(3,'Orc Brute',15,8,12,{min:6,max:11,speed:2.8,cost:7,skill:10},(x,y)=>wild(x,y)&&Math.hypot(x-74-PAD,y-73)<24);
-  foes(9,'Skeleton',12,10,8,{min:3,max:8,speed:2,cost:4,skill:15},(x,y)=>at(x,y)==='c'&&Math.hypot(x-EXIT.x,y-EXIT.y)>9);
-  target=null;goal=null;attack=false;protect=true;weapon=0;sprintOn=false;spent=false;gear=chosen?startingGear(chosen.split('-')[0]):{};pack=Array(30).fill(null);stockChests();openDoors.clear();
-  if(chosen){showBody(null);dress();fill()}floats=[];deadFor=0;if(chosen)showChest(false);
+  foes(9,'Orc Brute',15,8,5,12,{min:6,max:11,speed:2.8,cost:7,acc:52},(x,y)=>wild(x,y)&&Math.hypot(x-74-PAD,y-73)<24&&
+    !ents.some(e=>e.name==='Orc Brute'&&Math.hypot(e.x-x,e.y-y)<8)); // far enough apart to fight one at a time
+  foes(9,'Skeleton',12,10,6,8,{min:3,max:8,speed:2,cost:4,acc:64},(x,y)=>at(x,y)==='c'&&Math.hypot(x-EXIT.x,y-EXIT.y)>9);
+  target=null;goal=null;attack=false;protect=true;weapon=0;sprintOn=false;spent=false;laden=false;waiting=[];gear=chosen?startingGear(chosen.split('-')[0]):{};pack=Array(30).fill(null);pack[0]=makeItem('coins',START_GOLD);letGo();closeSplit();stockChests();setStone();openDoors.clear();
+  if(chosen){showBody(null);dress();fill()}floats=[];deadFor=0;gulped=0;if(chosen){showChest(false);showShop(null);talkTo(null);quests={}}
   camX=(START.x-START.y)*TW/2;camY=(START.x+START.y)*TH/2;
   $('log').textContent='';log(`You are ${/^[AEI]/.test(raceName(chosen))?'an':'a'} ${raceName(chosen)}.`);log('You stand in the middle of town, beside the well. Walk with WASD or the arrow keys. Click a foe to target it.');ui();
 }
-function log(t){const d=document.createElement('div');d.textContent=t;const l=$('log');l.append(d);if(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+function log(t,color){const d=document.createElement('div');d.textContent=t;if(color)d.style.color=color;const l=$('log');l.append(d);if(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 // ---- Character sheet: worn gear around a portrait ----
 const rgb=c=>`rgb(${c.join(',')})`;
-const ICONS={ // original little item pictures, tinted with the wearer's colours
+const ICONS={ // plain stand-ins, used only if itemPicture() fails: little item pictures, tinted with the wearer's colours
   cap:c=>`<path d="M6 21q0-13 10-13t10 13z" fill="${c}" stroke="#111"/><path d="M5 21h22v4H5z" fill="${c}" stroke="#111"/>`,
   helm:c=>`<path d="M7 24V14q0-10 9-10t9 10v10h-6v-7h-6v7z" fill="${c}" stroke="#111"/><path d="M16 5v13" stroke="#fff8" stroke-width="2"/>`,
   hood:c=>`<path d="M6 28Q3 6 16 4t10 24l-5-4q2-14-5-14t-5 14z" fill="${c}" stroke="#111"/>`,
@@ -297,6 +405,15 @@ const ICONS={ // original little item pictures, tinted with the wearer's colours
   bow:c=>`<path d="M8 3Q30 8 28 30" fill="none" stroke="${c}" stroke-width="3.6"/><path d="M8 3L28 30" stroke="#d8d0c0" stroke-width="1.2"/>`,
   sword:c=>`<path d="M28 4l-1 6-13 13-4-4L23 5z" fill="${c}" stroke="#111"/><path d="M7 17l9 9M11 21l-6 7" stroke="#6a4a2a" stroke-width="3.4"/>`,
   broad:()=>`<path d="M29 2l-1 8-13 14-6-6L23 4z" fill="#c3cbd4" stroke="#111"/><path d="M25 7L12 20" stroke="#6d7682"/><path d="M5 15l12 12-2 2-5-4-4 6-4-4 5-5-4-5z" fill="#a8842f" stroke="#111"/>`,
+  potion:c=>`<path d="M13 5h6v7q7 3 7 10 0 7-10 7T6 22q0-7 7-10z" fill="${c}" stroke="#111"/><path d="M12 2h8v4h-8z" fill="#7a5230" stroke="#111"/>`,
+  draught:c=>`<path d="M13 5h6v6q9 3 9 11 0 7-12 7T4 22q0-8 9-11z" fill="${c}" stroke="#111"/><path d="M12 2h8v4h-8z" fill="#7a5230" stroke="#111"/><path d="M12 10h8" stroke="#d8ae4a" stroke-width="2.5"/>`,
+  leg:c=>`<path d="M12 18q0-13 10-13 8 3 5 11-4 7-12 5z" fill="${c}" stroke="#111"/><path d="M14 18L6 26" stroke="#ddd3b8" stroke-width="4"/>`,
+  fat:c=>`<path d="M5 20q0-9 9-10 12-2 14 8 0 9-12 9T5 20z" fill="${c}" stroke="#111"/>`,
+  sinew:c=>`<path d="M5 24q8-20 12-8t10-9M7 27q10-14 14-7t7-7" fill="none" stroke="${c}" stroke-width="3"/>`,
+  hand:c=>`<path d="M9 28V15l-4-5 3-2 4 4V4h3v8l1-9h3v9l2-8 3 1-2 10 3-4 2 2-6 9v7z" fill="${c}" stroke="#111"/><path d="M9 27h12v3H9z" fill="#7a2a22"/>`,
+  coins:c=>`<ellipse cx="12" cy="21" rx="8" ry="5" fill="${c}" stroke="#111"/><ellipse cx="20" cy="18" rx="8" ry="5" fill="${c}" stroke="#111"/><ellipse cx="15" cy="13" rx="8" ry="5" fill="${c}" stroke="#111"/>`,
+  robe:c=>`<path d="M11 3h10l6 11-4 2 4 13H5l4-13-4-2z" fill="${c}" stroke="#111"/><path d="M16 4v25M10 15h12" stroke="#c9a850" stroke-width="1.6"/>`,
+  weightstone:c=>`<path d="M8 12h16l4 16H4z" fill="${c}" stroke="#111"/><circle cx="16" cy="8" r="4" fill="none" stroke="${c}" stroke-width="2.5"/>`,
   shield:()=>`<circle cx="16" cy="16" r="13" fill="#a08a58" stroke="#111"/><path d="M16 3a13 13 0 010 26z" fill="#78261f"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8d929c" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#c3cbd4" stroke="#111"/>`};
 // ---- Items: anything that can be worn, carried or looted ----
 const item_=(name,slot,icon,col,armour=0,extra)=>Object.assign({name,slot,icon,col,armour},extra);
@@ -321,19 +438,73 @@ const ITEMS={
   shield:item_('Wooden shield','Off hand','shield',[140,100,60],2),
   bow:item_('Basic Bow','Main hand','bow',[150,104,58],0,{wid:4}),
   arrows:item_('Crude arrows','Ammo','arrows',[150,120,80],0,{stack:1,qty:10,dmg:[3,3]}),
+  // drink: which of your bars it fills, and by how much; coin: money, which weighs nothing
+  healing:item_('Healing potion',null,'potion',[206,50,46],0,{stack:1,qty:1,drink:['hp',40]}),
+  greater:item_('Greater healing potion',null,'draught',[176,26,78],0,{stack:1,qty:1,drink:['hp',80]}),
+  vigour:item_('Stamina potion',null,'potion',[74,168,66],0,{stack:1,qty:1,drink:['sta',40]}),
+  // alchemy: a reagent; junk: useless, so its name is grey; mass: no plural
+  poultry:item_('Raw poultry leg',null,'leg',[204,132,116],0,{stack:1,qty:1,note:'raw: needs cooking'}),
+  fat:item_('Goblin fat',null,'fat',[196,182,120],0,{stack:1,qty:1,mass:1,alchemy:1,note:'alchemy reagent'}),
+  sinew:item_('Goblin sinew',null,'sinew',[172,128,110],0,{stack:1,qty:1,mass:1,junk:1,note:'useless'}),
+  orchand:item_('Orc hand',null,'hand',[92,108,66],0,{stack:1,qty:1,junk:1,note:'useless, but someone may pay for it'}),
+  coins:item_('Gold coins',null,'coins',[255,196,24],0,{stack:1,qty:1,coin:1}),
+  robe:item_('Purple alchemist\'s robe','Chest','robe',[98,54,142],1,{int:1,potion:.05}), // int and potion: what it adds while worn
+  weightstone:item_('Iron weightstone',null,'weightstone',[96,100,110],0,{keep:1}), // for testing: nothing but heavy; keep: never vanishes from the ground
   iron:item_('Iron arrows','Ammo','arrows',[164,176,194],0,{stack:1,qty:10,dmg:[6,7]})};
-// what each creature may be carrying: [item, chance]; the first is left if nothing else drops
+// weight of one of each; arrows are counted singly
+const WEIGHT={orchand:.5,poultry:.5,fat:.3,sinew:.1,healing:.5,greater:.8,vigour:.5,coins:0,weightstone:150,robe:3,dagger:2,sword:4,broad:9,bow:3,shield:8,cap:1,helm:5,hood:1,pauldrons:8,mail:16,jerkin:6,plate:26,cloak:2,gloves:1,belt:1,rope:1,bones:.5,copper:.1,silver:.1,arrows:.1,iron:.15};
+for(const k in ITEMS)ITEMS[k].wt=WEIGHT[k];
+// what the merchant pays for one of each; the alchemist pays more, but only for potions and reagents (see SHOPS)
+const WORTH={orchand:1,poultry:1,fat:1,sinew:.5,dagger:3,sword:8,broad:12,bow:5,shield:5,cap:2,helm:8,hood:2,pauldrons:9,mail:14,jerkin:5,plate:30,robe:20,cloak:2,gloves:2,belt:2,rope:1,bones:3,copper:4,silver:10,arrows:.2,iron:.5,healing:3,greater:7,vigour:2,weightstone:0,coins:0};
+const PRICE_OF=new Map(Object.keys(ITEMS).map(k=>[ITEMS[k].name,WORTH[k]||0])); // by name, so things left on the ground before there were prices have one too
+const worthOf=it=>{const v=PRICE_OF.get(it.name)??1;return v?Math.max(1,Math.floor(v*(it.stack?it.qty:1)+1e-6)):0}; // the clothes you arrived in: 1 each
+const offerFor=(it,who=trading?trading.name:'Merchant')=>SHOPS[who].buys(it)?worthOf(it)*SHOPS[who].pays:0; // from whoever you are dealing with
+const weightOf=it=>it?(it.wt||0)*(it.stack?it.qty:1):0,tidy=n=>+n.toFixed(1);
+const burden=()=>[...Object.values(gear),...pack].reduce((n,it)=>n+weightOf(it),0); // all that is worn and carried
+// what each creature may be carrying. bits: everyday things, [item, chance] each; gear: the chance of a weapon or a piece of armour,
+// which is then picked from 'of', [item, how likely beside the others]
+const SECOND_PIECE=.1; // when there is gear, the chance of a second, different piece
 const LOOT={
-  Goblin:[['dagger',.35],['cap',.25],['rope',.25],['copper',.12],['bow',.15],['arrows',.2]],
-  'Goblin Scout':[['hood',.4],['gloves',.35],['arrows',.4],['cloak',.2],['bow',.4]],
-  'Orc Brute':[['broad',.6],['pauldrons',.45],['helm',.35],['mail',.3],['shield',.35]],
-  Skeleton:[['bones',.35],['jerkin',.25],['dagger',.2],['shield',.15],['silver',.1],['bow',.25],['arrows',.3]],
-  Villager:[['belt',.8],['cloak',.4]]};
+  Goblin:{bits:[['poultry',.35],['fat',.4],['sinew',.5],['arrows',.07]],gear:.12,of:[['dagger',3],['cap',3],['rope',3],['bow',2],['copper',1]]},
+  'Goblin Scout':{bits:[['poultry',.35],['fat',.35],['sinew',.5],['arrows',.1]],gear:.12,of:[['hood',3],['gloves',3],['bow',3],['cloak',2]]},
+  'Orc Brute':{bits:[['orchand',1],['poultry',.4],['fat',.3],['sinew',.4]],gear:.16,of:[['broad',3],['pauldrons',2],['helm',2],['shield',2],['mail',1]]},
+  Skeleton:{bits:[['bones',.3],['arrows',.1]],gear:.12,of:[['jerkin',3],['dagger',3],['bow',3],['robe',3],['shield',2],['silver',1]]},
+  Merchant:{bits:[],gear:.2,of:[['belt',2],['cloak',1]]}};
+// gold: about one in five carries a little, a bit likelier and a bit more on tougher foes: chance, from, to
+const GOLD={'Goblin Scout':[.18,1,3],Goblin:[.2,1,4],Skeleton:[.21,2,5],'Orc Brute':[.24,4,8],Merchant:[.2,2,6],Alchemist:[.2,3,8]},START_GOLD=25;
+// ---- Quests. To give someone a quest, list it under 'quests' in his entry in SHOPS.
+// Creatures are proper nouns in everything written here: Orc, Goblin, Skeleton.
+// taken: how you came by the item, in words that suit it; the count is added after it, and it shows in blue as you gather
+// story: what is said when you ask about it, line by line, by 'them' or by 'you'; the last line ends in the offer
+const QUESTS={
+  orcBounty:{name:'Orc Bounty',item:'orchand',need:10,gold:50,from:'Merchant',
+    taken:n=>n===1?'You cut off one of the Orc\'s hands.':`You cut off ${n} Orc hands.`,
+    story:()=>[['them','Orc Brutes and their Goblin underlings have been raiding travellers out in the wilds.'],
+      ...(chosen.startsWith('orc-')?[['them','Now, I mean no offence to you, friend. These are feral Orcs, wild and savage. They are nothing like your people.'],
+        ['you','Those things are abominations, ostracised from the rest of Orc kind. They are no kin of mine.']]:[]),
+      ['them','Slay them! If you can get me 10 Orc hands, I\'ll pay you 50 gold pieces. I\'ll keep buying any Orc hands you can get at the normal rate, too.']],
+    accepted:'Good hunting, and watch your back out there. Anything else?',
+    waiting:n=>n?`You have ${n} of the 10 Orc hands I asked for. Keep at it!`:'No Orc hands yet? Look for the Orc Brutes out in the wilds.',
+    ready:'Ten Orc hands! The roads will be safer for this. Shall I take them off you?',
+    thanks:'Here are your 50 gold pieces, and well earned. Bring me any more hands you find and I\'ll buy them at the normal rate.'}};
+// The shops. wares: what is sold, and for how much; buys: what he will take off your hands; pays: times the price in WORTH
+const SHOPS={
+  Alchemist:{says:['Ah, good day to you, traveller. What can I do for you today?','Mind the cauldron, my friend. What can I do for you today?','Welcome, welcome. Come closer, my eyes are not what they were. What can I do for you today?'],title:'Alchemist\'s shop',wares:[['healing',10],['greater',22],['vigour',8]],buys:it=>!!(it.drink||it.alchemy),pays:2, // alchemy:1 on an item marks it as something he deals in
+    hello:'The alchemist sells potions, and pays well for them and for reagents.',till:'To sell, drag potions or reagents here from your backpack',refuses:'The alchemist only buys potions and reagents. Try the merchant in the middle of town.'},
+  Merchant:{quests:['orcBounty'],says:['Welcome to my shop, friend! What can I do for you today?','Good to see you! Come in, come in. What can I do for you today?','Hello there! Back from the wilds, are you? What can I do for you today?'],title:'General goods',wares:[['copper',10],['silver',25],['bones',8],['belt',5],['gloves',5],['rope',3]],buys:()=>true,pays:1,
+    hello:'The merchant sells small wares, and will buy almost anything.',till:'To sell, drag anything here from your backpack'}};
 const CORPSE_SLOTS=8;
-const makeItem=(k,qty)=>{const it={...ITEMS[k]};if(it.stack)it.qty=qty||4+(Math.random()*9|0);return it};
+const makeItem=(k,qty)=>{const it={...ITEMS[k]};if(it.stack)it.qty=qty||(it.dmg?4+(Math.random()*9|0):1);return it};
 function rollLoot(name){
-  const table=LOOT[name]||[],got=table.filter(([,p])=>Math.random()<p).map(([k])=>makeItem(k));
-  if(!got.length&&table.length)got.push(makeItem(table[0][0]));
+  const table=LOOT[name],got=[];
+  if(table){
+    for(const [k,p] of table.bits)if(Math.random()<p)got.push(makeItem(k));
+    let left=table.of,n=Math.random()<table.gear?Math.random()<SECOND_PIECE?2:1:0;
+    for(;n>0&&left.length;n--){
+      let r=Math.random()*left.reduce((sum,[,w])=>sum+w,0);const pick=left.find(([,w])=>(r-=w)<0)||left[0];
+      got.push(makeItem(pick[0]));left=left.filter(o=>o!==pick)}
+  }
+  const [chance,from,to]=GOLD[name]||[0];if(Math.random()<chance)got.unshift(makeItem('coins',rand(from,to)));
   return Array.from({length:CORPSE_SLOTS},(_,i)=>got[i]||null);
 }
 let pack=[],corpse=null;
@@ -345,46 +516,163 @@ function stockChests(){
     c.items=Array.from({length:20},(_,i)=>got[i]?makeItem(got[i],c.relic?50:0):null);
   }
 }
-const boxOf=b=>b==='gear'?gear:b==='pack'?pack:b==='stash'?openBox?.items:corpse?corpse.loot:null;
+const boxOf=b=>b==='gear'?gear:b==='pack'?pack:b==='stash'?openBox?.items:b==='ground'?inHand:corpse?corpse.loot:null;
 const fits=(it,key)=>it.slot===key||it.slot==='Ring'&&key.startsWith('Ring');
 const gearKey=it=>it.slot==='Ring'?(!gear['Ring 1']?'Ring 1':!gear['Ring 2']?'Ring 2':'Ring 1'):it.slot;
 // move what is at one place to another, swapping if something is already there
+const goldHeld=()=>pack.reduce((n,it)=>n+(it?.coin?it.qty:0),0);
+function earn(n){const pile=pack.find(it=>it?.coin);if(pile)pile.qty+=n;else pack[pack.findIndex(it=>!it)]=makeItem('coins',n)} // selling has always just freed a slot
+function spend(n){for(let i=pack.length-1;i>=0&&n>0;i--){const it=pack[i];if(!it?.coin)continue;const k=Math.min(n,it.qty);it.qty-=k;n-=k;if(!it.qty)pack[i]=null}}
+const countOf=it=>it.coin?`${it.qty} gold`:it.slot==='Ammo'?`${it.qty} arrows`:it.qty>1?`${it.qty} ${it.name}${it.mass?'':'s'}`:`the ${it.name}`;
 function transfer(from,to){
   const A=boxOf(from.box),B=boxOf(to.box);if(!A||!B)return;
-  const it=A[from.i];let j=to.i;if(!it)return;
-  if(it.stack){ // arrows pile together
+  const it=A[from.i];if(!it)return;
+  if(it.coin&&to.box==='pack'&&from.box!=='pack'&&!pack[to.i]?.coin)to={box:'pack',i:null}; // gold picked up joins the pile you have
+  let j=to.i;
+  if(it.drink&&from.box==='pack'&&to.box==='gear'){quaff(from.i);return}
+  if(it.stack){ // arrows and potions pile together
     const k=to.box==='gear'?'Ammo':to.i??B.findIndex(x=>x&&x.name===it.name),o=k===-1?null:B[k];
     if(o&&o!==it&&o.name===it.name){
       o.qty+=it.qty;A[from.i]=null;
-      log(to.box==='gear'?`You ready ${it.qty} more arrows.`:to.box==='pack'?`You take ${it.qty} arrows.`:`You put away ${it.qty} arrows.`);changed();return}
+      if(A!==B)log(to.box==='gear'?`You ready ${it.qty} more arrows.`:to.box==='pack'?`You take ${countOf(it)}.`:`You put away ${countOf(it)}.`);changed();return}
   }
+  if(to.box==='gear'&&!it.slot){log(`The ${it.name} is not something you can wear.`);return}
   if(to.box==='gear'){if(j==null||!fits(it,j))j=gearKey(it)}
   else if(j==null){j=B.findIndex(x=>!x);if(j<0){log('There is no room for that.');return}}
   if(A===B&&from.i===j)return;
   let other=B[j]||null;
-  if(other&&from.box==='gear'&&!fits(other,from.i)){ // cannot swap that into the worn slot: use a free space instead
+  if(other&&(from.box==='gear'&&!fits(other,from.i))){ // cannot swap that into the worn slot: use a free space instead
     j=B.findIndex(x=>!x);if(j<0){log('There is no room for that.');return}other=null}
   B[j]=it;A[from.i]=other;
   if(to.box==='gear')log(`You put on the ${it.name}.`);
   else if(from.box==='gear')log(`You take off the ${it.name}.`);
-  else if(from.box!==to.box)log(to.box==='pack'?`You take the ${it.name}.`:`You place the ${it.name} ${to.box==='stash'?'in the chest':'on the body'}.`);
+  else if(from.box!==to.box)log(to.box==='pack'?`You take ${it.stack?countOf(it):'the '+it.name}.`:`You place ${it.stack?countOf(it):'the '+it.name} ${to.box==='stash'?'in the chest':'on the body'}.`);
   changed();
+}
+// ---- Potions: double-click one in the backpack to drink it; what you wear can make them stronger ----
+const effectOf=it=>`restores ${Math.round(it.drink[1]*potionPower())} ${it.drink[0]==='hp'?'health':'stamina'}`;
+let gulped=0;const GULP=3; // seconds between one potion and the next
+function quaff(i){
+  const it=pack[i],p=player,[bar,n]=it.drink,hp=bar==='hp',top=hp?p.max:p.sm;if(p.hp<=0)return;
+  if(!hp&&laden){log('You are over encumbered: it would do you no good.');return}
+  if(p[bar]>=top-.5){log(`Your ${hp?'health':'stamina'} is already full.`);return}
+  if(performance.now()<gulped){log('You are still swallowing the last one.');return}
+  gulped=performance.now()+GULP*1000;
+  const got=Math.min(top-p[bar],Math.round(n*potionPower()));p[bar]+=got;
+  const say=Math.max(1,Math.round(got));floats.push({x:p.fx,y:p.fy,t:`+${say}`,c:hp?'#7dff8a':'#ffe05a',life:1.2});
+  log(`You drink the ${it.name} and regain ${say} ${hp?'health':'stamina'}.`);
+  if(!--it.qty)pack[i]=null;
+  changed();
+}
+// ---- Trading with the vendors, across the desk or anywhere in the shop beside them ----
+let trading=null,byShop=false;
+const nearSeller=(reach=2.9)=>player.z?undefined:ents.find(e=>SHOPS[e.name]&&e.hp>0&&!e.angry&&flat(player,e)<reach&&BUILDINGS.some(b=>within(e,b)&&within(player,b)));
+// a vendor speaks first, in a bubble over his head; the shop opens from there
+let talking=null;
+let speaker=null,quests={}; // whose bubble it is just now; and how each quest stands: 'active', 'done', or not yet taken
+function speak(who,text,choices){ // choices: [what the button says, what it does]
+  speaker=who;$('talk-who').textContent=who===player?'You':who.name;$('talk-says').textContent=text;
+  $('talk-do').replaceChildren(...choices.map(([label,act])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{b.blur();if(talking&&player.hp>0)act()};return b}));
+  placeTalk();
+}
+function talkTo(seller){
+  talking=seller||null;$('talk').hidden=!talking;if(!talking)return;
+  const {says}=SHOPS[talking.name];if(floating)raise($('talk'));talkMenu(says[rand(0,says.length-1)]);
+}
+const heldOf=k=>pack.reduce((n,it)=>n+(it?.name===ITEMS[k].name?it.qty:0),0);
+function talkMenu(text){ // the vendor, and everything you can ask of him
+  const open_=(SHOPS[talking.name].quests||[]).filter(id=>quests[id]!=='done');
+  speak(talking,text,[['Buy / sell',()=>showShop(talking)],
+    ...open_.map(id=>{const q=QUESTS[id];return[quests[id]?`${q.name} (${Math.min(q.need,heldOf(q.item))}/${q.need})`:q.name,()=>askQuest(id)]}),
+    ['Goodbye',()=>talkTo(null)]]);
+}
+function askQuest(id){
+  const q=QUESTS[id],back=()=>talkMenu('What else can I do for you today?');
+  if(quests[id]){const n=heldOf(q.item);
+    if(n<q.need)speak(talking,q.waiting(n),[['Back',back]]);
+    else speak(talking,q.ready,[[`Hand over ${q.need}`,()=>handIn(id)],['Not yet',back]]);
+    return}
+  const lines=q.story(),tell=i=>{const [who,text]=lines[i];
+    speak(who==='you'?player:talking,text,i<lines.length-1?[['Continue',()=>tell(i+1)]]:
+      [['Accept',()=>{const n=heldOf(q.item);quests[id]='active';questTally[id]={now:n,most:n};log(`Quest accepted: ${q.name}.`,NEWS_BLUE);talkMenu(q.accepted)}],['Not now',back]])};
+  tell(0);
+}
+const NEWS_BLUE='#6fb4ff',questTally={}; // for each quest: how many you had last time, and the most you have had
+function questNews(){ // after anything in the backpack changes: say so when you have more of what a quest asks for
+  for(const id in quests){
+    if(quests[id]!=='active')continue;
+    const q=QUESTS[id],n=heldOf(q.item),was=questTally[id],things=ITEMS[q.item].name+(ITEMS[q.item].mass?'':'s');
+    if(n>was.now&&was.now<q.need){ // things you put down and took up again are only counted, not gathered twice
+      log(`${n>was.most?q.taken(n-Math.max(was.now,was.most))+' ':''}${q.name}: ${Math.min(n,q.need)}/${q.need} ${things}.`,NEWS_BLUE);
+      if(n>=q.need)log(`You have all you need. Return to the ${q.from}.`,NEWS_BLUE)}
+    was.now=n;was.most=Math.max(was.most,n);
+  }
+}
+function handIn(id){
+  const q=QUESTS[id],name=ITEMS[q.item].name;if(heldOf(q.item)<q.need)return;
+  if(!pack.some(it=>!it||it.coin||it.name===name&&it.qty<=q.need)){log('You have no room in your backpack for the gold.');return}
+  let n=q.need; // the smallest piles go first, which frees a slot for the gold if one is needed
+  for(const it of pack.filter(it=>it?.name===name).sort((a,b)=>a.qty-b.qty)){const k=Math.min(n,it.qty);it.qty-=k;n-=k;if(!it.qty)pack[pack.indexOf(it)]=null}
+  earn(q.gold);quests[id]='done';log(`Quest complete: ${q.name}. You receive ${q.gold} gold.`,NEWS_BLUE);changed();talkMenu(q.thanks);
+}
+function placeTalk(){ // above his name, but always inside the view
+  if(!talking)return;
+  const el=$('talk'),game=$('game').getBoundingClientRect(),view=cv.getBoundingClientRect(),k=cv.clientWidth/VW,[x,y]=iso(speaker.fx,speaker.fy),w=el.offsetWidth,h=el.offsetHeight,
+    left=view.left-game.left+cv.clientLeft,top=view.top-game.top+cv.clientTop;
+  el.style.left=clamp(left+x*k-w/2,left+4,Math.max(left+4,left+cv.clientWidth-w-4))+'px';el.style.top=clamp(top+(y-84)*k-h-8,top+4,Math.max(top+4,top+cv.clientHeight-h-12))+'px';
+}
+function showShop(seller){
+  if(seller)talkTo(null);
+  if(seller){if(corpse)showBody(null);if(openBox)showChest(null)} // before anything else, as these redraw the shop too
+  trading=seller||null;$('shop').hidden=!trading;
+  if(!trading){fill();return}
+  const shop=SHOPS[trading.name];$('shop-t').textContent=shop.title;$('till').textContent=shop.till;
+  $('wares').replaceChildren(...shop.wares.map(([k,price])=>{
+    const it=ITEMS[k],row=document.createElement('div'),buy_=document.createElement('button');row.className='ware';row.dataset.ware=k;
+    row.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${itemArt(it)}</svg><span><b>${it.name}</b><small></small></span>`;
+    buy_.type='button';buy_.textContent=`${price} gold`;buy_.setAttribute('aria-label',`Buy one ${it.name} for ${price} gold`);
+    buy_.onclick=()=>{buy(k,price);buy_.blur()};row.append(buy_);return row}));
+  if(floating)raise($('shop'));openPack();fill();
+}
+const aboutWare=it=>it.drink?effectOf(it):it.slot+(it.armour?`, armour ${it.armour}`:'');
+function fillShop(){
+  if(!trading)return;
+  $('purse').textContent=`You have ${goldHeld()} gold`;
+  [...$('wares').children].forEach((row,i)=>{const [k,price]=SHOPS[trading.name].wares[i];row.querySelector('small').textContent=aboutWare(ITEMS[k]);row.querySelector('button').disabled=goldHeld()<price});
+}
+function buy(k,price){
+  if(!trading||player.hp<=0)return;
+  if(goldHeld()<price){log('You cannot afford that.');return}
+  const it=makeItem(k,1),same=it.stack&&pack.find(o=>o&&o.name===it.name),free=pack.findIndex(o=>!o);
+  if(same)same.qty++;else if(free>=0)pack[free]=it;else{log('Your backpack is full.');return}
+  spend(price);log(`You buy a ${it.name} for ${price} gold.`);changed();
+}
+function sell(i){ // a whole stack goes at once
+  const it=pack[i],price=it?offerFor(it):0;if(!trading||!it||it.coin||player.hp<=0)return;
+  if(!price){log(!SHOPS[trading.name].buys(it)?SHOPS[trading.name].refuses:`The ${trading.name.toLowerCase()} has no use for the ${it.name}.`);return}
+  pack[i]=null;earn(price);log(`You sell ${countOf(it)} for ${price} gold.`);changed();
 }
 // the figure and the combat figures follow whatever is now worn
 function changed(){
+  questNews();
   [WEAPONS[4].min,WEAPONS[4].max]=gear.Ammo?.dmg||[0,0];
   const w=gear['Main hand']?.wid||0;if(w!==weapon){weapon=w;player.cd=Math.max(player.cd,WEAPONS[w].speed)}
-  dress();fill();ui();
+  toughen(player);dress();fill();ui();
 }
-function dress(){
+function dress(){player.look=lookIn(gear)}
+function lookIn(gear){ // the chosen character's look in these clothes
   const base=LOOKS[chosen],key=chosen+'|'+Object.keys(gear).filter(k=>gear[k]).map(k=>k+':'+gear[k].name).sort().join();
   if(!LOOKS[key]){
     const skin=base.skin,col=k=>gear[k]?.col,shirt=col('Shirt'),chest=gear.Chest,head=gear.Head;
     const L=Object.assign({},base,{torso:skin,arms:skin,legs:col('Legs')||skin,boots:col('Feet')||skin,bare:!gear.Feet,briefs:!gear.Legs});
     delete L.trim;delete L.sleeves;delete L.mail;L.fitted=!!chest; // armour sits close; a bare shirt hangs loose
+    if(!shirt||chest)delete L.garb; // under armour, or without it, there is nothing to see
+    if(!gear.Legs)delete L.bareLegs;
+    if(!gear.Feet||gear.Feet.name!==START_GEAR[chosen.split('-')[0]].Feet[0])delete L.bootTrim;
     if(shirt){L.torso=shirt;L.arms=base.bareArms?skin:shirt;L.sleeves=base.bareArms?0:1;L.trim=START_GEAR[chosen.split('-')[0]].trim}
     else L.band=!!base.female&&!chest;
     if(chest&&chest.icon==='plate'){L.cuirass=chest.col;L.fitted=false}
+    else if(chest&&chest.icon==='robe')Object.assign(L,{torso:chest.col,arms:chest.col,sleeves:1,trim:[196,160,82],garb:'alchemist',fitted:false});
     else if(chest){L.torso=chest.col;if(chest.icon==='mail'){L.mail=1;L.arms=chest.col;L.sleeves=1;L.trim=chest.col.map(c=>c*.6)}}
     if(head)L[head.icon==='hood'?'hood':head.icon==='cap'?'cap':'helm']=head.col;
     if(gear.Necklace)L.neck=col('Necklace');
@@ -395,21 +683,95 @@ function dress(){
     if(gear['Off hand'])L.shield=1;
     LOOKS[key]=L;
   }
-  player.look=key;
+  return key;
 }
-const itemSVG=it=>`<svg viewBox="0 0 32 32" aria-hidden="true">${ICONS[it.icon](rgb(it.col))}${it.stack?`<text x="31" y="31" text-anchor="end" font-size="11" font-weight="bold" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${it.qty}</text>`:''}</svg>`;
-const itemTitle=it=>it.stack?`${it.name} x${it.qty} (damage ${[...new Set(it.dmg)].join('-')})`:it.wid===4?`${it.name} (needs arrows)`:it.armour?`${it.name} (armour ${it.armour})`:it.wid?`${it.name} (damage ${WEAPONS[it.wid].min}-${WEAPONS[it.wid].max})`:it.name;
+// Icons are the real thing: the figure's own renderer draws the piece as the chosen character wears it, with everything else left out
+const ITEM_VIEW={floor:([r,f,z])=>[(f-r)*.707,(f+r)*.354-z*.866,(f+r)*.612+z*.5], // the world's own camera, square to the tiles
+  flat:p=>[p[0],-p[2],p[1]],shield:([r,f,z])=>[r,-z,-f],bow:([r,f,z])=>[(z+f)*.707,(f-z)*.707,r],
+  blade:([r,f,z])=>{const u=(r*.75+z*.66)*1.6;return[(f+u)*.707,(u-f)*.707,z*.75-r*.66]}}; // blades are drawn a little broad, to read at this size
+const PICTURES=new Map();
+function itemPicture(it,floor){ // floor: as it stands in the world, seen from above; the weightstone square to the tiles, headgear with its front to the player
+  const id=chosen+'|'+it.name+(floor?'|floor':'');let url=PICTURES.get(id);if(url)return url;
+  const arm=it.slot==='Main hand',part=it.slot==='Shirt'?'shirt':arm?'weapon':it.icon==='tunic'?'jerkin':it.icon,
+    view=part==='coins'||floor&&['weightstone','potion','draught'].includes(part)?ITEM_VIEW.floor:arm?ITEM_VIEW[it.icon==='bow'?'bow':'blade']:part==='shield'?ITEM_VIEW.shield:['gloves','arrows','ring','necklace','weightstone','potion','draught','leg','fat','sinew','hand'].includes(part)?ITEM_VIEW.flat:null,
+    look=lookIn({[it.slot]:it}),shot=f=>render(look,arm?it.icon:'~none',part==='cloak'?5:1,'idle',0,Object.assign({part,view,col:it.col,flip:arm&&it.icon!=='bow'},f));
+  const k0=4,x0=HI/2,y0=view?HI/2:HI*.75;let l=HI,r=-1,t=HI,b=-1; // once to see how big it is, then again to fill the square
+  shot({k:k0,x:x0,y:y0,measure:1});
+  for(let y=0;y<HI;y++)for(let x=0;x<HI;x++)if(A[y*HI+x]){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  if(r<0)throw Error('nothing to draw');
+  const k=k0*150/Math.max(r-l+1,b-t+1),pic=shot({k,x:HI/2-((l+r+1)/2-x0)/k0*k,y:HI/2-((t+b+1)/2-y0)/k0*k}),n=84,o=(SPR-n)/2;
+  url=canvas(n,n,x=>x.drawImage(pic,o,o,n,n,0,0,n,n)).toDataURL();PICTURES.set(id,url);return url;
+}
+function itemArt(it){
+  try{return`<image href="${itemPicture(it)}" width="32" height="32"/>`}
+  catch(e){console.warn('Icon for '+it.name,e);return ICONS[it.icon](rgb(it.col))} // the plain drawing, if ever the real one fails
+}
+const itemSVG=it=>`<svg viewBox="0 0 32 32" aria-hidden="true">${itemArt(it.of||it)}${it.stack?`<text x="31" y="31" text-anchor="end" font-size="11" font-weight="bold" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${it.qty}</text>`:''}</svg>`;
+const itemTitle=it=>(it.coin?`${it.qty} gold`:it.drink?`${it.name} x${it.qty} (${effectOf(it)}; double-click to drink)`:it.stack&&!it.dmg?`${it.name} x${it.qty}`:it.stack?`${it.name} x${it.qty} (damage ${[...new Set(it.dmg)].join('-')})`:it.wid===4?`${it.name} (needs arrows)`:it.armour?`${it.name} (armour ${it.armour})`:it.wid?`${it.name} (damage ${WEAPONS[it.wid].min}-${WEAPONS[it.wid].max})`:it.name)+(it.note?`, ${it.note}`:'')+(it.int?`, +${it.int} INT`:'')+(it.potion?`, potions ${Math.round(it.potion*100)}% stronger`:'')+(it.wt?`, weight ${tidy(weightOf(it))}`:'')+(offerFor(it)?`, sells for ${offerFor(it)} gold`:'')+(it.stack&&it.qty>1?'. Shift-click in your backpack to split':'');
+// ---- Hovering over an item: its name in white, or grey for useless things, and what there is to know about it underneath ----
+const nameColour=it=>it.junk?'#9a9a9a':'#ffffff';
+function hideTip(){$('tip').hidden=true}
+function tipFor(e){
+  const el=e.target.closest?.('[data-box],.ware'),it=!el||e.pointerType==='touch'||$('ghost')?null:el.dataset.ware?ITEMS[el.dataset.ware]:boxOf(el.dataset.box)?.[el.dataset.i],tip=$('tip');
+  if(!it){hideTip();return}
+  const head=it.coin?`${it.qty} gold`:it.stack&&!el.dataset.ware?`${it.name} x${it.qty}`:it.name,name=tip.firstElementChild;
+  name.textContent=head;name.style.color=nameColour(it);
+  tip.lastElementChild.textContent=el.dataset.ware?[aboutWare(it),`weight ${tidy(it.wt)}`].join(', '):itemTitle(it).slice(head.length).replace(/^\s*\((.*?)\)/,'$1').replace(/^[\s,.]+/,'');
+  tip.hidden=false;tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,e.clientX+14))+'px';tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-4,e.clientY+16))+'px';
+}
+addEventListener('pointermove',tipFor);addEventListener('pointerdown',hideTip,true);document.documentElement.addEventListener('pointerleave',hideTip);
 function fill(){ // draw the backpack, chest and body slots
   for(const [id,box,list] of [['cells','pack',pack],['loot','stash',openBox?openBox.items:[]],['body','corpse',corpse?corpse.loot:[]]]){
-    [...$(id).children].forEach((d,i)=>{const it=list[i];d.dataset.box=box;d.dataset.i=i;d.title=it?itemTitle(it):'Empty';d.innerHTML=it?itemSVG(it):''});
+    [...$(id).children].forEach((d,i)=>{const it=list[i];d.dataset.box=box;d.dataset.i=i;d.title=it?'':'Empty';d.setAttribute('aria-label',it?itemTitle(it):'Empty');d.innerHTML=it?itemSVG(it):''});
   }
+  fillShop();hideTip();
 }
 // drag with the pointer from any slot to any other
-let lastTap={};
+// ---- Splitting stacks (gold, arrows, potions): Shift-click a pile, say how much, and that much is on the cursor until you put it down. It stays yours in the backpack till then ----
+let splitFrom=null,carrying=null; // carrying: {i, it, n, ghost}: n out of the pile in slot i
+function openSplit(i,ev){
+  splitFrom={i,it:pack[i]};shiftAt=0; // this Shift was not meant for sprinting
+  const box=$('split'),n=$('split-n');n.max=pack[i].qty;n.value=Math.max(1,pack[i].qty>>1);$('split-t').textContent=`Pick up how many of ${countOf(pack[i])}?`;box.hidden=false;
+  box.style.left=Math.max(4,Math.min(innerWidth-box.offsetWidth-4,ev.clientX-60))+'px';box.style.top=Math.max(4,Math.min(innerHeight-box.offsetHeight-4,ev.clientY+14))+'px';setTimeout(()=>{n.focus();n.select()}); // once this click is over, or it would take the focus away again
+}
+function closeSplit(){splitFrom=null;$('split').hidden=true}
+$('split').addEventListener('submit',ev=>{
+  ev.preventDefault();const from=splitFrom,n=+$('split-n').value,box=$('split').getBoundingClientRect();closeSplit();document.activeElement?.blur();
+  if(!from||pack[from.i]!==from.it||!Number.isInteger(n)||n<1||n>from.it.qty||player.hp<=0)return;
+  const ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=itemSVG({...from.it,qty:n});ghost.style.left=box.left+40+'px';ghost.style.top=box.top+'px';document.body.append(ghost);
+  carrying={...from,n,ghost};
+});
+$('split-x').onclick=closeSplit;
+function letGo(){if(carrying){carrying.ghost.remove();carrying=null}} // nothing is lost: it never left the pile
+function putPile(e){ // put down what is on the cursor
+  const {i,it,n}=carrying,t=document.elementFromPoint(e.clientX,e.clientY),slot=t?.closest('[data-box]');
+  if(e.button||pack[i]!==it||it.qty<n||player.hp<=0){letGo();return}
+  const what=countOf({...it,qty:n}),taken=()=>{it.qty-=n;if(!it.qty)pack[i]=null;return Object.assign({...it},{qty:n})};
+  if(slot){
+    const worn_=slot.dataset.box==='gear',list=boxOf(slot.dataset.box),j=worn_?slot.dataset.i:+slot.dataset.i,o=list?.[j];
+    if(worn_&&!fits(it,j)){log(it.slot?'That does not go there.':`${it.coin?'Gold':'A '+it.name} is not something you can wear.`);return}
+    if(!list||o===it){letGo();return}
+    if(o&&o.name!==it.name){log('There is something in that slot already.');return}
+    const pile=taken();if(o)o.qty+=n;else list[j]=pile;
+    if(worn_)log(`You ready ${what}.`);else if(list!==pack)log(`You place ${what} ${slot.dataset.box==='stash'?'in the chest':'on the body'}.`);
+    letGo();changed();
+  }else if(t===cv){
+    const to=tileFor(e);if(!to)return; // says why, and you still hold it
+    layDown(taken(),to.x,to.y,to.z);keepLitter();log(`You put ${what} on the ground.`);letGo();changed();
+  }else letGo();
+}
+let pickedUp=false; // while a pile is on the cursor, clicks only put it down
+addEventListener('pointermove',e=>{if(carrying){carrying.ghost.style.left=e.clientX-19+'px';carrying.ghost.style.top=e.clientY-19+'px'}});
+addEventListener('pointerup',e=>{if(carrying&&pickedUp)putPile(e)},true);
+addEventListener('click',e=>{if(pickedUp){pickedUp=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+let lastTap={};const WIN_BOX={sheet:'gear',pack:'pack',chest:'stash',corpse:'corpse'};
 addEventListener('pointerdown',ev=>{
+  pickedUp=!!carrying;if(carrying){ev.stopImmediatePropagation();ev.preventDefault();return}
+  if(splitFrom&&!ev.target.closest?.('#split'))closeSplit();
   const el=ev.target.closest?.('[data-box]');if(!el||ev.button)return;
   const at_=d=>({box:d.dataset.box,i:d.dataset.box==='gear'?d.dataset.i:+d.dataset.i}),from=at_(el),it=boxOf(from.box)?.[from.i];
   ev.stopPropagation();ev.preventDefault();if(!it||player.hp<=0)return;
+  if(ev.shiftKey&&it.stack&&it.qty>1&&from.box==='pack'){openSplit(from.i,ev);return}
   const ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=itemSVG(it);document.body.append(ghost);
   const move=e=>{ghost.style.left=e.clientX-19+'px';ghost.style.top=e.clientY-19+'px'};move(ev);
   const end=e=>{
@@ -420,23 +782,26 @@ addEventListener('pointerdown',ev=>{
       const twice=lastTap.el===el&&lastTap.it===it&&e.timeStamp-lastTap.at<450;lastTap=twice?{}:{el,it,at:e.timeStamp};
       if(twice){if(from.box==='pack')transfer(from,{box:'gear',i:gearKey(it)});else if(from.box!=='gear')transfer(from,{box:'pack',i:null})}return}
     if(slot){transfer(from,at_(slot));return}
+    if(t?.closest('#shop')){if(from.box==='pack')sell(from.i);else if(from.box==='gear')log('Take that off before you sell it.');return}
     const win=t?.closest('#sheet,#pack,#chest,#corpse'); // dropped on a box but not on a slot
-    if(win){const box={sheet:'gear',pack:'pack',chest:'stash',corpse:'corpse'}[win.id];if(box!==from.box)transfer(from,{box,i:null})}
+    if(win){const box=WIN_BOX[win.id];if(box!==from.box)transfer(from,{box,i:null})}
+    else if(t===cv&&(from.box==='pack'||from.box==='gear'))dropItem(from,e);
   };
   addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
 },true);
 // searching a fallen creature
-const nearBody=()=>ents.filter(e=>e!==player&&e.hp<=0&&e.loot&&!player.z&&flat(player,e)<=1.5).sort((a,b)=>flat(player,a)-flat(player,b))[0];
+const nearBody=()=>ents.filter(e=>e!==player&&e.hp<=0&&e.loot&&!player.z&&flat(player,e)<=1.5).sort((a,b)=>b.loot.some(Boolean)-a.loot.some(Boolean)||flat(player,a)-flat(player,b))[0]; // one that still holds something before one picked clean
 function showBody(body){
   corpse=body||null;$('corpse').hidden=!corpse;
-  if(corpse){if(openBox)showChest(null);$('corpse-t').textContent=corpse.name+' body';if(floating)raise($('corpse'));openPack()}
+  if(corpse){if(openBox)showChest(null);if(trading)showShop(null);talkTo(null);$('corpse-t').textContent=corpse.name+' body';if(floating)raise($('corpse'));openPack()}
   fill();
 }
 const openPack=()=>{if($('pack').hidden)togglePack()};
-// Armour is the sum over everything worn, so gear found later counts automatically
-const armour=()=>Object.values(gear).reduce((n,it)=>n+(it?.armour||0),0);
+// Armour class: everything worn, so gear found later counts automatically, and 1 for every 2 dexterity
+const armour=()=>Object.values(gear).reduce((n,it)=>n+(it?.armour||0),0),nimble=e=>Math.floor(e.dex/2),armourClass=()=>armour()+nimble(player);
+const AC_HALF=100,softened=()=>armourClass()/(armourClass()+AC_HALF); // the share of each hit your armour class takes off: half at AC_HALF, each further point adding a little less
 function worn(){
-  const slot=(key,label=key)=>{const it=gear[key];return[label,it?{name:itemTitle(it),icon:it.icon,col:it.col}:null,key]};
+  const slot=(key,label=key)=>{const it=gear[key];return[label,it?{name:itemTitle(it),of:it}:null,key]};
   return {
     left:['Head','Necklace','Shoulders','Chest','Shirt','Back'].map(k=>slot(k)),
     right:[...['Hands','Waist','Legs','Feet'].map(k=>slot(k)),slot('Ring 1','Ring / Trinket'),slot('Ring 2','Ring / Trinket')],
@@ -444,11 +809,11 @@ function worn(){
 }
 let dressed='';
 function sheet(){
-  const key=player.look+weapon+Object.entries(gear).map(([k,it])=>k+(it?it.name+(it.qty||''):''));if(key===dressed)return;dressed=key;
-  $('who').textContent=raceName(chosen);
+  const key=player.look+weapon+'|'+player.level+Object.entries(gear).map(([k,it])=>k+(it?it.name+(it.qty||''):''));if(key===dressed)return;dressed=key;
+  $('who').textContent=`${raceName(chosen)}, level ${player.level}`;
   const doll=$('doll'),slots=worn();doll.querySelectorAll('.slot,.hands').forEach(e=>e.remove());
   const slot=([where,it,id])=>{const d=document.createElement('div');d.className='slot';d.dataset.slot=where;d.dataset.box='gear';d.dataset.i=id;
-    d.title=`${where}: ${it?it.name:'empty'}`;d.setAttribute('role','img');d.setAttribute('aria-label',d.title);
+    d.title=`${where}: ${it?it.name:'empty'}`;d.setAttribute('role','img');d.setAttribute('aria-label',d.title);if(it)d.title='';
     d.innerHTML=it?itemSVG(it):`<span>${where.replace('Off hand / Shield','Off hand').replace(' / ','<br>')}</span>`;return d};
   for(const [side,col] of [['left',1],['right',3]])slots[side].forEach((q,i)=>{const d=slot(q);d.style.gridColumn=col;d.style.gridRow=i+1;doll.append(d)});
   const hands=document.createElement('div');hands.className='hands';hands.append(...slots.hands.map(slot));doll.append(hands);
@@ -465,7 +830,7 @@ for(let i=0;i<30;i++){const d=document.createElement('div');d.title='Empty';$('c
 const togglePack=()=>toggle($('t-pack'),$('pack')),toggleKeys=()=>toggle($('t-keys'),$('keys'));
 const toggleSheet=()=>toggle($('t-sheet'),$('sheet')),toggleMap=()=>toggle($('t-map'),$('w-map'));
 // ---- Drag and drop: every box can be picked up by its title bar ----
-const WINS=['w-game','w-log','w-map','sheet','pack','keys','chest','corpse'];
+const KEPT=['w-game','w-log','w-map','sheet','pack','keys','chest','corpse'],WINS=[...KEPT,'shop']; // KEPT: those whose place is remembered
 let floating=false,top_=1;
 const raise=el=>el.style.zIndex=++top_;
 const place=(el,x,y,w)=>Object.assign(el.style,{left:x+'px',top:y+'px',right:'auto',width:w+'px'});
@@ -478,7 +843,7 @@ function float(){ // freeze the current layout, so moving one box never shuffles
   game.style.gridTemplateColumns=`${column}px 1fr`;
   shown.forEach((e,i)=>{e.classList.add('float');place(e,boxes[i].left-base.left,boxes[i].top-base.top,boxes[i].width)});
   els.filter(e=>e.hidden).forEach((e,i)=>{e.classList.add('float');
-    const w=e.id==='pack'||e.id==='chest'?212:e.id==='corpse'?174:e.id==='keys'?Math.min(320,base.width):Math.min(236,base.width);place(e,Math.max(0,base.width-w-8-i*24),8+i*24,w);
+    const w=e.id==='pack'||e.id==='chest'?212:e.id==='corpse'?174:e.id==='shop'?270:e.id==='keys'?Math.min(320,base.width):Math.min(236,base.width);place(e,Math.max(0,base.width-w-8-i*24),8+i*24,w);
     if(e.id==='w-log'||e.id==='w-game')place(e,0,8,base.width)});
 }
 function resetLayout(){
@@ -491,7 +856,7 @@ function resetLayout(){
 }
 for(const id of WINS){
   const win=$(id),grip=win.querySelector('.grip');
-  win.addEventListener('pointerdown',()=>{if(floating||id==='pack'||id==='keys'||id==='chest'||id==='corpse')raise(win)});
+  win.addEventListener('pointerdown',()=>{if(floating||id==='pack'||id==='keys'||id==='chest'||id==='corpse'||id==='shop')raise(win)});
   // picked up by the title bar; with a mouse the character sheet can be grabbed anywhere
   const hold=id==='sheet'?win:grip;
   hold.addEventListener('pointerdown',ev=>{
@@ -569,14 +934,14 @@ for(const [id,inner,min] of [['w-game','c',260],['w-map','mm',140]])for(const co
   });
 }
 // ---- The layout is remembered in this browser: box sizes and places after each drag, open panels after each toggle ----
-const SIZED=['game','view',...WINS,'c','mm','log','cells'],PANELS=[['t-sheet','sheet'],['t-map','w-map'],['t-pack','pack'],['t-keys','keys']];
+const SIZED=['game','view',...KEPT,'c','mm','log','cells'],PANELS=[['t-sheet','sheet'],['t-map','w-map'],['t-pack','pack'],['t-keys','keys']];
 const remember=(k,v)=>{try{localStorage.setItem('isoworld-'+k,JSON.stringify(v))}catch{}};
 const recall=k=>{try{return JSON.parse(localStorage.getItem('isoworld-'+k))}catch{return null}};
 function saveLayout(){
   if(!started)return;
   const need=Math.max(...WINS.map($).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect().right+scrollX));
   remember('layout',{need,floating,gameZoom,mapZoom,
-    styles:SIZED.map(id=>$(id).getAttribute('style')),classes:WINS.map(id=>['float','sized'].filter(c=>$(id).classList.contains(c)))});
+    styles:SIZED.map(id=>$(id).getAttribute('style')),classes:KEPT.map(id=>['float','sized'].filter(c=>$(id).classList.contains(c)))});
 }
 const savePanels=()=>remember('panels',PANELS.map(([,id])=>!$(id).hidden));
 function restoreLayout(){
@@ -587,7 +952,8 @@ function restoreLayout(){
   if(!L||!L.floating||L.need>innerWidth+40)return; // saved on a wider screen: keep the standard layout
   floating=true;gameZoom=L.gameZoom;mapZoom=L.mapZoom;$('game').classList.remove('noside');
   SIZED.forEach((id,i)=>{const e=$(id);if(L.styles[i])e.setAttribute('style',L.styles[i]);else e.removeAttribute('style')});
-  WINS.forEach((id,i)=>{for(const c of L.classes[i])$(id).classList.add(c)});
+  if(!$('shop').classList.contains('float')){$('shop').classList.add('float');place($('shop'),24,34,270)}
+  KEPT.forEach((id,i)=>{for(const c of L.classes[i])$(id).classList.add(c)});
   top_=Math.max(1,...WINS.map(id=>+$(id).style.zIndex||0));
 }
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;if(floating)resetLayout();if(started)restoreLayout()}});
@@ -657,14 +1023,29 @@ function move(e,dt,speed){
     else e.path=[];
   }
 }
+// ---- The alchemist's day: mostly at the desk, but every so often over to the cauldron to stir it ----
+const STIR_FRAMES=16,STIR_AT=[]; // STIR_AT: where the hands are in each frame, noted as it is drawn, so the paddle can start from them
+const stirFrame=()=>(performance.now()/2600%1)*STIR_FRAMES|0;
+function tend(e,dt){
+  if(trading===e||talking===e){e.path=[];if(!moving(e)){e.stirring=false;turn(e,player.x-e.x,player.y-e.y)}return} // gives a customer full attention
+  if(moving(e)||e.path.length)return;
+  const spot=e.brewing?STIR_SPOT:APOTHECARY;
+  if(e.x!==spot.x||e.y!==spot.y){
+    e.stirring=false;if((e.wait=(e.wait||0)-dt)>0)return;
+    const p=findPath(e,(x,y)=>x===spot.x&&y===spot.y,2500);
+    if(p)e.path=p;else{e.wait=1;if(e.brewing){e.brewing=false;e.left=8}} // someone is in the way: try again later
+    return}
+  e.dir=e.brewing?0:TO_DOOR;e.stirring=!!e.brewing;
+  if((e.left=(e.left??15)-dt)<=0){e.brewing=!e.brewing;e.left=e.brewing?rand(10,14):rand(25,40)} // seconds at the cauldron, and at the desk
+}
 const moving=e=>e.fx!==e.x||e.fy!==e.y;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 function swing(a,d,w){
-  if(a.sta<w.cost)return; // too winded: wait for stamina
+  if(tooWinded(a,w.cost))return; // too winded: wait for stamina
   const S=FIGHT[styleOf(a.look||a.name,weaponOf(a))];
-  a.sta-=w.cost;a.cd=w.speed;a.atk=a.atkDur=S.dur;turn(a,d.x-a.x,d.y-a.y);
-  if(d.kind==='neutral'&&!d.angry){d.angry=true;log('The Villager turns on you!')}
+  a.sta=Math.max(0,a.sta-w.cost);a.cd=w.speed;a.atk=a.atkDur=S.dur;turn(a,d.x-a.x,d.y-a.y);
+  if(d.kind==='neutral'&&!d.angry){d.angry=true;log(`The ${d.name} turns on you!`)}
   d.alert=true;
   a.strike={at:S.dur*(1-S.hit),run:()=>land(a,d,w)};
 }
@@ -683,16 +1064,16 @@ function shoot(t){
   if(why){if(why!==noShot)log(why);noShot=why;return}
   noShot='';
   const w=WEAPONS[4],S=FIGHT.bow;
-  if(player.sta<w.cost)return;
-  player.sta-=w.cost;player.cd=w.speed;player.atk=player.atkDur=S.dur;turn(player,t.x-player.x,t.y-player.y);
+  if(tooWinded(player,w.cost))return;
+  player.sta=Math.max(0,player.sta-w.cost);player.cd=w.speed;player.atk=player.atkDur=S.dur;turn(player,t.x-player.x,t.y-player.y);
   player.strike={at:S.dur*(1-S.hit),bow:1,run:()=>loose(t)};
 }
 function loose(t){
-  const arrows=gear.Ammo;if(weapon!==4||!arrows||t.hp<=0||player.hp<=0)return;
-  const d=flat(player,t),chance=Math.max(35,Math.min(90,80+(player.dex-t.dex)*2-(d-RANGE.min)*6)),hit=Math.random()*100<chance;
+  const arrows=gear.Ammo,w=WEAPONS[4];if(weapon!==4||!arrows||t.hp<=0||player.hp<=0)return;
+  const d=flat(player,t),chance=Math.max(35,Math.min(90,hitChance(player,t,w.acc)-(d-RANGE.min)*6)),hit=Math.random()*100<chance;
   // the loosing itself rouses the target
-  t.alert=t.shot=true;if(t.kind==='neutral'&&!t.angry){t.angry=true;log('The Villager turns on you!')}
-  shots.push({x:player.fx,y:player.fy,t,hit,dmg:rand(...arrows.dmg),p:0,dur:d/RANGE.speed,off:hit?0:(Math.random()<.5?-1:1)*.8});
+  t.alert=t.shot=true;if(t.kind==='neutral'&&!t.angry){t.angry=true;log(`The ${t.name} turns on you!`)}
+  shots.push({x:player.fx,y:player.fy,t,hit,dmg:Math.max(1,rand(...arrows.dmg)+might(player)),p:0,dur:d/RANGE.speed,off:hit?0:(Math.random()<.5?-1:1)*.8});
   if(!--arrows.qty){gear.Ammo=null;log('You have loosed your last arrow.')}
   changed();
 }
@@ -721,26 +1102,27 @@ function drawShots(){
 function land(a,d,w){
   if(d.hp<=0||a.hp<=0)return;
   const you=a===player,who=you?'You':a.name,whom=d===player?'you':d.name;
-  const chance=Math.max(15,Math.min(95,60+(a.dex-d.dex)*2+w.skill*.5));
+  const chance=Math.max(15,Math.min(95,hitChance(a,d,w.acc)));
   const put=(t,c)=>floats.push({x:d.fx,y:d.fy,t,c,life:1});
   if(Math.random()*100>=chance){put('MISS','#ddd');log(`${who} miss${you?'':'es'} ${whom}.`);return}
-  const crit=Math.random()*100<5+a.dex/4;
-  let n=Math.max(1,rand(w.min,w.max)+Math.floor((a.str-10)/2));
+  const crit=Math.random()*100<CRIT_CHANCE;
+  let n=Math.max(1,rand(w.min,w.max)+might(a));
   if(crit)n=Math.round(n*1.75);
   wound(a,d,n,crit);
 }
 function wound(a,d,n,crit){
   const you=a===player,who=you?'You':a.name,whom=d===player?'you':d.name;
   const put=(t,c)=>floats.push({x:d.fx,y:d.fy,t,c,life:1});
+  const full=n;if(d===player)n=Math.max(1,Math.floor(n*(1-softened())+Math.random())); // rounded up or down by chance, so every point of armour class counts
   d.hp=Math.max(0,d.hp-n);d.flash=.12;d.hurt=HURT_TIME;d.shove=[Math.sign(d.x-a.x),Math.sign(d.y-a.y)];
   if(!moving(d)&&!(d.atk>0))turn(d,a.x-d.x,a.y-d.y);
   put(crit?'CRIT '+n:''+n,crit?'#ffd23e':d===player?'#ff6a5a':'#fff');
-  log(`${who} ${crit?'critically ':''}hit${you?'':'s'} ${whom} for ${n} damage.`);
+  log(`${who} ${crit?'critically ':''}hit${you?'':'s'} ${whom} for ${n} damage${full>n?` (${full-n} absorbed)`:''}.`);
   if(!d.hp){d.path=[];
     log(d===player?'You have died.':`${d.name} dies.`);
     if(d===target)target=null;
-    if(d!==player){d.loot=rollLoot(d.name);log('Stand beside the body and click it, or press E, to search it.')}
-    if(!ents.some(e=>e.kind==='hostile'&&e.hp>0))log('No foes remain in the land.');
+    if(d!==player){d.gone=0;if(d.home)waiting.push({foe:{...d},t:0});d.loot=rollLoot(d.name);log(!d.loot.some(Boolean)?'There is nothing on the body.':'Stand beside the body and press Space, or double-click it, to search it.')}
+    if(you&&d!==player)gainXp(xpFor(d));
   }
 }
 function travel(x,y,msg){
@@ -753,7 +1135,16 @@ function travel(x,y,msg){
 const MOVES={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
 const held=new Set();let tap=null;
 // ---- Sprinting: hold Shift, or tap it to leave sprint switched on ----
-const SPRINT={boost:1.5,drain:2.5,need:8,tapMs:250};
+const STROLL={speed:5.1,stride:1.4}; // your walk: tiles a second, and how far each stride carries you
+const SPRINT={speed:7.65,stride:1.3,drain:2.5,need:8,tapMs:250};
+// ---- Over encumbered: past your carrying capacity you have no stamina at all until you shed some weight ----
+let laden=false;
+function heft(){
+  const now=burden()>capacity()+.001;if(now===laden)return;laden=now;
+  if(now){sprintOn=false;shiftAt=0;spent=true;player.sta=0;log(`You are over encumbered! Carrying ${tidy(burden())} of ${capacity()}, you have no stamina and cannot sprint until you drop something.`)}
+  else log('You are no longer over encumbered.');
+}
+const tooWinded=(e,cost)=>e.sta<cost&&!(e===player&&laden); // over encumbered you can still fight, though you have no stamina to spend
 let shiftAt=0,sprintOn=false,spent=false; // spent: ran dry, so Shift must be pressed afresh
 const wantsSprint=()=>!spent&&(sprintOn||shiftAt>0);
 // Doorways pull you in: any key that leads toward a nearby door lines you up and takes you through
@@ -789,6 +1180,7 @@ const RESPAWN=3.5;let deadFor=0;
 function respawn(){
   Object.assign(player,{hp:player.max,sta:player.sm,cd:0,atk:0,flash:0,dir:WAKE.dir,hurt:0,strike:null});
   for(const e of ents){e.angry=false;e.cd=0;
+    if(e.kind==='neutral'&&e.hp>0){e.dir=TO_DOOR;if(e.home){[e.x,e.y]=[e.fx,e.fy]=e.home;e.brewing=e.stirring=false}} // the vendors are back at their desks
     // anything standing on the square is moved off it
     if(e!==player&&e.hp>0&&e.x===WAKE.x&&e.y===WAKE.y){e.x=e.fx=WAKE.x+2;e.y=e.fy=WAKE.y}}
   deadFor=0;attack=false;tap=null;held.clear();openDoors.clear();
@@ -803,22 +1195,27 @@ function update(dt){
     if((deadFor+=dt)>=RESPAWN)respawn();
     return;
   }
-  steer();
+  steer();comeBack(dt);heft();
   if(openBox&&(player.z||flat(player,openBox)>1.5))showChest(null);
   if(corpse&&(player.z||flat(player,corpse)>1.5))showBody(null);
-  if(nearChest()!==byChest){byChest=nearChest();if(byChest)log(`You are beside ${byChest.relic?'the ornate':'a'} chest. Press E or click it to open it.`)}
+  if(trading&&nearSeller()!==trading)showShop(null);
+  if(talking&&nearSeller()!==talking)talkTo(null);
+  if(!!nearSeller(99)!==byShop){byShop=!byShop;if(byShop)log(`${SHOPS[nearSeller(99).name].hello} Go up to him and press Space or click him to talk.`)}
+  if(nearChest()!==byChest){byChest=nearChest();if(byChest)log(`You are beside ${byChest.relic?'the ornate':'a'} chest. Press Space or double-click it to open it.`)}
   for(const e of alive()){
     e.cd=Math.max(0,e.cd-dt);
     e.hp=Math.min(e.max,e.hp+e.con*.03*dt);
-    e.sta=Math.min(e.sm,e.sta+(1.5+e.con*.06)*dt);
+    e.sta=laden&&e===player?0:Math.min(e.sm,e.sta+(1.5+e.con*.06)*dt);
     if(e!==player&&dist(e,player)>(e.shot?23:20))continue;
-    let pace=e===player?3.4:1.8;
+    let pace=e===player?STROLL.speed:1.8;
     if(e===player&&wantsSprint()&&moving(e)){
-      pace*=SPRINT.boost;e.sta=Math.max(0,e.sta-(SPRINT.drain+1.5+e.con*.06)*dt); // the net loss is the drain
+      pace=SPRINT.speed;e.sta=Math.max(0,e.sta-(SPRINT.drain+1.5+e.con*.06)*dt); // the net loss is the drain
       if(e.sta<=0){spent=true;sprintOn=false;log('You are too tired to sprint.')}
     }
     move(e,dt,pace);
     if(e===player||player.hp<=0)continue;
+    if(e.name==='Alchemist'&&!e.angry){tend(e,dt);continue}
+    if(e.name==='Merchant'&&!e.angry){if(trading===e||talking===e)turn(e,player.x-e.x,player.y-e.y);else e.dir=TO_DOOR;continue}
     if(dist(e,player)>(e.shot?22:12)){e.alert=e.shot=false;continue}
     if(!(e.kind==='hostile'&&(e.alert||dist(e,player)<=5))&&!e.angry)continue;
     e.alert=true;
@@ -851,45 +1248,44 @@ const LOOKS={
   Goblin:{s:.84,skin:[108,130,62],torso:[92,66,42],arms:[108,130,62],legs:[78,66,48],boots:[60,46,32],belt:[46,34,22],ears:1,hunch:4,head:1.18},
   'Goblin Scout':{s:.8,skin:[128,142,70],torso:[70,80,52],arms:[128,142,70],legs:[64,56,40],boots:[46,38,26],belt:[40,32,20],ears:1,hunch:4,head:1.18,hood:[58,70,44]},
   'Orc Brute':{s:1.14,skin:[96,112,72],torso:[82,54,38],arms:[96,112,72],legs:[54,48,42],boots:[36,30,26],belt:[120,112,100],wide:1.35,plate:[88,84,80],tusks:1,hunch:2},
-  Skeleton:{s:.98,skin:[206,200,178],torso:[196,190,168],arms:[206,200,178],legs:[196,190,168],boots:[170,164,144],belt:[84,66,44],bones:1},
-  Villager:{s:.97,skin:[196,148,112],torso:[158,120,48],arms:[158,120,48],legs:[92,70,50],boots:[60,42,28],belt:[78,52,28],hair:[108,68,34],skirt:1}};
+  Skeleton:{s:.98,skin:[206,200,178],torso:[196,190,168],arms:[206,200,178],legs:[196,190,168],boots:[170,164,144],belt:[84,66,44],bones:1},};
 // Player races. Only the look differs for now; each entry is easy to restyle on its own.
 const RACES=[['human','Human'],['dwarf','Dwarf'],['ancient','Ancient Elf'],['eldritch','Eldritch Elf'],['ice','Frost Folk'],['ember','Ember Folk'],['orc','Orc'],['lizard','Lizard Kin']];
 const SEXES=[['m','Male'],['f','Female']];
 // Starting clothes: themed per race, identical stats. [name, colour] for shirt, leggings and boots.
 const START_GEAR={
-  human:{Shirt:['Linen shirt',[188,172,136]],Legs:['Woollen leggings',[98,76,54]],Feet:['Leather boots',[82,54,34]],trim:[120,92,62]},
-  ancient:{Shirt:['Elven silk shirt',[150,176,140]],Legs:['Elven cloth leggings',[134,124,94]],Feet:['Elven leather boots',[112,86,48]],trim:[214,182,96]},
-  eldritch:{Shirt:['Shadowcloth shirt',[66,50,78]],Legs:['Shadowcloth leggings',[46,40,54]],Feet:['Black leather boots',[34,28,36]],trim:[140,30,52]},
-  dwarf:{Shirt:['Homespun shirt',[146,80,46]],Legs:['Homespun leggings',[84,76,66]],Feet:['Stout leather boots',[70,48,32]],trim:[72,50,36]},
-  ice:{Shirt:['Frostweave shirt',[108,142,170]],Legs:['Frostweave leggings',[80,96,116]],Feet:['Sealskin leather boots',[146,142,138]],trim:[228,238,244]},
-  ember:{Shirt:['Ashweave shirt',[72,58,56]],Legs:['Ashweave leggings',[54,44,44]],Feet:['Scorched leather boots',[50,34,28]],trim:[236,120,34]},
-  orc:{Shirt:['Hide shirt',[108,80,52]],Legs:['Hide leggings',[74,58,40]],Feet:['Iron-shod boots',[54,44,34]],trim:[152,126,92]},
-  lizard:{Shirt:['Reedweave shirt',[156,128,78]],Legs:['Reedweave leggings',[108,96,66]],Feet:['Soft hide boots',[116,92,60]],trim:[196,150,66]}};
+  human:{Shirt:['Woollen tunic',[188,172,136]],Legs:['Woollen leggings',[98,76,54]],Feet:['Leather boots',[82,54,34]],trim:[120,92,62]},
+  ancient:{Shirt:['Leafcut tunic',[150,176,140]],Legs:['Elven cloth leggings',[134,124,94]],Feet:['Elven leather boots',[112,86,48]],trim:[214,182,96]},
+  eldritch:{Shirt:['Shadowcloth garb',[66,50,78]],Legs:['Shadowcloth leggings',[46,40,54]],Feet:['Black leather boots',[34,28,36]],trim:[140,30,52]},
+  dwarf:{Shirt:['Rune-hemmed tunic',[146,80,46]],Legs:['Homespun leggings',[84,76,66]],Feet:['Stout leather boots',[70,48,32]],trim:[72,50,36]},
+  ice:{Shirt:['Fur-trimmed coat',[108,142,170]],Legs:['Frostweave leggings',[80,96,116]],Feet:['Sealskin leather boots',[146,142,138]],trim:[228,238,244]},
+  ember:{Shirt:['Smith\'s apron',[72,58,56]],Legs:['Ashweave leggings',[54,44,44]],Feet:['Scorched leather boots',[50,34,28]],trim:[236,120,34]},
+  orc:{Shirt:['Laced hides',[108,80,52]],Legs:['Hide leggings',[74,58,40]],Feet:['Iron-shod boots',[54,44,34]],trim:[152,126,92]},
+  lizard:{Shirt:['Reedweave wrap',[156,128,78]],Legs:['Reedweave leggings',[108,96,66]],Feet:['Soft hide boots',[116,92,60]],trim:[196,150,66]}};
 const ICON_FOR={Shirt:'tunic',Legs:'legs',Feet:'boots'};
 const startingGear=race=>Object.fromEntries(Object.keys(ICON_FOR).map(slot=>{const [name,col]=START_GEAR[race][slot];
-  return[slot,{name,col,slot,icon:ICON_FOR[slot],armour:1}]}));
+  return[slot,{name,col,slot,icon:ICON_FOR[slot],armour:1,wt:2}]}));
 // how a race carries itself when walking; the defaults are the human walk (creatures use them too)
 const HUMAN_GAIT={step:5.3,lift:2.1,toe:1,base:-.45,bob:.45,sway:.75,twist:.2,lean:1.15,give:.55,roll:.075,arm:1,fold:.75,out:1.3,track:1,cycle:1.85},
   ELF_GAIT={step:5.6,lift:1.7,toe:1.35,base:-.3,bob:.25,sway:.55,twist:.15,lean:.35,give:.2,roll:.095,arm:.7,fold:.45,out:1.05,track:.42,cycle:2.05},
   RACE_GAIT={human:HUMAN_GAIT,
     ancient:{step:6.2,lift:2.2,toe:1.55,base:-.05,bob:.62,sway:.65,twist:.2,lean:-.15,give:.15,roll:.09,arm:.85,fold:.38,out:1.3,track:.36,cycle:2.2},eldritch:ELF_GAIT,
-    dwarf:{step:4.6,lift:2.3,toe:.55,base:-.5,bob:.7,sway:1.3,twist:.17,lean:1.3,give:.65,roll:.12,arm:1.1,fold:.6,out:1.8,track:1.3,cycle:1.45},
+    dwarf:{step:4.1,lift:2.3,toe:.55,base:-.5,bob:.7,sway:1.3,twist:.17,lean:1.3,give:.65,roll:.12,arm:1.1,fold:.6,out:1.8,track:.92,cycle:1.45},
     ice:{step:6.7,lift:2.6,toe:1.15,base:-.75,bob:.6,sway:.9,twist:.3,lean:2.1,give:.45,roll:.07,arm:1.55,fold:.85,out:2.1,track:1.2,cycle:2.15},
-    ember:{step:6.1,lift:3.9,toe:.6,base:-1.3,bob:1,sway:1.25,twist:.4,lean:3.1,give:.95,roll:.085,arm:1.15,fold:1.35,out:3,track:1.4,cycle:1.95},
-    orc:{step:5.6,lift:4.3,toe:.3,base:-1.7,bob:1.55,sway:2.1,twist:.26,lean:2.5,give:1.15,roll:.16,arm:.95,fold:.75,out:3.3,track:1.65,cycle:1.75},
+    ember:{step:6.1,lift:3.2,toe:.7,base:-.9,bob:.8,sway:.7,twist:.42,lean:1.2,give:.45,roll:.05,arm:1.15,fold:1.25,out:2.5,track:1.05,cycle:1.95},
+    orc:{step:5.8,lift:3.3,toe:.4,base:-1.1,bob:1.55,sway:1.1,twist:.32,lean:1,give:1.15,roll:.08,arm:1.05,fold:.7,out:2.8,track:1.15,cycle:1.75},
     lizard:{step:6,lift:1.15,toe:.45,base:-2.1,bob:.1,sway:1.55,twist:.36,lean:3.5,give:.08,roll:.015,arm:.3,fold:1.25,out:2.1,track:1.5,cycle:1.95}};
 // sprinting, per race: stride reach, heel kick, forward lean, bounce, arm pump and ground covered per cycle
-const HUMAN_RUN={reach:1.18,kick:.82,drive:3,lean:1.9,bob:1.15,base:-.35,sway:.25,twist:.26,roll:.03,arm:.82,fold:1.35,trail:0,out:1.35,track:.6,cycle:3.1}, // an athlete's sprint: tall, knees driving, elbows square
+const HUMAN_RUN={reach:1.18,kick:.82,drive:3,lean:1.9,bob:1.15,base:-.35,sway:.25,twist:.26,roll:.03,arm:.66,fold:1.15,trail:0,out:1.35,track:.6,cycle:3.1}, // an athlete's sprint: tall, knees driving, hands no higher than the chest
   ELF_RUN={reach:1.14,kick:0.48,lean:3.6,bob:0.42,base:-.7,sway:.25,twist:.15,roll:.05,arm:0.3,fold:0.42,trail:.45,out:1.2,track:.35,cycle:2.95},
   RACE_RUN={human:HUMAN_RUN,
     ancient:{reach:1.34,kick:.92,drive:2.8,hop:2,lean:2,bob:.85,base:-.2,sway:.25,twist:.24,roll:.05,arm:.66,fold:.95,trail:.3,out:1.45,track:.32,cycle:3.7}, // bounding
     eldritch:{reach:1.42,kick:.82,drive:2.4,hop:.9,lean:4.7,bob:.55,base:-2.8,sway:.2,twist:.2,roll:.035,arm:.44,fold:1,trail:.35,out:1.5,track:.4,cycle:3.3,duck:2.1}, // the ancient elves' flowing stride, sunk low like an assassin: head down, arms tucked and trailing
-    dwarf:{reach:.76,kick:0.42,lean:3.8,bob:0.8,base:-1.2,sway:1.05,twist:.26,roll:.09,arm:0.52,fold:0.7,trail:0,out:2.2,track:1.3,cycle:1.9},
+    dwarf:{reach:.72,kick:.62,drive:3,hop:1,lean:2.1,bob:1.6,base:-1.1,sway:1.2,twist:.43,roll:.15,arm:.66,fold:1.1,trail:0,out:2.3,track:.75,cycle:2}, // short legs, chest up: a bounding swagger, the whole barrel rocking from side to side
     ice:{reach:1.22,kick:.58,lean:0,bob:1.15,base:-.35,sway:.6,twist:.32,roll:.06,arm:.6,fold:.6,trail:0,out:2.3,track:1.15,cycle:2.9},
-    ember:{reach:1.16,kick:0.68,lean:3.4,bob:0.9,base:-2.3,sway:.85,twist:.48,roll:.08,arm:0.76,fold:0.88,trail:0,out:3.1,track:1.3,cycle:2.75},
-    orc:{reach:.95,kick:.66,lean:6.6,bob:1.5,base:-2.4,sway:1.7,twist:.28,roll:.15,arm:.66,fold:.72,trail:0,out:3.3,track:1.7,cycle:2.3},
-    lizard:{reach:1.22,kick:.3,lean:8.4,bob:.16,base:-2.9,sway:1.45,twist:.44,roll:.015,arm:.14,fold:.55,trail:.75,out:2.3,track:1.6,cycle:3.05}};
+    ember:{reach:1.18,kick:.72,drive:1.6,lean:2.3,bob:.95,base:-1.5,sway:.45,twist:.46,roll:.045,arm:.74,fold:.95,trail:0,out:2.6,track:.95,cycle:2.75},
+    orc:{reach:1.04,kick:.66,lean:3.5,bob:1.5,base:-1.6,sway:.8,twist:.36,roll:.07,arm:.7,fold:.85,trail:0,out:2.8,track:1.12,cycle:2.4},
+    lizard:{reach:1.22,kick:.34,lean:0,stoop:.48,bob:.2,base:-2.1,sway:.8,twist:.24,roll:0,arm:.2,fold:.7,trail:.5,out:2.2,track:1.12,cycle:3.05}}; // 'stoop': how far the chest tips forward, in radians
 // one leg through a running cycle: [time, foot forward, foot height, toe angle], smoothed between the keys
 const RUN_KEYS=[[0,4.6,.2,.15],[.12,.6,0,0],[.25,-4,.3,-.35],[.36,-7.4,2,-.8],[.5,-7.8,7.6,-1.15],[.65,-2.2,9,-.7],[.8,4.6,6.2,0],[.9,6.6,2.8,.3]];
 function runFoot(p){
@@ -1057,7 +1453,7 @@ const FALLEN={
     knee:[[-3.6,-.3,13],[8,-.6,17]],ankle:[[-4.6,0,2.5],[6,0,8]],elbow:[[-9.5,0,40],[9,0,31]],hand:[[-6,.5,47],[10,-.5,24]]},
   side:{turn:([r,f,z])=>[-z,f,r],rest:([r])=>r*.55+3.8,head:[0,2.2],toe:-.4,yaw:0,tilt:-.7,
     knee:[[-1.5,8.5,18],[2,6,14]],ankle:[[-1.5,4,8.5],[2,1.5,4.5]],elbow:[[-3,5.5,31.5],[5,3.5,31]],hand:[[-1.5,10.5,35],[3,9.5,29]]}};
-const FALLS={Goblin:'side','Goblin Scout':'front','Orc Brute':'front',Villager:'side'}; // everyone else lands on their back
+const FALLS={Goblin:'side','Goblin Scout':'front','Orc Brute':'front',Merchant:'side'}; // everyone else lands on their back
 const HURT_TIME=.45,ATK_FRAMES=12,HURT_FRAMES=7;
 function blend(keys,t){ // smooth curve through the keys, number by number
   let i=keys.length-2;while(i>0&&keys[i].t>t)i--;
@@ -1076,7 +1472,7 @@ Object.assign(LOOKS.Skeleton,{gait:{step:4.8,lift:1.7,toe:.3,base:-.2,bob:.2,swa
     human:{s:1.03,skin:[188,138,104],hair:[104,66,36]},
     ancient:{s:1.09,wide:.87,skin:[222,190,150],hair:[232,214,148],point:1,longHair:1,eye:[40,110,120]},
     eldritch:{s:1.07,wide:.87,skin:[134,120,150],hair:[214,212,224],point:1,longHair:1,eye:[255,60,50]},
-    dwarf:{s:.84,wide:1.34,head:1.16,skin:[190,130,100],hair:[164,72,28]},
+    dwarf:{s:.94,wide:1.3,head:1.16,squat:.62,waist:1.08,skin:[190,130,100],hair:[164,72,28]},
     ice:{s:1.17,wide:1.12,skin:[164,196,216],hair:[236,246,252],eye:[40,120,220]},
     ember:{s:1.05,wide:1.24,hunch:.9,skin:[212,58,36],bareArms:1,hair:[44,26,22],eye:[255,190,40]},
     orc:{s:1.11,wide:1.34,muscle:1.38,hunch:.6,bareArms:1,point:1,tusks:1,skin:[102,108,60],hair:[34,28,22],eye:[236,130,34]},
@@ -1096,15 +1492,48 @@ Object.assign(LOOKS.Skeleton,{gait:{step:4.8,lift:1.7,toe:.3,base:-.2,bob:.2,swa
     // orcs carry their heads level: no rise and fall, no nod, walking or sprinting
     if(race==='orc'){L.gait=Object.assign({},L.gait,{bob:0,give:0});L.run=Object.assign({},L.run,{bob:0,hop:0,level:1});L.feel=Object.assign({},L.feel,{nod:0})}
     if(['orc','ember','lizard'].includes(race))L.slimHips=.85; // narrower hips and leaner legs
-    if(race==='ice'){L.beef=sex==='f'?1.1:1.16;L.smooth=1} // frost folk: heavy all over, with full joints
+    if(race==='ice'){L.beef=sex==='f'?1.1:1.16;L.smooth=1;L.slimLegs=.91;L.legSet=.9;L.girdle=sex==='f'?.05:.17} // frost folk: heavy all over, with full joints
+    if(race==='human'&&sex==='m')L.gait=Object.assign({},L.gait,{lean:-.05,give:.22}); // men walk with a straight back too
+    // human women carry themselves taller and lighter than the men, with a narrower line of step, but not with an elf's glide
+    if(race==='human'&&sex==='f'){
+      L.curve=1.18;L.seat=.5;L.hips=.8;L.bust=1.55; // a fuller figure: rounder behind, carried down into the thighs; waist and limbs stay slim
+      L.gait=Object.assign({},L.gait,{lean:-.2,give:.15,bob:.38,base:-.35,toe:1.18,track:.72,roll:.084,arm:.86,fold:.62,out:1.75});
+      L.run=Object.assign({},L.run,{lean:.7,bob:.85,base:-.22,kick:.96,drive:2.6,sway:.85,twist:.36,track:.36,roll:.1,arm:.5,fold:1.2,out:1.5})}
     // frost women walk tall: on their slimmer trunk the men's forward lean reads as a slouch
     if(race==='ice'&&sex==='f')L.gait=Object.assign({},L.gait,{lean:.3,give:.3});
     // ancient men drive harder than the women: barely any skip, more lean, pumping arms
     if(race==='ancient'&&sex==='m'){L.run=Object.assign({},L.run,{hop:.6,drive:3,reach:1.38,lean:3.2,bob:1,base:-.8,track:.8,out:2,sway:.45,twist:.34,roll:.05,arm:.92,fold:1.25,trail:0,cycle:3.4});L.feel={drag:.08,nod:.55}}
     // eldritch men stalk heavier than the women: wider set feet, more shoulder, a firmer footfall
     if(race==='eldritch'&&sex==='m'){L.run=Object.assign({},L.run,{reach:1.38,drive:2.6,hop:.4,track:.7,out:1.95,sway:.45,twist:.28,roll:.045,bob:.7,arm:.5,cycle:3.1});L.feel={drag:.06,nod:.6}}
+    // humans, dwarves and elves: fuller all round by the same measure, so each stays as slender or broad beside the others
+    if(['human','dwarf','ancient','eldritch'].includes(race)){L.stout=1.045;L.wide=(L.wide||1)*1.025;
+      L.slimLegs=.92;L.barrel=sex==='f'?.09:.125} // lean legs under a chest with some depth to it, seen from the side
+    if(['human','dwarf','ancient','eldritch'].includes(race))L.brow=sex==='f'?.6:1; // a firmer brow under a flatter forehead, softer on the women
+    if(race==='dwarf'&&sex==='m')L.bigBeard=1;
+    L.head=(L.head||1)*1.08;L.headUp=.28; // a slightly larger head on every race, raised so the chin leaves the neck as long as it was
+    // dwarves are a build of their own, not small humans: stump legs ('squat' shortens them) under a full-sized barrel trunk, thick arms, hardly any neck
+    if(race==='dwarf'){L.stout=1.1;L.slimLegs=.9;L.headUp=-.6;L.armLen=.82;L.braids=1;L.legSet=.84}
+    // human women: long legs, a shirt cut to the waist, finer features and long loose hair
+    if(race==='human'&&sex==='f'){L.s*=.985;L.leggy=1.17;L.slimLegs=.89;L.legSet=.86;L.tailored=1;L.fair=1;L.brow=.3;L.longHair=1;L.swept=1}
+    // the men of the same races: broad shoulders over a trim waist ('hero'), firmer muscle, longer legs, cut faces; elves leaner throughout
+    if(sex==='m'&&race==='human')Object.assign(L,{wide:L.wide*.95,hero:.09,brawn:.55,barrel:.15,leggy:1.13,jaw:1.06,chisel:1,stubble:1,rugged:1});
+    if(sex==='m'&&race==='ancient')Object.assign(L,{s:L.s*.985,hero:.08,brawn:.25,leggy:1.16,jaw:.95,chisel:1,mane:.72,knot:1});
+    if(sex==='m'&&race==='eldritch')Object.assign(L,{s:L.s*.985,hero:.065,brawn:.22,leggy:1.16,jaw:.92,chisel:1,mane:.9,topknot:1});
+    // elf women: the same grace on a slighter frame: longer legs, gentler curves, and hair of their own (a circlet and braid; a bone-bound topknot)
+    if((race==='ancient'||race==='eldritch')&&sex==='f'){L.s*=.97;L.curve=1.12;L.seat=.44;L.hips=.68;L.bust=1.3;L.leggy=1.19;L.slimLegs=.87;L.legSet=.86;L.tailored=1;L.fair=1;L.brow=.3;
+      L.lips=race==='ancient'?[190,98,90]:[124,58,92];L.gait=Object.assign({},L.gait,{out:1.8});L[race==='ancient'?'circlet':'tail']=1}
+    L.garb=race;L.bootTrim=[race,G.trim]; // racial dress: see 'Racial dress' in render()
+    if(sex==='f'){L.tailored=1;if(race==='eldritch'||race==='orc')L.bareLegs=1}
     LOOKS[race+'-'+sex]=L;
   }
+  // the alchemist: a human well on in years, slighter and a little bent, white hair and a full white beard, in the robe of the trade
+  const old=LOOKS.Alchemist=Object.assign({},LOOKS['human-m'],{hair:[214,212,206],skin:[196,152,122],hunch:.5,brawn:.1,hero:0,barrel:.05,bigBeard:1,
+    torso:ITEMS.robe.col,arms:ITEMS.robe.col,trim:[196,160,82],legs:[60,48,58],boots:[58,40,30],garb:'alchemist'});
+  delete old.stubble;delete old.bootTrim;
+  // the merchant: a well-fed man of middle years, bearded, in a linen shirt with the sleeves rolled and a long green apron
+  const shopkeeper=LOOKS.Merchant=Object.assign({},LOOKS['human-m'],{hair:[92,60,38],skin:[202,150,118],s:1.01,wide:1.1,stout:1.12,leggy:1.07,brawn:.15,hero:0,barrel:.09,waist:1.16,belly:1.25,jaw:1.2,beard:1,
+    torso:[204,190,158],arms:[204,190,158],trim:[64,92,62],legs:[92,72,54],boots:[66,46,32],garb:'merchant'});
+  delete shopkeeper.stubble;delete shopkeeper.chisel;delete shopkeeper.bootTrim;
 })();
 const WALK_FRAMES=16,RUN_FRAMES=16,SPR=200,SS=2,HI=SPR*SS,sprites=new Map();
 const Z=new Float32Array(HI*HI),C=new Float32Array(HI*HI*3),A=new Uint8Array(HI*HI);
@@ -1120,25 +1549,29 @@ function meld(reach,tol){
     to[i*3]=x;to[i*3+1]=y;to[i*3+2]=z;
   }
 }
-function render(name,weap,dir,pose,frame){
-  const key=[name,weap,dir,pose,frame].join();let out=sprites.get(key);if(out)return out;
-  const L=LOOKS[name],k=2.15*L.s*SS,a=dir*Math.PI/4,F=[Math.cos(a),Math.sin(a)],R=[-F[1],F[0]];
+// 'fit' draws one piece of gear on its own for its icon: {part, k: scale, x, y: origin, view: its own camera, col, measure}
+function render(name,weap,dir,pose,frame,fit){
+  const key=[name,weap,dir,pose,frame].join();let out=fit?null:sprites.get(key);if(out)return out;
+  const item=fit?fit.part:'';let show=!item;const part=(...names)=>{show=!item||names.includes(item)}; // what is drawn from here on belongs to these items
+  const L=LOOKS[name],k=fit?fit.k:2.15*L.s*SS,a=dir*Math.PI/4,F=[Math.cos(a),Math.sin(a)],R=[-F[1],F[0]];
   Z.fill(-1e9);A.fill(0);
   let soft=0; // set while drawing flesh and clothes
   // model space (right, forward, up): turned by facing, then seen from the camera
   const dead=pose==='dead',D=dead?FALLEN[FALLS[name]||'back']:null;
-  const facing=([r,f,z])=>{const wx=f*F[0]+r*R[0],wy=f*F[1]+r*R[1];
-    return[(wx-wy)*.707,(wx+wy)*.354-z*.866,(wx+wy)*.612+z*.5]};
-  const turn=n=>facing(D?D.turn(n):n);
+  const facing=fit&&fit.view||(([r,f,z])=>{const wx=f*F[0]+r*R[0],wy=f*F[1]+r*R[1];
+    return[(wx-wy)*.707,(wx+wy)*.354-z*.866,(wx+wy)*.612+z*.5]});
+  const turn=n=>{const v=facing(D?D.turn(n):n);return fit&&fit.flip?[-v[0],v[1],v[2]]:v};
   const ground=p=>{const q=D.turn([p[0],p[1],p[2]-25]);q[2]=Math.max(.3,D.rest(p));return q};
   let warp=null; // bends the body while it walks
-  const tall=p=>[p[0],p[1],p[2]<25?p[2]*1.1:p[2]+2.5]; // longer legs: adult proportions, not squat ones
-  let view=p=>{const q=warp?warp(p):p,v=facing(D?ground(q):tall(q));return[100*SS+v[0]*k,160*SS+v[1]*k,v[2]*k]};
+  const leg=L.leggy||1.1,Q=L.squat, // the share of its length each leg keeps above the foot, on a squat build
+    tall=p=>[p[0],p[1],Q?p[2]<4?p[2]:p[2]<25?4+(p[2]-4)*Q:p[2]-21*(1-Q):p[2]<25?p[2]*leg:p[2]+25*(leg-1)]; // longer legs on everyone else: adult proportions
+  const lying=q=>Q&&q[2]<25?[q[0],q[1],25-(25-q[2])*Q]:q; // short legs stay short on the fallen
+  let view=p=>{const q=warp?warp(p):p,v=facing(D?ground(lying(q)):fit&&fit.view?q:tall(q));return[(fit?fit.x:100*SS)+v[0]*k,(fit?fit.y:160*SS)+v[1]*k,v[2]*k]};
   // one pixel of surface, lit later
   const put=(x,y,d,col,nx,ny,nz,gloss,mat,h)=>{
     const i=y*HI+x;if(d<=Z[i])return;Z[i]=d;A[i]=1;SOFT[i]=soft;
     const n=Math.hypot(nx,ny,nz)||1;NM[i*3]=nx/n;NM[i*3+1]=ny/n;NM[i*3+2]=nz/n;
-    BASE[i*3]=col[0];BASE[i*3+1]=col[1];BASE[i*3+2]=col[2];GLOSS[i]=gloss||0;MAT[i]=mat||0;HGT[i]=h;
+    BASE[i*3]=col[0];BASE[i*3+1]=col[1];BASE[i*3+2]=col[2];GLOSS[i]=gloss||0;MAT[i]=mat||0;HGT[i]=fit?40:h;
   };
   // warm key light from the upper left, cool fill, darker towards the feet
   const light=soften=>{
@@ -1151,7 +1584,7 @@ function render(name,weap,dir,pose,frame){
       let occ=0;const reach=4*SS;
       for(const o of [-reach,reach,-reach*HI,reach*HI,-reach*(HI+1)>>1,reach*(HI+1)>>1]){const j=i+o;if(j>=0&&j<HI*HI&&A[j]){const rise=Z[j]-Z[i];if(rise>1.5*SS&&rise<14*SS)occ++}}
       let l=(.37+Math.pow(dot,1.2)*1.2)*ao*(1-occ*(soften?.035:.075)),gr=.93+hash(px,py,7)*.14;
-      if(mat===1)l*=((px>>1)+(py>>1)&1)?1.17:.8;              // mail rings
+      if(mat===1)l*=((px>>(fit?2:1))+(py>>(fit?2:1))&1)?1.17:.8;              // mail rings
       else if(mat===2)gr*=.94+hash(px>>1,py>>2,11)*.14;       // cloth and leather wear
       else if(mat===3)gr*=.88+hash(px,py>>3,13)*.26;          // hair and fur strands
       const sp=gloss?Math.pow(dot,16)*gloss:0;
@@ -1159,7 +1592,7 @@ function render(name,weap,dir,pose,frame){
     }
   };
   // a smooth-shaded triangle: points and their normals, all in model space
-  const face=(p,q,r,np,nq,nr,col,gloss,mat,flat)=>{
+  const face=(p,q,r,np,nq,nr,col,gloss,mat,flat)=>{if(!show)return;
     const a1=view(p),b1=view(q),c1=view(r);
     const det=(b1[1]-c1[1])*(a1[0]-c1[0])+(c1[0]-b1[0])*(a1[1]-c1[1]);if(Math.abs(det)<.01)return;
     let n1=turn(np),n2=turn(nq),n3=turn(nr);
@@ -1177,8 +1610,8 @@ function render(name,weap,dir,pose,frame){
   const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
   // the trunk: rings resampled finely, each point pushed out by swell(height, around), normals taken from the result
   const sculpt=(rings,swell,col,gloss,mat)=>{
-    const N=28,fine=[];
-    for(let i=0;i<rings.length-1;i++){const [c0,x0,y0]=rings[i],[c1,x1,y1]=rings[i+1],n=Math.max(1,Math.ceil((c1[2]-c0[2])/.6));
+    const paint=typeof col==='function',N=paint?40:28,fine=[]; // a colour, or a function giving one for each point (null: cut away)
+    for(let i=0;i<rings.length-1;i++){const [c0,x0,y0]=rings[i],[c1,x1,y1]=rings[i+1],n=Math.max(1,Math.ceil((c1[2]-c0[2])/(paint?.45:.6)));
       for(let q=0;q<n;q++){const t=q/n;fine.push([mix(c0,c1,t),x0+(x1-x0)*t,y0+(y1-y0)*t])}}
     fine.push(rings[rings.length-1]);
     const P=fine.map(([c,rx,ry])=>Array.from({length:N},(_,j)=>{const t=j/N*Math.PI*2,cs=Math.cos(t),sn=Math.sin(t);
@@ -1187,9 +1620,10 @@ function render(name,weap,dir,pose,frame){
       return{p,n}}));
     for(let i=0;i<Q.length-1;i++)for(let j=0;j<N;j++){
       const p=Q[i][j],q=Q[i][(j+1)%N],r=Q[i+1][(j+1)%N],s=Q[i+1][j];
-      face(p.p,q.p,r.p,p.n,q.n,r.n,col,gloss,mat);face(p.p,r.p,s.p,p.n,r.n,s.n,col,gloss,mat);
+      const u=(j+.5)/N*Math.PI*2,tint=paint?col((fine[i][0][2]+fine[i+1][0][2])/2-bob,Math.cos(u),Math.sin(u),j):col;if(!tint)continue;
+      face(p.p,q.p,r.p,p.n,q.n,r.n,tint,gloss,mat);face(p.p,r.p,s.p,p.n,r.n,s.n,tint,gloss,mat);
     }
-    for(const [i,z] of [[0,-1],[Q.length-1,1]]){const n=[0,0,z],c=add(fine[i][0],[0,swell(fine[i][0][2],0,0),z*.4]);
+    if(!paint&&!item)for(const [i,z] of [[0,-1],[Q.length-1,1]]){const n=[0,0,z],c=add(fine[i][0],[0,swell(fine[i][0][2],0,0),z*.4]);
       for(let j=0;j<N;j++){const p=Q[i][j],q=Q[i][(j+1)%N];face(c,p.p,q.p,n,p.n,q.n,col,gloss,mat)}}
   };
   // a body part lofted through elliptical cross-sections: [centre, half width, half depth]
@@ -1219,8 +1653,8 @@ function render(name,weap,dir,pose,frame){
 
   // pose
   const guard=pose.startsWith('guard'),going=guard?pose.slice(5):pose,run=going==='run',walk=run||going==='walk',stance=guard&&!walk, // guard: attack mode
-    cycle=walk?frame/(run?RUN_FRAMES:WALK_FRAMES):0,ph=cycle*Math.PI*2,W2=L.wide||1,bones=!!L.bones,thin=bones?.5:(L.female?.86:L.slight?.89:1)*(1.22-.24*(L.brawn||0))*(L.beef||1),
-    knot=L.beef?1.2:1, /* fills out elbows, knees, wrists and ankles */ brawn=L.brawn||0,curve=L.female?L.curve??.5:0,lean=(L.hunch||0)*.8+(walk?.25:0),stow=weap[0]==='~'?weap.slice(1):'',held=stow?'none':weap,ST=FIGHT[styleOf(name,held)],carry=L.shield&&!stow&&held!=='bow'; // carry: shield on the arm, else on the back
+    cycle=walk?frame/(run?RUN_FRAMES:WALK_FRAMES):0,ph=cycle*Math.PI*2,W2=L.wide||1,bones=!!L.bones,thin=bones?.5:(L.female?.86:L.slight?.89:1)*(1.22-.24*(L.brawn||0))*(L.beef||1)*(L.stout||1),
+    bulk=L.stout||1,barrel=L.barrel||0,seatNow=(L.seat||0)*(run?.5:1), /* the running stride already carries it back */ knot=L.beef?1.2:L.stout?1.05:1, /* fills out elbows, knees, wrists and ankles */ brawn=L.brawn||0,curve=L.female?L.curve??.5:0,lean=(L.hunch||0)*.8+(walk?.25:0),stow=weap[0]==='~'?weap.slice(1):'',held=stow?'none':weap,ST=FIGHT[styleOf(name,held)],carry=L.shield&&!stow&&held!=='bow'; // carry: shield on the arm, else on the back
   // B is the fighting pose for this frame, if the figure is squaring up, striking or reeling
   let B=null,rattle=0;
   if(pose==='attack'){let t=(frame+.5)/ATK_FRAMES;if(ST.jerk)t=Math.floor(t*ST.jerk+.5)/ST.jerk;B=blend(ST.keys,t)}
@@ -1244,8 +1678,8 @@ function render(name,weap,dir,pose,frame){
     return{y,lift,toe:toe*M.toe}};
   const sway=0,bob=walk?M.base+Math.cos(run?2*(ph-.43*Math.PI*2):2*ph-3.6)*M.bob:B?-B.drop:0,swingT=-1,hw=L.female?.93:1;
   const air=run&&M.hop?Math.max(0,Math.cos(2*(ph-.43*Math.PI*2)))*M.hop:0; // both feet off the ground
-  const hipZ=25+bob,drop=(L.hunch||0)*.6,HS=(L.head||1)*(L.brawn!==undefined||L.curve!==undefined?.75:.92); // small heads, seven and a half or so to the body
-  const head=[sway*.7+Math.sin(frame*7)*rattle,lean+.5+(B&&B.head||0),44.2+bob-drop],headOff=D?D.head:[0,0];
+  const hipZ=25+bob,drop=(L.hunch||0)*.6,HS=(L.head||1)*(L.brawn!==undefined||L.curve!==undefined?.75:.92); // small heads, seven or so to the body
+  const head=[sway*.7+Math.sin(frame*7)*rattle,lean+.5+(B&&B.head||0),44.2+(L.headUp||0)+bob-drop],headOff=D?D.head:[0,0];
   head[0]+=headOff[0];head[1]+=headOff[1];neck=[sway*.8,lean*.9,39.2+bob-drop*.6];
   const feel=L.feel||{drag:.08,nod:.4};
   if(walk){const at=q=>Math.cos(run?2*(q-.43*Math.PI*2):2*q-3.6)*M.bob,settle=(at(ph-.8)-at(ph))*feel.nod*(run?.7:1);
@@ -1255,51 +1689,84 @@ function render(name,weap,dir,pose,frame){
   // one flowing motion up the spine: hips lead one way, shoulders answer the other, the back gives with each step
   const stride=walk?Math.cos(ph+Math.PI-.3)*1.1:0,shift=walk?Math.sin(ph-.35)*M.sway:0,give=walk?M.lean+Math.cos(2*ph-4.3)*(run?M.level?0:.45:M.give):0;
   if(air){const ground=view;view=p=>{const v=ground(p);return[v[0],v[1]-air*k*.866,v[2]+air*k*.5]}}
-  const flow=([r,f,z])=>{const h=Math.max(0,Math.min(1,(z-24)/14)),head=Math.max(0,Math.min(1,(z-39)/5));
+  // a running lizard kin leans on a jointed spine: the waist bends, the chest is one solid piece, the neck bends back, the head is another.
+  // Heights are measured along the spine, so nothing is stretched, squeezed or sheared whatever the angle
+  const ease_=(a,b,z)=>{const u=Math.max(0,Math.min(1,(z-a)/(b-a)));return u*u*(3-2*u)},
+    spineAt=z=>M.stoop*(ease_(25,33,z)-.85*ease_(38.3,42,z)),vertebrae=[];
+  if(L.reptile&&run)for(let z=25,y=0,up=25;z<=52;z+=.25){vertebrae.push([y,up]);const a=spineAt(z+.125);y+=Math.sin(a)*.25;up+=Math.cos(a)*.25}
+  const serpent=([r,f,z0])=>{const z=z0-bob,chest=ease_(25,33,z),nape=ease_(38.3,42,z),i=Math.max(0,Math.min(vertebrae.length-1.001,(z-25)*4)),k0=i|0,[y0,u0]=vertebrae[k0],[y1,u1]=vertebrae[k0+1],
+      y=y0+(y1-y0)*(i-k0),up=z<25?z:u0+(u1-u0)*(i-k0),a=z<25?0:spineAt(z),turn_=Math.cos(ph+Math.PI-.75)*1.1,
+      tw=M.twist*(-stride*(1-chest)+turn_*chest*(1-nape*.8)),c=Math.cos(tw),n=Math.sin(tw),ahead=r*n+f*c,legs=Math.max(0,Math.min(1,(z-12)/12));
+    return[r*c-f*n+shift*legs*(1-chest*.5)+Math.sin(ph-z*.2)*.7*(1-chest)*Math.min(1,z/20),y+ahead*Math.cos(a),up+bob-ahead*Math.sin(a)]};
+  const flow=([r,f,z])=>{if(vertebrae.length)return serpent([r,f,z]);const h=Math.max(0,Math.min(1,(z-24)/14)),head=Math.max(0,Math.min(1,(z-39)/5));
     const tw=B?B.tw*h*(1-head*.65):M.twist*(h<.5?stride:walk?Math.cos(ph+Math.PI-.75)*1.1:0)*(h*2-1)*(1-head*.8),c=Math.cos(tw),n=Math.sin(tw),legs=Math.max(0,Math.min(1,(z-12)/12));
     return[r*c-f*n+shift*legs*(1-h*.45)+(walk&&feel.snake?Math.sin(ph-z*.2)*.85*(1-head*.8)*Math.min(1,z/20):0),r*n+f*c+(B?B.lean*h*h+B.push*Math.max(0,Math.min(1,(z-4)/20)):give*h*h),z+(walk?r*M.roll*Math.sin(ph-.35)*(h*2-1)*(1-head):0)]};
   soft=1;
-  const thighs=[];
+  const thighs=[],tone=(c,v)=>c.map(e=>Math.min(255,e*v));
+  let garb=null; // the racial dress being worn, if any
   for(const d of [-1,1]){ // legs: thigh, knee, calf, ankle
     const G=walk?gait(d):B?{y:d<0?B.lf:B.rf,lift:d<0?B.ll:B.rl,toe:(d<0?B.ll:B.rl)*-.2}:{y:d*1.1-.2,lift:0,toe:0};
-    const hx=d*2.1*W2*hw*(L.trimHips?.92:1)*(L.slimHips?.9:1),hip=walk||B?flow([hx,0,hipZ]):[hx,0,hipZ];let ankle=[d*(walk?2.3*M.track:B?3.3:2.9)*W2,G.y,2.6+G.lift];
+    const seat=seatNow,set=L.legSet||1,hx=d*2.1*W2*hw*(1+set)/2*(L.trimHips?.92:1)*(L.slimHips?.9:1),hip=walk||B?flow([hx,0,hipZ]):[hx,0,hipZ];let ankle=[d*(walk?2.3*M.track:(B?3.3:2.9)*set)*W2,G.y,2.6+G.lift];
     let knee;
     if(walk||B){const A=11.3,Bn=10.95,dy=ankle[1]-hip[1],dz=ankle[2]-hipZ,len=Math.min(A+Bn-.05,Math.hypot(dy,dz)),uy=dy/Math.hypot(dy,dz),uz=dz/Math.hypot(dy,dz);
-      const along=(A*A-Bn*Bn+len*len)/(2*len),out=Math.sqrt(Math.max(0,A*A-along*along));
-      knee=[d*(B?3*(ST.knees||1):1.2+1.2*M.track)*W2+sway*.3,hip[1]+uy*along-uz*out,hipZ+uz*along+uy*out]; // bends forwards
-    }else knee=[d*2.5*W2,G.y*.5+.7,13.6];
+      const along=(A*A-Bn*Bn+len*len)/(2*len),out=Math.sqrt(Math.max(0,A*A-along*along))*(Q||1);
+      knee=[d*(B?3*(ST.knees||1)*set:1.2+1.2*M.track)*W2+sway*.3,hip[1]+uy*along-uz*out,hipZ+uz*along+uy*out]; // bends forwards
+    }else knee=[d*2.5*set*W2,G.y*.5+.7,13.6];
     if(D){const i=d<0?0:1,wide=p=>[p[0]*Math.max(1,W2*.95),p[1],p[2]];knee=wide(D.knee[i]);ankle=wide(D.ankle[i]);G.toe=D.toe}
     const cosT=Math.cos(G.toe),sinT=Math.sin(G.toe),foot=(y,z)=>add(ankle,[0,y*cosT-z*sinT,y*sinT+z*cosT]);
-    const t=thin*Math.sqrt(W2)*(1+((L.muscle||1)-1)*.55),cl=L.legs;
+    const t=thin*Math.sqrt(W2)*(1+((L.muscle||1)-1)*.55)*(L.slimLegs||1),cl=L.legs,joint_=L.slimLegs?(1+knot)/2:knot;
     const lt=t*(L.slimHips||1),th=lt*(1+.14*brawn+.07*curve)*(L.trimHips?.92:1);
-    thighs.push({hip,knee,th,lt});
-    loft([[add(hip,[-d*.6*th,0,1.6]),1.15*th,1.5*th],[hip,1.98*th,2.1*th],[mix(hip,knee,.35),2.15*th,2.25*th],[mix(hip,knee,.82),1.35*lt*(1+(knot-1)*.7),1.45*lt*(1+(knot-1)*.7)],[knee,1.14*lt*knot,1.24*lt*knot],
-      [add(mix(knee,ankle,.28),[0,-.35,0]),1.68*lt*(1+.14*brawn),1.85*lt*(1+.14*brawn)],[mix(knee,ankle,.65),1.08*lt,1.13*lt],[ankle,.72*lt*knot,.76*lt*knot]],cl,0,bones?0:flesh(cl));
+    thighs.push({hip,knee,ankle,th,lt});
+    const legRings=[[add(hip,[-d*.6*th,0,1.6]),1.15*th,1.5*th],[add(hip,[0,-seat*.8,0]),1.98*th*(1+seat*.2+(L.hips||0)*.12),2.1*th*(1+seat*.3)],[add(mix(hip,knee,.35),[0,-seat*.35,0]),2.15*th*(1+seat*.12+(L.hips||0)*.08),2.25*th*(1+seat*.15)],[mix(hip,knee,.82),1.35*lt*(1+(joint_-1)*.7),1.45*lt*(1+(joint_-1)*.7)],[knee,1.14*lt*joint_,1.24*lt*joint_],
+      [add(mix(knee,ankle,.28),[0,-.35,0]),1.68*lt*(1+.14*brawn),1.85*lt*(1+.14*brawn)],[mix(knee,ankle,.65),1.08*lt,1.13*lt],[ankle,.72*lt*joint_,.76*lt*joint_]];
+    part('legs');
+    if(L.bareLegs){if(!item)loft(legRings.slice(0,4),L.skin);loft(legRings.slice(3),cl,0,flesh(cl)); // leggings that stop above the knee
+      loft([[mix(hip,knee,.77),1.62*lt,1.72*lt],[mix(hip,knee,.86),1.5*lt,1.6*lt]],L.bootTrim?L.bootTrim[1]:cl,0,2)}
+    else loft(legRings,cl,0,bones?0:flesh(cl));
+    part('boots');
     if(bones){ball(knee,1.1,cl)}
     else if(!L.bare)loft([[mix(knee,ankle,.34),1.72*lt,1.9*lt],[mix(knee,ankle,.45),1.55*lt,1.65*lt],[ankle,1.12*lt,1.2*lt],[add(ankle,[0,0,-1.6]),1.25*t,1.5*t]],L.boots,35,2); // boot shaft
+    if(L.bootTrim&&!L.bare){ // each people finishes its boots its own way
+      const [who,trim]=L.bootTrim,c=L.boots,iron=[136,130,124],
+        band=(u,v,r,col)=>loft([[mix(knee,ankle,u),r*lt,(r+.15)*lt],[mix(knee,ankle,v),r*lt,(r+.12)*lt]],col,20,2),
+        tuft=col=>{const o=mix(knee,ankle,.33);for(let i=0;i<8;i++)ell(add(o,[Math.cos(i*.785)*1.75*lt,Math.sin(i*.785)*1.85*lt,(i&1)*.4]),.85,.85,.85,tone(col,i&1?1:.9),0,3)},
+        toe=(y,z,r)=>cap(foot(3.3,-1.9),foot(y,z),.55*t,r*t,c,35,2),plate_=()=>ell(foot(2.9,-1.75),1.2*t,1.35*t,.85,iron,110);
+      if(who==='human')band(.29,.42,1.98,tone(c,1.35));
+      else if(who==='dwarf'){band(.29,.42,2.02,trim);band(.33,.38,2.08,[198,158,92]);plate_()}
+      else if(who==='ancient'){band(.2,.36,1.95,c);band(.19,.23,2,trim);toe(4.9,-1.2,.12)}
+      else if(who==='eldritch'){loft([[mix(knee,ankle,.05),1.5*lt,1.6*lt],[mix(knee,ankle,.27),1.96*lt,2.1*lt],[mix(knee,ankle,.38),1.8*lt,1.95*lt]],c,45,2);band(.03,.08,1.56,trim);toe(5.2,-2,.08)}
+      else if(who==='ice')tuft(trim);
+      else if(who==='ember'){band(.3,.38,2,iron);band(.62,.69,1.5,iron);plate_()}
+      else if(who==='orc'){tuft([70,52,36]);band(.48,.54,1.75,trim);band(.68,.74,1.5,trim)}
+      else if(who==='lizard'){band(.3,.36,1.98,trim);band(.47,.51,1.68,trim)}
+    }
     loft([[foot(-1.1,-1.3),.9*t,.9],[foot(.4,-1.2),1.3*t,1.15],[foot(2.4,-1.7),1.2*t,.75],[foot(3.7,-1.95),.7*t,.45]],L.boots,L.bare?0:35,L.bare?0:2);
   }
   // body
   if(walk||B)warp=flow;
-  const chestY=lean*.55;
+  part();const chestY=lean*.55;
   if(bones){
     cap([0,0,hipZ],neck,.8,.8,L.torso);ell([0,0,hipZ],2.8,1.6,1.6,L.torso);
     for(let i=0;i<5;i++){const z=30+i*1.7+bob,w=2.8+Math.sin((i+1)*.55)*1.3;for(const d of [-1,1]){
       cap([0,chestY-1.6,z+.5],[d*w,chestY,z],.42,.42,L.torso);cap([d*w,chestY,z],[d*.5,chestY+2,z-.9],.42,.35,L.torso)}}
     cap([-4.8,lean,38.2+bob],[4.8,lean,38.2+bob],.65,.65,L.torso);
   }else{
-    const m=L.mail?1:L.torso===L.skin?0:2,g1=L.mail?55:0,w=W2*hw*(1.08-.14*brawn)*(1+((L.beef||1)-1)*.5),f=L.female?1:0;
+    const m=L.mail?1:L.torso===L.skin?0:2,g1=L.mail?55:0,w=W2*hw*(1.08-.14*brawn)*(1+((L.beef||1)-1)*.5)*(1+(bulk-1)*.6),f=L.female?1:0;
     const taper=z=>!L.trimHips?1:z<28?.93:1, // a tight pelvis and waist under a big chest
       slim=z=>1-(1-(L.slimHips||1))*Math.max(0,Math.min(1,(33-z)/6)),
       girth=z=>1+((L.waist||1)-1)*Math.exp(-(((z-29.8)/3.6)**2)), // a thicker middle where a build calls for it
-      ring=(z,rx,ry,y)=>[[sway*Math.min(1,.5+(z-23)/20),y,z+bob],rx*w*taper(z)*slim(z)*girth(z),girth(z)*ry*Math.sqrt(W2)*(.45+.55*taper(z))];
+      hipEase=z=>1+(L.girdle||0)*Math.exp(-(((z-25)/2.8)**2)), // hips broad enough to carry heavy thighs, easing in to the waist
+      build_=z=>1+(L.hero||0)*(Math.max(0,Math.min(1,(z-31)/5))-.8*Math.exp(-(((z-29.4)/2)**2))), // shoulders out, waist in
+      ribs=z=>barrel*Math.exp(-(((z-35.6)/3.2)**2)), // the rib cage: deepest at the chest, gone by the waist
+      ring=(z,rx,ry,y)=>[[sway*Math.min(1,.5+(z-23)/20),y+ribs(z)*1.8,z+bob],rx*w*taper(z)*slim(z)*girth(z)*build_(z)*hipEase(z),girth(z)*ry*(1+ribs(z))*(1+(bulk-1)*(.5+.5*Math.max(0,Math.min(1,(z-26)/4))))*Math.sqrt(W2)*(.45+.55*taper(z))];
     const lobes=(cs,at,wd)=>Math.exp(-(((cs-at)/wd)**2))+Math.exp(-(((cs+at)/wd)**2)),
       bell=(z,mid,below,above)=>Math.exp(-(((z-mid)/(z<mid?below:above))**2));
     const swell=(z0,cs,sn)=>{const z=z0-bob;let o=0;
       if(sn>0){const front=Math.pow(sn,.6);
-        if(f)o+=front*(.45+1.45*curve)*lobes(cs,.46,.4)*bell(z,34,.95,1.9);
-        else if(brawn)o+=front*.45*brawn*lobes(cs,.45,.46)*bell(z,35.6,.8,1.7);}
-      else if(sn<0&&f)o-=Math.pow(-sn,.8)*(.05+.45*curve)*lobes(cs,.4,.55)*bell(z,24.4,2.4,3.8);
+        if(f)o+=L.bust?front*L.bust*lobes(cs,.44,.5)*bell(z,34,1.6,2.5):front*(.45+1.45*curve)*lobes(cs,.46,.4)*bell(z,34,.95,1.9),o*=L.cuirass?.5:1; // 'bust': a softer, broader curve
+        else if(brawn||barrel)o+=front*(.45*brawn+1.2*barrel)*lobes(cs,.45,.46)*bell(z,35.6,.8,1.7);}
+      else if(sn<0&&f)o-=Math.pow(-sn,.8)*(.05+.45*curve+seatNow*1.8)*lobes(cs,.4,.55)*bell(z,24.4,2.4,3.8);
+      if(L.belly&&sn>0)o+=L.belly*Math.pow(sn,.7)*bell(z,30,4.4,3.8); // a paunch, carried in front
       // grooves that give the trunk its anatomy: breastbone and stomach line, under the chest, down the spine
       const cut=.22+.3*brawn;
       if(sn>0){o-=cut*Math.exp(-((cs/.13)**2))*bell(z,33,3.6,3.4);if(!f)o-=cut*lobes(cs,.42,.34)*bell(z,33.5,.7,.7)}
@@ -1307,28 +1774,127 @@ function render(name,weap,dir,pose,frame){
       if(sn<0){o+=.42*(-sn)*bell(z,29.4,1.6,2.2);if(!f)o-=.4*Math.pow(-sn,.8)*lobes(cs,.4,.45)*bell(z,24.6,1.6,2.2)}
       else o-=.3*Math.pow(sn,.5)*lobes(cs,.24+Math.max(0,z-23)*.1,.16)*bell(z,25,1.8,2.4);
       return o*Math.sqrt(W2)},body=(r,col,gloss,mat)=>sculpt(r,swell,col,gloss,mat);
-    const hips=f*(.1+.75*curve),waist=f*(.1+.55*curve),mu=L.muscle||1,V=L.slight?.95:1;
+    const hips=f*(.1+.75*curve+(L.hips||0)),waist=f*(.1+.55*curve),mu=L.muscle||1,V=L.slight?.95:1;
     const tunic=L.trim&&!L.mail&&!L.fitted;
+    // ---- Racial dress. Each outfit colours the cloth point by point: (height, side -1..1, front +/back -, step round the body)
+    // gives a colour, or null where the garment is cut away and skin or leggings show. K is the trim, T the cloth.
+    const T=L.torso,K=L.trim,S=L.skin,fem=!!L.female,sh=(c,v)=>c.map(e=>Math.min(255,e*v)),
+      vee=(z,cs,sn,low,wd)=>sn>0&&z>low?(z-low)/(39.6-low)*wd-Math.abs(cs):-9, // above 0: inside the opened neck
+      odd=(k,z)=>(k+Math.round(z/.45))&1,rough=(k,z)=>.93+.035*((k*7+Math.round(z*2)*13)%5);
+    if(tunic&&L.garb)garb=({
+      merchant(){ // a shopkeeper's apron over a plain shirt: bib and neck straps, tied at the waist, with a pocket across the front
+        const seam=sh(K,.62),apron=(cs,wd)=>Math.abs(cs)>wd-.09?seam:K;
+        return{hem:14.5,flare:.35,sleeve:'short',cuff:sh(T,1.1),cloth:(z,cs,sn,k)=>{const a=Math.abs(cs);
+            if(z>30.2&&z<31)return seam;
+            if(sn>0&&z<36.4&&a<.62)return z>35.9?seam:apron(cs,.62);
+            if(z>=36.4&&Math.abs(a-.45)<.1)return seam;
+            return vee(z,cs,sn,37.8,.36)>0?null:sh(T,z>39.2?1.1:rough(k,z))},
+          skirt:(z,cs,sn,k,e)=>{const a=Math.abs(cs);
+            if(sn>0&&a<.74)return e<.6||a<.42&&(Math.abs(z-25.8)<.3||z<25.8&&z>21.5&&a>.36)?seam:apron(cs,.74);
+            return z<22.5?null:sh(T,rough(k,z)*.95)},
+          extras(){const p=at(28.3,Math.PI*.04,.9);ell(p,1.05,1.35,1.5,[104,70,42],20,2);ball(add(p,[.6,.6,.5]),.35,[196,160,82],130); // a purse at his hip
+            for(const x of [.47,.53])cap(at(30.5,-Math.PI*x,.3),add(at(30.5,-Math.PI*x,.6),[(x-.5)*14,0,-3]),.28,.2,seam,0,2)}}}, // the apron strings, tied behind
+      alchemist(){ // a wizard's robe: purple to the ankles, edged in gold down the front and round the hem, with wide sleeves
+        const sash=[74,46,38],fold=k=>.95+.09*Math.cos(k*Math.PI/2.5);
+        return{hem:5,flare:1.15,long:1,wide:1,sleeve:'long',cloth:(z,cs,sn,k)=>{const v=vee(z,cs,sn,36.4,.46);
+            return v>0?null:v>-.14||z>39.2?K:z<30.3?sash:sn>0&&Math.abs(cs)<.09?K:sh(T,odd(k,z)?1.02:.96)},
+          skirt:(z,cs,sn,k,e)=>z>28.7?sash:e<1||sn>0&&Math.abs(cs)<.08?K:sh(T,fold(k)),
+          extras(){ball(at(29.4,Math.PI/2,.25),.62,K,130);for(const x of [.42,.46])cap(at(28.8,Math.PI*x,.4),add(at(28.8,Math.PI*x,.8),[0,.3,-6-x*4]),.26,.3,K,30,2)}}},
+      human(){ // a woollen tunic with a trimmed V neck, belted in leather
+        const hide=sh(K,.68),low=fem?34.4:37.5,wd=fem?.72:.42;
+        return{hem:fem?24.4:23.8,flare:.2,sleeve:fem?'short':'long',cloth:(z,cs,sn,k)=>{const v=vee(z,cs,sn,low,wd);
+            return v>0?null:v>-.17||z>39.2?K:z<30?hide:sh(T,odd(k,z)?1.03:.95)},
+          skirt:(z,cs,sn,k,e)=>z>28.7?hide:fem&&e<2&&Math.abs(cs)>.92?null:e<.8?K:sh(T,odd(k,z)?1.03:.95),
+          extras(){ball(at(29.4,Math.PI/2,.2),.6,[176,150,88],120)}}},
+      dwarf(){ // coarse, hard-wearing wool; bands of angular rune-work at neck, breast, cuff and hem
+        const gold=[198,158,92],R=[[1,1,0,1,0,0,1,0],[0,1,1,0,1,0,1,1],[1,0,0,1,1,0,1,0]],rune=(k,z)=>R[((Math.floor(z/.45)%3)+3)%3][k&7]?gold:K,hide=sh(K,.8);
+        return{hem:fem?23.8:23.2,flare:.2,sleeve:fem?'short':'long',cuff:gold,cloth:(z,cs,sn,k)=>{const v=fem?vee(z,cs,sn,34.8,.66):-9;
+            return v>0?null:v>-.2||z>38.5?rune(k,z):z<30.4?hide:!fem&&sn>0&&Math.abs(cs)<.22?rune(k,z):sh(T,rough(k,z))},
+          skirt:(z,cs,sn,k,e)=>z>28.4?hide:e<1.4?rune(k,z):sh(T,rough(k,z)),
+          extras(){const p=at(29.4,Math.PI/2,.25);for(const x of [-.55,.55])cap(add(p,[x,0,-.6]),add(p,[x,0,.6]),.35,.35,[170,164,150],120);ball(p,.5,gold,120)}}},
+      ancient(){ // light, well-cut woodland cloth: wrapped across the breast, the hem falling in leaves
+        const sash=[98,88,54],leaf=k=>Math.abs(Math.cos((k+.5)/40*Math.PI*8)),low=fem?34.2:36.8,wd=fem?.74:.5;
+        return{hem:fem?21.8:22.4,flare:.3,sleeve:fem?'short':'long',cloth:(z,cs,sn,k)=>{const v=vee(z,cs,sn,low,wd);
+            return v>0?null:v>-.13?K:z<30.3?sash:sn>0&&Math.abs(cs-(-.5+.85*(z-30)/9.4))<.09?sh(T,.72):T},
+          skirt:(z,cs,sn,k,e)=>{if(z>28.9)return sash;if(fem&&Math.abs(cs)>.9&&e<4)return null;
+            const over=e-2.8*(1-leaf(k));return over<0?null:over<.5?sh(T,.7):leaf(k)>.95&&z<27.5?sh(T,.86):sh(T,z<25.5?.95:1)},
+          extras(){ell(at(fem?34:36.6,Math.PI/2,.1),.4,.3,.65,K,90)}}},
+      eldritch(){ // shadowcloth edged in blood red: his torn into points, hers pared away to almost nothing
+        const black=sh(T,.55),steel=[150,144,160],tooth=k=>Math.abs((k%5)-2)/2;
+        return fem?{hem:15.5,flare:.2,sleeve:'none',bracer:T,crop:1,bareShoulder:1,cloth:(z,cs,sn)=>{const a=Math.abs(cs);if(z>39.1)return K;
+              if(sn<0)return z>32.2&&z<34.8?(z>34.3?K:T):null;
+              if(z<32)return null;if(z>36.5)return Math.abs(a-(.56-(z-36.5)*.07))<.17?T:null;
+              const v=(z-32.8)/3.7*.3-a;return v>0?null:v>-.14||z<32.5?K:T},
+            skirt:(z,cs,sn,k,e)=>{const a=Math.abs(cs);if(z>27.3)return null;if(z>26.3)return odd(k,0)?K:black;
+              const wd=sn>0?.44:.66,o=e-a/wd*4.5;return a>wd||o<0?null:o<.7||a>wd-.12?K:T},
+            extras(){ball(at(26.8,Math.PI/2,.3),.7,[190,34,56],180);for(const a of [.32,.68])cap(at(26.8,Math.PI*a,.3),add(at(26.8,Math.PI*a,.5),[0,.2,-1.9]),.38,.08,steel,150)}}
+          :{hem:19,flare:.4,sleeve:'long',cuff:K,cloth:(z,cs,sn,k)=>{const v=vee(z,cs,sn,33.6,.34);
+              return v>0?null:v>-.13||z>39.1?K:z<30.2?black:Math.abs(cs*Math.sign(sn)+(z-34.5)*.15)<.1?black:T},
+            skirt:(z,cs,sn,k,e)=>{if(z>28.8)return black;const o=e-4*tooth(k);return o<0?null:o<.7?K:T},
+            extras(){ball(at(29.5,Math.PI/2,.25),.65,[190,34,56],180);
+              for(const d of [-1,1])for(const [x,h] of [[.9,2.6],[.74,1.7]]){const p=at(38.1,d>0?Math.acos(x):Math.PI-Math.acos(x),-.2);cap(p,add(p,[d*1.4,-.5,h]),.6,.08,black,110)}}}},
+      ice(){ // a heavy, plain-stitched winter coat, thick with fur at the neck, wrists and hem
+        const hide=[92,84,82],quilt=z=>((z-20)%2.4)<.45?.82:1;
+        return{hem:fem?22.6:21,flare:fem?.6:.95,sleeve:'long',fluff:K,cloth:(z,cs,sn)=>{const v=fem?vee(z,cs,sn,34.8,.66):-9;
+            return v>0?null:v>-.2||z>38.9?K:z<30.3?hide:!fem&&sn>0&&Math.abs(cs)<.12?sh(T,.66):sh(T,quilt(z))},
+          skirt:(z,cs,sn,k,e)=>z>28.6?hide:sn>0&&Math.abs(cs)<(fem?.2:.1)&&z<27.4?null:e<.8?K:sh(T,quilt(z)),
+          extras(){for(let i=0;i<18;i++){const a=(i+.5)/18*Math.PI*2;if(fem&&Math.sin(a)>.75)continue;ell(at(38.4+.25*(i&1),a,.35),1,1,.95,sh(K,i&1?1:.92),0,3)}
+            if(fem)for(const d of [-1,1])for(let i=0;i<5;i++){const z=35+i*.75,c=d*((z-34.8)/4.8*.66+.12);ell(at(z,Math.acos(c),.25),.7,.6,.7,K,0,3)}
+            else for(const z of [32,34,36])cap(add(at(z,Math.PI/2,.2),[-.8,0,0]),add(at(z,Math.PI/2,.2),[.8,0,0]),.3,.3,[214,204,176],40)}}},
+      ember(){ // the smith's dress: soot-dark cloth under a scorched leather apron; arms always bare
+        const hide=sh(T,.6),glow=sh(K,.62),iron=[132,128,126],soot=(z,k)=>sh(T,(.7+.3*Math.max(0,Math.min(1,(z-22)/14)))*rough(k,z)),wd=fem?.74:.64;
+        return{hem:16.5,flare:.15,sleeve:'none',bareShoulder:fem,cloth:(z,cs,sn,k)=>{const a=Math.abs(cs),strap=z>36.8&&Math.abs(a-.46)<.15;
+            if(z<30.2)return sh(T,.42);if(strap)return hide;
+            if(sn>0&&a<wd&&z<37)return a>wd-.11||z>36.4?glow:sh(hide,rough(k,z));
+            if(sn<0&&Math.abs(a-(z-30)*.075)<.12)return hide;
+            if(fem)return z>32.4&&z<(sn>0?35.9:34.6)?soot(z,k):null;
+            return vee(z,cs,sn,37,.6)>0||z>39.5?null:soot(z,k)},
+          skirt:(z,cs,sn,k,e)=>{const a=Math.abs(cs);if(z>28.8)return sh(T,.42);
+            if(sn>0&&a<wd+.04)return a>wd-.08||e<.7?glow:sh(hide,rough(k,z)*(.8+.02*e));return z<(fem?25:23)?null:soot(z,k)},
+          extras(){ball(at(29.5,Math.PI/2,.25),.75,iron,120);for(const d of [-1,1])ball(at(36.7,Math.PI/2+d*.5,.15),.42,iron,120);
+            cap(at(28.2,Math.PI*.16,.4),add(at(28.2,Math.PI*.16,.6),[0,.2,-4.5]),.3,.3,[86,62,44],0,2)}}},
+      orc(){ // raw hides, roughly cut and laced together, hung with teeth
+        const bone=[214,202,168],pelt=[70,52,36],patch=(z,k)=>k%5===0&&Math.round(z/.9)&1?K:sh(T,[1,.82,1.12,.92][(Math.floor(k/5)+Math.floor(z/3.2)*3)%4]*rough(k,z)),jag=k=>((k*7)%5)/4;
+        return{hem:fem?21.6:20.4,flare:.35,sleeve:'none',crop:fem,bareShoulder:d=>d<0,cloth:(z,cs,sn,k)=>{const j=jag(k);
+            if(!fem)return z<30?pelt:z>35.4+cs*5-j*.6?null:patch(z,k);
+            if(z>36.3)return cs>.3&&cs<.72?patch(z,k):null;
+            return z>31.8+j*.7&&z<(sn>0?36.4:35.2)?patch(z,k):null},
+          skirt:(z,cs,sn,k,e)=>z>(fem?27.4:29.8)?null:z>(fem?26.4:28.5)?(odd(k,z)?K:pelt):e<jag(k)*3||fem&&cs<-.5&&sn>0&&z<25.6?null:patch(z,k),
+          extras(){const z=fem?26.6:28.8;for(let i=-3;i<=3;i++){const p=at(38.2-.35*(3-Math.abs(i)),Math.PI/2-i*.27,.35);cap(p,add(p,[0,.25,-1.2]),.32,.08,bone,60)}
+            for(const i of [-2,-1,1,2]){const p=at(z,Math.PI/2-i*.3,.3);cap(p,add(p,[0,.2,-1.7]),.36,.1,bone,60)}
+            for(let i=0;i<9;i++)ell(at(37.7+.7*(i%3)*.5,-1.2+i*.3,.3),1.05,1.05,.9,sh(pelt,i&1?1:1.2),0,3)}}},
+      lizard(){ // plain woven reed-cloth, cleanly wrapped and closely fitted; the skill is all in the weave
+        const sash=sh(L.legs===S?T:L.legs,.8),weave=(z,k)=>sh(T,odd(k,z)?1.05:.92),low=fem?33.8:35.6,wd=fem?.68:.48;
+        return{hem:fem?22.6:22,flare:.15,sleeve:'none',cloth:(z,cs,sn,k)=>{const v=vee(z,cs,sn,low,wd);
+            return v>0||z>39.5?null:v>-.12?K:z<30.3?sash:fem&&Math.abs(cs)>.8&&z<32.4?null:weave(z,k)},
+          skirt:(z,cs,sn,k,e)=>z>28.8?sash:Math.abs(cs)>.93&&e<(fem?4.2:1.8)?null:e<.5?K:e>1&&e<1.5?sh(T,.72):weave(z,k),
+          extras(){cap(at(29.5,Math.PI*.36,.3),add(at(29.5,Math.PI*.36,.5),[0,.2,-3.4]),.42,.3,sash,0,2)}}}
+    })[L.garb]();
+    let TR=null; // the garment's outline, bottom to top; at(height, angle, how far off the cloth) finds a point on it
+    const at=(z,a,o=0)=>{let i=0;while(i<TR.length-2&&z>TR[i+1][0])i++;const p=TR[i],q=TR[i+1],u=Math.max(0,Math.min(1,(z-p[0])/(q[0]-p[0]))),r=p.map((v,m)=>v+(q[m]-v)*u),
+      [c,X,Y]=ring(z,r[1],r[2],r[3]),cs=Math.cos(a),sn=Math.sin(a);return[c[0]+cs*(X+o),c[1]+sn*(Y+o)+swell(c[2],cs,sn),c[2]]};
     const trunk=[ring(23.8,2.5+hips*.4,1.8,0),ring(26,3.45+hips,2.25+hips*.2,0),ring(27.6,3.05+hips*.45-waist*.4,2.02,0),ring(29.8,(2.6-waist)*V*(1-.08*brawn),1.8-f*curve*.15,chestY*.2),ring(32.6,(3.25-f*.2)*V,2.15+f*.2,chestY*.6),
       ring(35.4,(4.15-f*.3)*V*(L.muscle?1.04:1)*(1+.06*brawn),(2.6+f*.15)*mu*(1+.08*brawn),chestY),ring(37.6,(4.75-f*.5)*V*(L.muscle?1.02:1)*(1+.07*brawn),2.2*mu*(1+.08*brawn),lean*.75),ring(39-drop*.3,3.2*(1+.1*brawn),1.75,lean*.85),ring(40-drop*.5,1.5,1.35,lean*.9)];
-    body(tunic?trunk.slice(2):trunk,L.torso,g1,m);
-    body([ring(22.6,1.5+hips*.2,1.35,0),ring(23.9,2.85+hips*.5,1.98,0),ring(25.4,3.48+hips,2.34+hips*.2,0),ring(26.4,3.34+hips*.8,2.22+hips*.1,0),ring(27.4,3.12+hips*.45-waist*.35,2.07,0),...(tunic?[ring(28.6,(2.75-waist*.6)*V,1.9,chestY*.1)]:[])],L.legs,0,L.briefs?0:2); // hips
+    part('jerkin','mail');body(tunic?trunk.slice(2):trunk,garb?S:L.torso,g1,garb?0:m);
+    part('legs');body([ring(22.6,1.5+hips*.2,1.35,0),ring(23.9,2.85+hips*.5,1.98,0),ring(25.4,3.48+hips,2.34+hips*.2,0),ring(26.4,3.34+hips*.8,2.22+hips*.1,0),ring(27.4,3.12+hips*.45-waist*.35,2.07,0),...(tunic&&!(garb&&garb.crop)?[ring(28.6,(2.75-waist*.6)*V,1.9,chestY*.1)]:[])],L.legs,0,L.briefs?0:2); // hips
     // swells in the surface itself: pectorals on the brawnier men, bust and seat on the women, fading into the trunk
-    if(brawn)for(const d of [-1,1])cap([d*3.7*w,lean*.8,38.2+bob-drop*.3],[d*.9,lean*.85,40.6+bob-drop*.5],.5+.65*brawn,.4+.4*brawn,L.torso,g1,m); // the slope from neck to shoulder
-    const linen=[198,188,170];
+    part('jerkin','mail','robe',garb&&garb.bareShoulder?'':'shirt');
+    if(brawn)for(const d of [-1,1])cap([d*3.7*w,lean*.8,38.2+bob-drop*.3],[d*.9,lean*.85,40.6+bob-drop*.5],.5+.65*brawn,.4+.4*brawn,garb&&(typeof garb.bareShoulder==='function'?garb.bareShoulder(d):garb.bareShoulder)?S:L.torso,g1,m); // the slope from neck to shoulder
+    part();const linen=[198,188,170];
     if(L.briefs)body([ring(22.5,1.62+hips*.2,1.47,0),ring(23.9,2.97+hips*.5,2.1,0),ring(25.4,3.6+hips,2.46+hips*.2,0),ring(26.4,3.44+hips*.8,2.32+hips*.1,0)],linen,0,2);
     if(L.band){body([ring(33.3,3.4,2.62,chestY*.7),ring(35.4,4.02,3.08,chestY),ring(36.6,4.42,2.62,chestY*.9)],linen,0,2);}
     if(L.neck)loft([ring(38.3-drop*.3,3.5,2.05,lean*.85),ring(38.9-drop*.3,3.05,1.95,lean*.85)],L.neck,60);
     // The tunic's skirt: a hanging sheet that trails and flutters with movement and is pushed out wherever a
     // thigh meets it. A pushed fold carries on downwards and spreads sideways, as cloth does.
+    const cutIn=L.tailored?1:.55,rows=[[29.6,(3.08-waist*cutIn)*V,2.08],[28.5,(3.3-waist*(cutIn-.1))*V,2.2],[27.4,3.34+hips*.5+(L.hips||0)*.25-waist*.35,2.24]];
+    if(garb)rows.push([25.6,3.68+hips,2.5+hips*.2],[garb.hem,3.78+hips*.9+garb.flare,2.62+hips*.2+garb.flare]);
     const skirt=()=>{
-      const rows=[[29.6,(3.08-waist*.55)*V,2.08],[28.5,(3.3-waist*.45)*V,2.2],[27.4,3.34+hips*.5-waist*.35,2.24]];
-      const fine=[],N=28;
-      for(let i=0;i<rows.length-1;i++)for(let q=0;q<3;q++){const t=q/3;fine.push(rows[i].map((v,m)=>v+(rows[i+1][m]-v)*t))}
+      const fine=[],N=garb?40:28;
+      for(let i=0;i<rows.length-1;i++)for(let q=0,n=i<2?3:Math.ceil((rows[i][0]-rows[i+1][0])/.5);q<n;q++){const t=q/n;fine.push(rows[i].map((v,m)=>v+(rows[i+1][m]-v)*t))}
       fine.push(rows[rows.length-1]);
       const moving_=walk&&!D,bend=walk||B;
       const grid=fine.map(([z,rx,ry],i)=>{const [c,X,Y]=ring(z,rx,ry,0),f=i/(fine.length-1);
-        const trail=moving_?(run?1.25:.45)*f*f+Math.sin(ph*2-1.5-f*1.4)*(run?.55:.22)*f:0,side=moving_?Math.sin(ph-1.3-f)*(run?.5:.3)*f:0;
+        const trail=moving_?(run?L.tailored?.65:1.25:.45)*f*f+Math.sin(ph*2-1.5-f*1.4)*(run?.55:.22)*f:0,side=moving_?Math.sin(ph-1.3-f)*(run?.5:.3)*f:0;
         return Array.from({length:N},(_,j)=>{const t=j/N*Math.PI*2,cs=Math.cos(t),sn=Math.sin(t);
           let P=[c[0]+cs*X+side,c[1]+sn*Y+swell(c[2],cs,sn)-trail,c[2]],O=[c[0]+side,c[1]-trail,c[2]];
           if(bend){P=flow(P);O=flow(O)}
@@ -1337,6 +1903,10 @@ function render(name,weap,dir,pose,frame){
             if(Math.abs(dz)>=r)continue;
             const rr=Math.sqrt(r*r-dz*dz)+.18,vx=C[0]-O[0],vy=C[1]-O[1],along=vx*ux+vy*uy,off=vx*vx+vy*vy-along*along;
             if(off<rr*rr)need=Math.max(need,along+Math.sqrt(rr*rr-off))}
+          if(!D&&garb&&garb.long)for(const {knee,ankle,lt} of thighs)for(let k=1;k<=10;k++){ // a robe to the ankles rides over the calves too, but only so far
+            const C=mix(knee,ankle,k/10),r=1.9*lt,dz=C[2]-P[2];if(Math.abs(dz)>=r)continue;
+            const rr=Math.sqrt(r*r-dz*dz)+.18,vx=C[0]-O[0],vy=C[1]-O[1],along=vx*ux+vy*uy,off=vx*vx+vy*vy-along*along;
+            if(off<rr*rr)need=Math.max(need,Math.min(R+4.5,along+Math.sqrt(rr*rr-off)))}
           return{O,ux,uy,z:P[2],R:need}})});
       for(let i=1;i<grid.length;i++)for(let j=0;j<N;j++)grid[i][j].R=Math.max(grid[i][j].R,grid[i-1][j].R-.3); // hangs on down
       for(let i=grid.length-2;i>0;i--)for(let j=0;j<N;j++)grid[i][j].R=Math.max(grid[i][j].R,grid[i+1][j].R-.7); // and eases in above
@@ -1346,39 +1916,50 @@ function render(name,weap,dir,pose,frame){
       const Q=P.map((row,i)=>row.map((p,j)=>({p,n:unit(cross(sub(row[(j+1)%N],row[(j+N-1)%N]),sub(P[Math.max(i-1,0)][j],P[Math.min(i+1,P.length-1)][j])))})));
       const was=warp;warp=null; // already bent with the body above
       for(let i=0;i<Q.length-1;i++)for(let j=0;j<N;j++){
-        const p=Q[i][j],q=Q[i][(j+1)%N],r=Q[i+1][(j+1)%N],t=Q[i+1][j],col=i>=Q.length-3?L.trim:L.torso; // the last strip is the coloured hem
+        const p=Q[i][j],q=Q[i][(j+1)%N],r=Q[i+1][(j+1)%N],t=Q[i+1][j],u=(j+.5)/N*Math.PI*2,zm=(fine[i][0]+fine[i+1][0])/2,
+          col=garb?garb.skirt(zm,Math.cos(u),Math.sin(u),j,zm-garb.hem):i>=Q.length-3?L.trim:L.torso; // the last strip is the coloured hem
+        if(!col)continue;
         face(p.p,q.p,r.p,p.n,q.n,r.n,col,0,2);face(p.p,r.p,t.p,p.n,r.n,t.n,col,0,2)}
+      if(garb&&garb.fluff)P[P.length-1].forEach((p,j)=>{const u=j/N*Math.PI*2;if(!(j&1)&&garb.skirt(garb.hem+.3,Math.cos(u),Math.sin(u),j,.3))ell(p,.95,.95,.85,tone(garb.fluff,j&2?1:.92),0,3)});
       warp=was;
     };
+    part('shirt','robe');
     if(tunic){ // a loose cloth shirt to mid-thigh; chest muscle and bust still shape the cloth from underneath
       const m2=L.muscle?1.03:1;
       skirt();
-      body([ring(29.6,(3.08-waist*.55)*V,2.08,chestY*.2),ring(32.6,(3.55-f*.2)*V,2.4+f*.15,chestY*.6),
-        ring(35.4,(4.45-f*.3)*V*m2*(1+.06*brawn),(2.85+f*.1)*mu*(1+.08*brawn),chestY),ring(37.6,(4.95-f*.45)*V*m2*(1+.07*brawn),2.45*mu*(1+.07*brawn),lean*.75),ring(39-drop*.3,3.4*(1+.08*brawn),1.95,lean*.85),ring(40-drop*.5,1.65,1.48,lean*.9)],L.torso,0,2);
+      const upper=[[29.6,(3.08-waist*(L.tailored?1:.55))*V,2.08,chestY*.2],[32.6,(3.55-f*(L.tailored?.42:.2))*V,2.4+f*.15,chestY*.6],
+        [35.4,(4.45-f*.3)*V*m2*(1+.06*brawn),(2.85+f*.1)*mu*(1+.08*brawn),chestY],[37.6,(4.95-f*.45)*V*m2*(1+.07*brawn),2.45*mu*(1+.07*brawn),lean*.75],[39-drop*.3,3.4*(1+.08*brawn),1.95,lean*.85],[40-drop*.5,1.65,1.48,lean*.9]];
+      body(upper.map(r=>ring(...r)),garb?garb.cloth:L.torso,0,2);
+      if(garb){TR=rows.map(r=>[...r,0]).reverse().slice(0,-1).concat(upper);const was=soft;soft=0;garb.extras();soft=was}
     }
-    if(L.belt){const e=tunic?.3:0;body([ring(26.9,3.28+e+hips*.5-waist*.3,2.25+e,0),ring(28.3,3.02+e-waist*.8,2.1+e,0)],L.belt,30,2);
-      ball([0,(2.2+e)*Math.sqrt(W2),27.6+bob],.65,[186,158,86],140)}
-    if(L.trim){ // edged in the race's colour
+    part('belt');if(L.belt){const e=tunic?.3:0;body([ring(26.9,3.28+e+hips*.5-waist*.3,2.25+e,0),ring(28.3,3.02+e-waist*.8,2.1+e,0)],L.belt,30,2);
+      ball([0,(2.2+e)*bulk*(L.squat?girth(27.6):1)*Math.sqrt(W2),27.6+bob],.65,[186,158,86],140)}
+    part('mail');if(L.trim&&!garb){ // edged in the race's colour
       if(!tunic){body([ring(25.2,3.75+hips*.8,2.55,0),ring(28.6,(3.05-waist*.9)*V,2.15,0)],L.torso,0,2);
         body([ring(24.8,3.82+hips*.8,2.6,0),ring(25.6,3.78+hips*.8,2.57,0)],L.trim,0,2)}
       const e=tunic?.25:0;loft([ring(39.1-drop*.3,2.8+e,1.85+e,lean*.85),ring(39.9-drop*.4,1.9+e,1.55+e,lean*.9)],L.trim,0,2)}
-    if(L.cuirass){ // breast and back plates: rigid, polished, shaped to the wearer, with a centre ridge and rolled edges
+    part('plate');if(L.cuirass){ // breast and back plates: rigid, polished, shaped to the wearer, with a centre ridge and rolled edges
       const was=soft;soft=0;
       // one solid domed front, whatever is underneath: no separate pecs or bust, only the keel
       const shape=(z0,cs,sn)=>{const z=z0-bob;let o=0;
-        if(sn>0)o+=Math.pow(sn,.7)*(.55+f*.35*curve)*bell(z,34.2,3.4,3.2)+.3*Math.exp(-((cs/.2)**2))*bell(z,33.5,3.6,4);
+        if(sn>0)o+=Math.pow(sn,.7)*(.55+f*.35*curve)*bell(z,34.2,3.4,3.2)+.17*Math.exp(-((cs/.3)**2))*bell(z,33.5,3.6,4);
         return o*Math.sqrt(W2)};
-      const iron=L.cuirass,edge=iron.map(c=>c*1.6),dark=iron.map(c=>c*.55),
+      const iron=L.cuirass,edge=iron.map(c=>c*1.3),dark=iron.map(c=>c*.68),
         band=(r,col)=>sculpt(r,shape,col,105,0);
-      const R=[[29,(4.05-waist*.35)*V,3.1,chestY*.3],[30.4,(4.05-waist*.3)*V,3.15,chestY*.4],[32.6,(4.6-f*.15)*V,3.55,chestY*.7],
-        [35.4,(5.35-f*.25)*V*(1+.05*brawn),3.85*(1+(mu-1)*.6)*(1+.05*brawn),chestY],[37.6,(5.6-f*.3)*V*(1+.05*brawn),3.35*(1+(mu-1)*.6)*(1+.05*brawn),lean*.75],[38.9-drop*.3,4.4*(1+.05*brawn),2.75,lean*.85],[39.8-drop*.5,2.55,2.1,lean*.9]];
+      const R=[[29,(3.75-waist*.4)*V,2.65,chestY*.3],[30.4,(3.62-waist*.4)*V,2.62,chestY*.4],[32.6,(4.15-f*.2)*V,3.02,chestY*.7],
+        [35.4,(4.88-f*.25)*V*(1+.05*brawn),3.38*(1+(mu-1)*.7)*(1+.05*brawn),chestY],[37.6,(5.24-f*.35)*V*(1+.05*brawn),2.9*(1+(mu-1)*.7)*(1+.05*brawn),lean*.75],[38.9-drop*.3,4*(1+.05*brawn),2.4,lean*.85],[39.8-drop*.5,2.3,1.85,lean*.9]];
       band(R.map(r=>ring(...r)),iron);
-      const rim=(z,rx,ry,y,h,col)=>band([ring(z,rx+.32,ry+.32,y),ring(z+h,rx+.3,ry+.3,y)],col);
-      rim(29,R[0][1],R[0][2],R[0][3],.8,edge);                     // waist flange
-      rim(30.1,R[1][1]-.06,R[1][2]-.06,R[1][3],.45,dark);          // shadow line between flange and breast
-      rim(39.3-drop*.4,3.4,2.35,lean*.88,.8,edge);                // collar
+      const rim=(z,rx,ry,y,h,col)=>band([ring(z,rx+.17,ry+.17,y),ring(z+h,rx+.13,ry+.13,y)],col);
+      rim(29,R[0][1],R[0][2],R[0][3],.55,edge);                     // waist flange
+      rim(30.1,R[1][1]-.06,R[1][2]-.06,R[1][3],.35,dark);          // shadow line between flange and breast
+      rim(39.3-drop*.4,3.05,2.05,lean*.88,.5,edge);                // collar
       soft=was}
   }
+  part();
+  if(L.reptile&&!bones){ // seen from behind: a narrower nape between the shoulders and the round back of the skull
+    const g=L.female?.88:1;
+    cap([0,lean*.85+.15,38.7+bob-drop*.4],add(head,[0,-.05*HS,-1.5*HS]),1.75*g,1.45*g,tone(L.skin,.84));
+    ell(add(head,[0,-1.2*HS,.35*HS]),2.1*HS,1.95*HS,2*HS,L.skin)}
   if(L.reptile){ // a tail that swings against the stride; it lies flat beside a body
     const w=walk?Math.sin(ph-.9)*(run?2.6:1.8):0,pts=D?[[1,0,25],[4,0,18],[6.5,0,11],[7.5,0,5],[7,0,.5]]:
       [[0,-1.6-1.6*curve,25.5+bob],[w*.3,-5.5-curve*.6,21+bob],[w*.8,-9.5,15+bob*.5],[w*1.5,-13.5,9],[w*2.3,-17.5,6.5]],r=[1.05,.85,.63,.42,.18];
@@ -1386,39 +1967,43 @@ function render(name,weap,dir,pose,frame){
   if(L.tabard){const sway=walk?Math.sin(ph)*1.3:0;
     for(const d of [1,-1]){const Y=v=>d*v*Math.sqrt(W2);
       drape([[2*W2,Y(2)+lean*.8,38+bob],[2.3*W2,Y(2.9)+chestY,35+bob],[1.9*W2,Y(2.45)+chestY*.2,29+bob],[2.3*W2,Y(2.75),24.5+bob],[2.6*W2,Y(2.9)+sway*d,16+bob]],L.tabard,.35,.5)}}
-  if(L.skirt)loft([[[0,0,28.5+bob],2.9*W2,2.1],[[0,0,24+bob],4*W2,2.9],[[0,0,15+bob],4.9*W2,3.7]],L.torso,0,2);
-  if(L.cloak){const t=walk?2.6+Math.sin(ph*2)*.8:.6,y=lean*.75;
-    drape([[3.4*W2,y-1.9,38.6+bob],[5*W2,y-3.2,34+bob],[4.8*W2,-3.4-t*.3,27+bob],[5.3*W2,-3.8-t*.7,18],[6*W2,-4.2-t,8]],L.cloak,.95,.9);
+  part('cloak');if(L.cloak){const t=walk?2.6+Math.sin(ph*2)*.8:.6,y=lean*.75;
+    drape([[3.4*W2,y-1.9*bulk-barrel,38.6+bob],[5*W2,y-3.2*bulk-barrel*1.6,34+bob],[4.8*W2,-3.4-t*.3-(L.seat||0)*2.4,27+bob],[5.3*W2,-3.8-t*.7-(L.seat||0)*1.8,18],[6*W2,-4.2-t,8]],L.cloak,.95,.9);
     for(const d of [-1,1])cap([d*3.6*W2,y+.8,38+bob],[d*3.4*W2,y-1.6,38.6+bob],.8,.9,L.cloak,0,2)}
-  soft=0;
+  part();soft=0;
   // head
   const hp=(x,y,z)=>add(head,[x*HS,y*HS,z*HS]);
-  soft=1;cap([neck[0],neck[1],neck[2]-1.4],neck,2*Math.sqrt(W2)*thin,(1.35*Math.sqrt(W2)*thin+.1)*(1+.3*brawn),L.torso,0,L.mail?1:L.torso===L.skin?0:2);
+  soft=1;cap([neck[0],neck[1],neck[2]-1.4],neck,2*Math.sqrt(W2)*thin,(1.35*Math.sqrt(W2)*thin+.1)*(1+.3*brawn),garb?L.skin:L.torso,0,L.mail?1:garb||L.torso===L.skin?0:2);
   cap(neck,hp(0,-.2,-1.6),(1.35*Math.sqrt(W2)*thin+.1)*(1+.3*brawn),1.25*thin*(1+.2*brawn),L.skin);soft=0;
-  ell(hp(0,-.1,.35),2.45*HS,2.75*HS,2.75*HS,L.skin);                                  // skull
+  const brow=L.brow||0;
+  if(brow)loft([[hp(0,1,.75),2.05*HS,1.42*HS],[hp(0,.95,1.5),1.95*HS,1.39*HS],[hp(0,.9,2.15),1.6*HS,1.25*HS],[hp(0,.8,2.45),1.2*HS,1.05*HS]],L.skin); // forehead: near upright, and flatter across
+  ell(hp(0,brow?-.15:-.1,.35),2.45*HS,(brow?2.65:2.75)*HS,2.75*HS,L.skin);                                  // skull
   // jaw and chin: a longer face, a squared-off jawline and a chin that leads; finer on women
-  const jw=L.female?.82:1,JAW=[L.skin[0]*.96,L.skin[1]*.95,L.skin[2]*.95];
+  const beardy=L.stubble?L.skin.map((c,i)=>c*.74+L.hair[i]*.24):null,jw=L.jaw||(L.fair?.76:L.female?.82:1),fine=L.fair?.8:1,JAW=beardy||[L.skin[0]*.96,L.skin[1]*.95,L.skin[2]*.95];
   loft([[hp(0,.55,-.6),2.15*HS,2.1*HS],[hp(0,.85,-2.3),1.85*jw*HS,1.75*HS],[hp(0,1.4,-3.35),1.3*jw*HS,1.25*HS],[hp(0,1.65,-3.85),.75*jw*HS,.8*HS]],L.skin);
   for(const d of [-1,1]){cap(hp(d*1.9*jw,.1,-1.7),hp(d*.7*jw,2.15,-3.45),.5*jw*HS,.55*jw*HS,JAW); // jawbone
-    cap(hp(d*1.75,1.5,-.35),hp(d*1.1,2.3,-.75),.42*HS,.28*HS,L.skin)} // cheekbone
-  ball(hp(0,2.35,-3.35),(L.female?.6:.85)*HS,L.skin); // chin
-  if(!L.reptile)cap(hp(0,2.6,.3),hp(0,3.05,-.85),.34*HS,.5*HS,L.skin); // nose
+    cap(hp(d*1.75,1.5,-.35),hp(d*1.1,2.3,-.75),(L.fair?.38:.42)*HS,.28*HS,L.fair?[L.skin[0]*1.06,L.skin[1]*.92,L.skin[2]*.92]:L.skin)} // cheekbone
+  ball(hp(0,2.35,-3.35),(L.female?.6:.85)*(L.jaw||1)*HS,beardy||L.skin); // chin
+  if(L.chisel)for(const d of [-1,1])cap(hp(d*2,1.35,-1.05),hp(d*1.45,2,-1.95),.3*HS,.22*HS,L.skin.map(c=>c*.86)); // the hollow under the cheekbone
+  if(!L.reptile)cap(hp(0,2.6,.3),hp(0,3.05-(1-fine),-.85),.34*fine*HS,.5*fine*HS,L.skin); // nose
   const eye=L.eye||(L.ears?[232,190,50]:bones?[14,10,8]:[34,24,20]);
-  for(const d of [-1,1])ball(hp(d*(L.reptile?1.15:.95),2.5,.25),(bones?.8:L.reptile?.62:.3)*HS,eye);
-  if(!bones&&!L.reptile){for(const d of [-1,1])cap(hp(d*.45,2.45,.8),hp(d*1.65,2.15,.85),.24*HS,.2*HS,L.skin.map(c=>c*.82)); // brow ridge
-    cap(hp(-.55,2.7,-1.85),hp(.55,2.7,-1.85),.14*HS,.14*HS,[L.skin[0]*.8,L.skin[1]*.64,L.skin[2]*.62]);
+  for(const d of [-1,1])ball(hp(d*(L.reptile?1.15:.95),brow?2.4:2.5,.25),(bones?.8:L.reptile?.62:L.fair?.4:L.chisel?.36:.3)*HS,eye);
+  if(!bones&&!L.reptile){for(const d of [-1,1])cap(hp(d*.45,2.45+brow*.13,.8),hp(d*1.65,2.15+brow*.13,.85),(.24+brow*.06)*HS,(.2+brow*.06)*HS,L.fair||L.chisel?L.hair.map(c=>c*.8):L.skin.map(c=>c*.82)); // brow ridge
+    if(L.fair)for(const d of [-1,1])cap(hp(d*.6,2.72,.5),hp(d*1.5,2.4,.62),.13*HS,.1*HS,[38,24,20]); // lashes, lifting at the outer corner
+    cap(hp(L.fair?-.45:-.55,2.7,-1.85),hp(L.fair?.45:.55,2.7,-1.85),(L.fair?.24:.14)*HS,(L.fair?.24:.14)*HS,L.fair?L.lips||[172,82,76]:[L.skin[0]*.8,L.skin[1]*.64,L.skin[2]*.62]);
     if(!L.point&&!L.ears)for(const d of [-1,1])ell(hp(d*2.45,-.1,0),.35,.6,.85,L.skin)}
   if(L.tusks)for(const d of [-1,1])cap(hp(d*1,2.4,-2),hp(d*1.5,3,-.6),.45,.18,[222,212,180],60);
   if(L.ears)for(const d of [-1,1])cap(hp(d*2.3,0,0),hp(d*6.4,-1.8,2),1,.18,L.skin);
+  const bareHead=!L.hood&&!L.cap&&!L.helm,tied=L.tail&&bareHead; // a high tail comes down when something is worn over it
   if(L.hair){ // crown set back from the brow, then the length
     ell(hp(0,-.55,1.05),2.75*HS,2.85*HS,2.5*HS,L.hair,18,3);
     loft([[hp(0,-1.4,.6),2.6*HS,1.7*HS],[hp(0,-1.9,-1.8),2.35*HS,1.35*HS],[hp(0,-1.8,-3.4),1.6*HS,.8*HS]],L.hair,12,3);
-    if(L.female)loft([[hp(0,-1.6,-.5),2.7*HS,1.6*HS],[hp(0,-2.4,-5),2.9*HS,1.3*HS],[hp(0,-2.7,-9.5),2.1*HS,.8*HS]],L.hair,14,3);
+    if(L.female&&!tied)loft([[hp(0,-1.6,-.5),2.7*HS,1.6*HS],[hp(0,-2.4,-5),2.9*HS,1.3*HS],[hp(0,-2.7,-9.5),2.1*HS,.8*HS]],L.hair,14,3);
     for(const d of [-1,1])cap(hp(d*2.2,.4,1),hp(d*2.3,L.female?-.2:.2,L.female?-3.6:-.7),.75,.5,L.hair,0,3)}
-  if(L.longHair){ // falls to the small of the back and streams out behind on the move
+  if(L.longHair&&!tied){ // falls to the small of the back and streams out behind on the move
     const stream=run?1:walk?.22:0,wave=walk?Math.sin(ph*2-.8)*(run?.9:.45):0,w=Math.sqrt(W2),len=L.female?1.15:1,
-      cut=L.female?1:.5,zz=z=>43.5-(43.5-z)*cut, // men wear it half as long
-      at_=(x,back,z0)=>{const z=zz(z0);return[x*w,head[1]-back-stream*(39-z)*.55,z+bob+stream*(40-z)*.2]};
+      cut=L.mane||(L.female?1:.5),zz=z=>43.5-(43.5-z)*cut, // men wear it half as long
+      at_=(x,back,z0)=>{const z=zz(z0);return[x*w,head[1]-back-barrel*1.4-stream*(39-z)*.55,z+bob+stream*(40-z)*.2]};
     const fall=[[hp(0,-1.5,.2),2.75*HS,1.7*HS],[at_(wave*.3,3.1,38.5),2.9,1.15],[at_(wave*.8,3.5,33),2.6,.9],[at_(wave*1.3,3.4,33-5.5*len),1.9,.7],[at_(wave*1.8,3.2,33-10*len),.55,.35]];
     loft(fall,L.hair,16,3);
     for(const d of [-1,1]){ // looser strands either side, each rippling a little out of step
@@ -1426,20 +2011,88 @@ function render(name,weap,dir,pose,frame){
       loft([[hp(d*1.7,-1.3,0),1.2*HS,1*HS],[at_(d*2.2+q*.5,2.9,37),1.2,.7],[at_(d*2.5+q,3.3,32),1,.55],[at_(d*2.2+q*1.8,3.1,33-8*len+d),.25,.2]],dim,14,3)}
     for(const d of [-1,1]){ // a lock over each shoulder
       cap(hp(d*2.25,.5,.6),hp(d*2.6,.6,-3.4*cut),.8,.75,L.hair,14,3);
-      cap(hp(d*2.6,.6,-3.4*cut),[d*3.1*w+wave*.4*d,head[1]+1.7-stream*4*cut,zz(33.5)+bob+stream*3*cut],.75,.25,L.hair,14,3)}}
+      cap(hp(d*2.6,.6,-3.4*cut),[d*3.1*w+wave*.4*d,head[1]+1.7+barrel*4-stream*4*cut,zz(33.5)+bob+stream*3*cut],.75,.25,L.hair,14,3)}
+    if(L.circlet){const dim=L.hair.map(c=>c*.8); // one slim braid over the loose length
+      for(let i=0;i<13;i++){const s=i&1?1:-1,r=.66-i*.018;ell(at_(s*r*.45+wave*(.3+i*.11),4.1,40-i*1.02),r,r*.85,r*1.02,s>0?L.hair:dim,18,3)}
+      ell(at_(wave*1.7,4.05,26.8),.6,.6,.45,[222,184,96],120)}
+    if(L.swept)for(const d of [-1,1])loft([[hp(d*1,-2.7,.4),.5,.4],[at_(d*1.7+wave*.3,3.9,38),.6,.5],[at_(d*.9+wave*.7,4.2,34),.6,.5],[at_(d*1.8+wave*1.1,4.1,30),.5,.4],[at_(d*1+wave*1.6,3.7,26),.2,.2]],L.hair.map(c=>c*1.28),18,3)} // lighter strands falling in waves
+  if(L.rugged){ // human men: thick hair pushed back off the brow, long enough to curl at the collar
+    const lit=L.hair.map(c=>c*1.18),dim=L.hair.map(c=>c*.84);
+    if(bareHead)[-1.9,-1,-.1,.8,1.75].forEach((x,i)=>{const col=i&1?dim:lit,up=i===2||i===3?.3:0;
+      cap(hp(x*.9,1.75-Math.abs(x)*.25,2.2-Math.abs(x)*.2),hp(x*1.05,.6,3.5+up-Math.abs(x)*.35),.5*HS,.72*HS,col,16,3);cap(hp(x*1.05,.6,3.5+up-Math.abs(x)*.35),hp(x*1.1,-2.3,2.7-Math.abs(x)*.3),.72*HS,.6*HS,col,16,3)});
+    for(const x of [-1.6,0,1.6])loft([[hp(x,-2.3,-1),.95*HS,.8*HS],[hp(x*1.05,-2.7,-3.3),.9*HS,.7*HS],[hp(x*1.15,-3.2,-4.7),.3*HS,.25*HS]],x?dim:L.hair,14,3);
+    for(const d of [-1,1])cap(hp(d*2.4,.6,.3),hp(d*2.25,.9,-1.7),.42*HS,.28*HS,L.hair,0,3)} // sideburns
+  if(L.knot&&bareHead){ // ancient elf men: drawn back clear of the face, half of it bound high in a gold ring, the rest left to fall
+    const lit=L.hair.map(c=>c*1.08),dim=L.hair.map(c=>c*.86);
+    for(const x of [-2.3,-1.25,0,1.25,2.3])cap(hp(x,1.5-Math.abs(x)*.35,2.6-Math.abs(x)*.55),hp(x*.3,-2.7,2.2),.5*HS,.48*HS,Math.abs(x)===1.25?dim:lit,18,3);
+    ell(hp(0,-3.05,2.1),.8*HS,.45*HS,.8*HS,[222,184,96],130);ell(hp(0,-3.8,2.4),1.05*HS,.95*HS,1.05*HS,L.hair,18,3);
+    loft([[hp(0,-3.9,1.9),.8*HS,.7*HS],[hp(0,-4.2,-.6),.85*HS,.65*HS],[hp(0,-4.3,-3.4),.6*HS,.5*HS],[hp(0,-4.2,-5.4),.15*HS,.15*HS]],lit,18,3)}
+  if((L.topknot||L.tail)&&bareHead){ // eldritch elves: the hair dragged up into a knot and pinned with crossed bones
+    const lit=L.hair.map(c=>c*1.06),dim=L.hair.map(c=>c*.78),bone=[226,216,188];
+    for(const x of [-2.35,-1.6,-.8,0,.8,1.6,2.35])cap(hp(x,1.5-Math.abs(x)*.4,2.65-Math.abs(x)*.6),hp(x*.22,-.9,3.75),.45*HS,.42*HS,Math.abs(x)===.8||Math.abs(x)===2.35?dim:lit,18,3);
+    ell(hp(0,-1.1,3.95),.95*HS,.95*HS,.4*HS,bone,60); // a ring of bone at the root
+    ell(hp(0,-1.2,5),1.2*HS,1.15*HS,1.05*HS,L.hair,20,3);
+    if(L.topknot)loft([[hp(0,-1.5,5.5),.7*HS,.6*HS],[hp(0,-3,5.2),.85*HS,.65*HS],[hp(0,-4.1,3.2),.8*HS,.6*HS],[hp(0,-4.4,.6),.5*HS,.45*HS],[hp(0,-4.2,-1.4),.12*HS,.12*HS]],lit,20,3); // his loose end falls behind; hers is drawn below
+    for(const d of [-1,1]){const p=hp(d*2.7,-.9,3.9),q=hp(-d*2.6,-.9,6.1);cap(p,q,.27*HS,.27*HS,bone,60);
+      for(const e of [p,q])for(const s of [-1,1])ball(add(e,[0,0,s*.3*HS]),.36*HS,bone,60)}} // knuckle ends
+  if(L.circlet&&bareHead){ // ancient elves: parted in the middle, drawn back under a gold circlet with a pale stone
+    const lit=L.hair.map(c=>c*1.08),gold=[222,184,96];
+    for(const d of [-1,1]){cap(hp(0,1.6,3),hp(d*1.7,1.95,1.95),.42*HS,.5*HS,lit,18,3);cap(hp(d*1.7,1.95,1.95),hp(d*2.6,.6,.3),.5*HS,.5*HS,lit,18,3);
+      cap(hp(d*2.65,.1,1),hp(d*.5,-3.4,.2),.5*HS,.5*HS,lit,18,3)}
+    loft([[hp(0,-.42,1.6),2.9*HS,3*HS],[hp(0,-.45,1.95),2.86*HS,2.96*HS]],gold,130);
+    ell(hp(0,2.68,1.7),.36*HS,.26*HS,.48*HS,[168,226,220],180)}
+  if(tied){ // eldritch women: from the knot it billows out into a long full fall past the hips, with a blade of hair either side of the face
+    const w=Math.sqrt(W2),stream=run?1:walk?.22:0,wave=walk?Math.sin(ph*2-.8)*(run?1:.5):0,lit=L.hair.map(c=>c*1.08),dim=L.hair.map(c=>c*.82),
+      fall=(x,back,z)=>[x*w,head[1]-back-stream*(41-z)*.5,z+bob+stream*(41-z)*.22];
+    loft([[hp(0,-1.5,5.6),.8*HS,.7*HS],[hp(0,-3.1,5.5),1.5*HS,1*HS],[hp(0,-4.8,3.5),2.4*HS,1.3*HS],[hp(0,-5.5,.2),3*HS,1.45*HS],[fall(wave*.4,4.7,38.5),3.1,1.3],[fall(wave*.8,4.8,34),3,1.15],[fall(wave*1.3,4.8,29),2.2,.9],[fall(wave*1.8,4.9,24.5),1.2,.6],[fall(wave*2.1,4.6,21.5),.25,.2]],L.hair,20,3);
+    for(const d of [-1,1]){const q=walk?Math.sin(ph*2-.8+d*1.2)*(run?1.1:.5):0; // outer waves, curling in and out as they fall
+      loft([[hp(d*.5,-2.4,5.7),.6*HS,.5*HS],[hp(d*2.1,-4.5,3.7),.8*HS,.65*HS],[hp(d*3.1,-5.3,.1),.95*HS,.8*HS],[fall(d*2.7+q*.4,5.1,38),.85,.75],[fall(d*3.5+q*.8,5.1,33.5),.85,.7],[fall(d*2.2+q*1.3,5.1,28.5),.65,.55],[fall(d*2.9+q*1.8,4.8,24),.2,.2]],d<0?lit:dim,20,3);
+      loft([[hp(d*.3,-3,5.9),.4*HS,.35*HS],[hp(d*.9,-5.6,3.2),.55*HS,.5*HS],[fall(d*1.5+q*.4,5.7,38),.55,.5],[fall(d*.7+q*.8,5.7,33),.5,.45],[fall(d*1.4+q*1.3,5.4,27.5),.15,.15]],d<0?dim:lit,20,3);
+      cap(hp(d*2.25,1.2,1.5),hp(d*2.6,1.5,-2.2),.45*HS,.5*HS,lit,18,3);cap(hp(d*2.6,1.5,-2.2),hp(d*2.3,1.8,-5.4),.5*HS,.12*HS,lit,18,3)}}
+  if(L.swept){ // parted to one side and swept across the brow, the temples drawn back to a clasp
+    const lit=L.hair.map(c=>c*1.16);
+    if(!L.hood&&!L.cap&&!L.helm){
+      ell(hp(0,-.7,1.3),2.92*HS,2.95*HS,2.6*HS,L.hair,18,3);
+      for(const [x1,x2] of [[-1.5,-2.6],[1.9,2.65]]){cap(hp(.7,1.6,3.15),hp(x1,2.2,1.95),.55*HS,.72*HS,lit,18,3);cap(hp(x1,2.2,1.95),hp(x2,1.2,-.1),.72*HS,.6*HS,lit,18,3)}
+      for(const d of [-1,1])cap(hp(d*2.65,.1,1),hp(d*.5,-3.5,.5),.55*HS,.5*HS,lit,18,3);
+      ell(hp(0,-3.75,.45),.75*HS,.4*HS,.6*HS,[204,164,78],120)}
+    for(const d of [-1,1]){cap(hp(d*2.6,1.2,-.1),hp(d*2.95,1.25,-2.3),.6*HS,.72*HS,lit,18,3);cap(hp(d*2.95,1.25,-2.3),hp(d*2.4,1.5,-4.3),.72*HS,.35*HS,lit,18,3)} // soft waves framing the face
+  }
+  if(L.braids){ // dwarves: long hair in the northern style, plaited and bound with metal rings
+    const q=Math.sqrt(W2),fem=!!L.female,stream=run?1:walk?.25:0,dim=L.hair.map(c=>c*.74),gold=[204,164,78],
+      wave=o=>walk?Math.sin(ph*2-.8+o)*(run?.9:.4):0,
+      hang=(x,y,z,o,sw)=>{const f=Math.max(0,(39-z)/12);return[x+headOff[0]*.5+wave(o)*f*sw,y-(y<0?stream*f*3.2:-stream*f*.8),z+bob+(y<0?stream*f*2:0)]};
+    // a plait: strands crossing left and right down a path, then a ring and a loose tuft
+    const plait=(path,r0,r1,ringed)=>{
+      const lens=path.slice(1).map((p,i)=>Math.hypot(...sub(p,path[i]))),all=lens.reduce((a,b)=>a+b,0),n=Math.max(3,Math.round(all/((r0+r1)*.62)));
+      const at=u=>{let s=u*all,i=0;while(i<lens.length-1&&s>lens[i])s-=lens[i++];return mix(path[i],path[i+1],Math.min(1,s/lens[i]))};
+      for(let i=0;i<=n;i++){const r=r0+(r1-r0)*i/n,s=i&1?1:-1;ell(add(at(i/n),[s*r*.4,0,0]),r*.9,r*.9,r*.95,s>0?L.hair:dim,16,3)}
+      if(ringed){const e=path[path.length-1];ell(add(e,[0,0,-r1*.7]),r1*1.25,r1*1.25,.6,gold,120);cap(add(e,[0,0,-r1*1.3]),add(e,[0,0,-r1*1.3-1.5]),r1*.85,.2,L.hair,14,3)}};
+    // the length: a mane down the back
+    loft([[hp(0,-1.5,.2),2.75*HS,1.7*HS],[hp(0,-2.2,-3),2.9*HS,1.5*HS],[hang(0,-2.9*q,37.4,0,1),3.1,1.15],[hang(0,-3.7*q,34.5,0,1),fem?2:2.9,1],[hang(0,-3.7*q,fem?33:31,0,1),fem?1.2:1.9,.8]].concat(fem?[]:[[hang(0,-3.6*q,29,0,1),.7,.4]]),L.hair,16,3);
+    if(fem)plait([hang(0,-3.9*q,34.5,0,1),hang(0,-3.9*q,30,0,1),hang(0,-3.7*q,26,0,1)],1.35,.85,1); // hers gathers into one heavy plait
+    else for(const d of [-1,1])plait([hp(d*2.1,-2,-1),hang(d*2.6,-3.3*q,37.4,d,1),hang(d*2.5,-4.2*q,34,d,1),hang(d*2.1,-4.1*q,30.5,d,1)],.8,.6,1); // his hangs loose between two slim ones
+    for(const d of [-1,1]) // one from each temple, over the front of the shoulder
+      plait([hp(d*2.4,.7,-.2),hp(d*2.75,1.1,-3.3),hang(d*3.3,3.4*q,38,d*1.3,.5),hang(d*3.2,5*q,35.2,d*1.3,.7),hang(d*2.9,4.9*q,fem?30.5:33,d*1.3,1)],fem?1:.85,fem?.75:.6,1);
+    if(!L.hood&&!L.cap&&!L.helm)plait([hp(0,1.5,2.75),hp(0,.4,3.4),hp(0,-1,3.45),hp(0,-2.5,2.6),hp(0,-3.4,.8)],.75,.85); // and one along the crown
+  }
   if(L.point)for(const d of [-1,1])cap(hp(d*2.4,-.1,-.1),hp(d*3.9,-1.1,2.9),.75,.14,L.skin);
   if(L.horns)for(const d of [-1,1]){cap(hp(d*1.4,.9,2.3),hp(d*2.8,.2,4.9),.7,.48,[40,32,40],60);cap(hp(d*2.8,.2,4.9),hp(d*2.3,-1.8,6.5),.48,.14,[40,32,40],60)}
-  if(L.beard){loft([[hp(0,2,-1.9),1.8*HS,1*HS],[hp(0,2.6,-3.6),2*HS,1*HS],[hp(0,2.9,-6.4),.8*HS,.5*HS]],L.hair,8,3);
+  if(L.bigBeard){ // a dwarf's: broad and full, resting on the chest
+    loft([[hp(0,2,-1.7),2.1*HS,1.15*HS],[hp(0,2.8,-3.7),2.5*HS,1.35*HS],[hp(0,3.8,-5.6),2.2*HS,1.2*HS],[hp(0,4.9,-7.2),1.4*HS,.9*HS],[hp(0,5.5,-8.2),.6*HS,.4*HS]],L.hair,8,3);
+    for(const d of [-1,1]){cap(hp(d*2,1.6,-.7),hp(d*1.4,2.4,-2.3),.65,.85,L.hair,0,3);cap(hp(d*.1,3,-1.4),hp(d*1.9,2.75,-2.3),.5,.26,L.hair,0,3)}}
+  else if(L.beard){loft([[hp(0,2,-1.9),1.8*HS,1*HS],[hp(0,2.6,-3.6),2*HS,1*HS],[hp(0,2.9,-6.4),.8*HS,.5*HS]],L.hair,8,3);
     for(const d of [-1,1]){cap(hp(d*1.9,1.6,-.7),hp(d*1.2,2.4,-2.3),.55,.7,L.hair,0,3);cap(hp(d*.1,2.9,-1.35),hp(d*1.5,2.6,-2),.4,.2,L.hair,0,3)}}
   if(L.fur){ell([0,lean*.7-.5,38.6+bob],5.4*W2,2.8,1.7,L.fur,0,3)}
-  if(L.hood){ell(hp(0,-.8,.9),3.1*HS,3.1*HS,3.1*HS,L.hood,0,2);loft([[hp(0,-1.6,0),3*HS,2*HS],[hp(0,-2,-4),3.8*HS,1.8*HS],[hp(0,-1.6,-7),3*HS,1.2*HS]],L.hood,0,2)}
-  if(L.cap){ell(hp(0,-.4,1.7),2.8*HS,2.95*HS,2.1*HS,L.cap,20,2);loft([[hp(0,-.3,1.1),2.95*HS,3.05*HS],[hp(0,-.3,1.7),2.9*HS,3*HS]],L.cap.map(c=>c*.7),0,2)}
-  if(L.helm){ell(hp(0,-.3,1.3),2.85*HS,3.05*HS,2.6*HS,L.helm,150);cap(hp(0,2.7,2.2),hp(0,3.1,-.6),.45,.38,L.helm,150);
+  part('hood','helm');if(item)ell(hp(0,.2,.1),2.3*HS,2.65*HS,2.6*HS,[24,19,16]); // the shadow inside an empty hood or helm
+  part('hood');if(L.hood){ell(hp(0,-.8,.9),3.1*HS,3.1*HS,3.1*HS,L.hood,0,2);loft([[hp(0,-1.6,0),3*HS,2*HS],[hp(0,-2,-4),3.8*HS,1.8*HS],[hp(0,-1.6,-7),3*HS,1.2*HS]],L.hood,0,2)}
+  part('cap');if(L.cap){ell(hp(0,-.4,1.7),2.8*HS,2.95*HS,2.1*HS,L.cap,20,2);loft([[hp(0,-.3,1.1),2.95*HS,3.05*HS],[hp(0,-.3,1.7),2.9*HS,3*HS]],L.cap.map(c=>c*.7),0,2)}
+  part('helm');if(L.helm){ell(hp(0,-.3,1.3),2.85*HS,3.05*HS,2.6*HS,L.helm,150);cap(hp(0,2.7,2.2),hp(0,3.1,-.6),.45,.38,L.helm,150);
     loft([[hp(0,-1,0),2.8*HS,2.2*HS],[hp(0,-1.6,-3),2.7*HS,1.8*HS]],L.mail?L.torso:L.helm.map(c=>c*.8),0,1)}
   // arms: left carries the shield, right the weapon
-  const sx=4.75*W2*(L.female?.9:1+.05*brawn),sh=[sx,lean*.75,37.1+bob-drop*.3],sw=walk?Math.sin(ph):0;
-  const le=[-(sx+1.35),lean*.7-sw*1.7,30.4+bob],lh=carry?[-(sx+1.3),lean*.6+3.9-sw*1.6,27+bob]:[-(sx+1.6),lean*.8+1.2-sw*3.8,23.6+bob];
-  let re=[sx+1.35,lean*.7+sw*1.7,30.4+bob],rh=[sx+1.55,lean*.8+1.6+sw*3.8,24.6+bob],tilt=.75;
+  const sx=4.75*W2*(L.female?.9:1+.05*brawn)*(1+(L.hero||0)),sh=[sx,lean*.75,37.1+bob-drop*.3],sw=walk?Math.sin(ph):0;
+  const wd=(L.hips||0)*.7,le=[-(sx+1.35+wd*.6),lean*.7-sw*1.7,30.4+bob],lh=carry?[-(sx+1.3),lean*.6+3.9-sw*1.6,27+bob]:[-(sx+1.6+wd),lean*.8+1.2-sw*3.8,23.6+bob];
+  let re=[sx+1.35+wd*.6,lean*.7+sw*1.7,30.4+bob],rh=[sx+1.55+wd,lean*.8+1.6+sw*3.8,24.6+bob],tilt=.75;
   let yaw=0;
   warp=null;let ls=[-sh[0],sh[1],sh[2]],rs=sh;
   if(run){ // bent arms pumping against the legs; elves let theirs trail behind
@@ -1458,8 +2111,9 @@ function render(name,weap,dir,pose,frame){
     ls=l[0];le.splice(0,3,...l[1]);lh.splice(0,3,...l[2]);
     if(swingT<0){rs=r[0];re=r[1];rh=r[2]}else rs=flow(sh);
   }
-  if(B||(guard&&walk)){ // hands go where the pose says; the elbows follow
-    const P=B||ST.keys[0],z=bob-drop*.3,solve=(d,h)=>{
+  const stir=pose==='stir',spin=stir?(frame+.5)/STIR_FRAMES*Math.PI*2:0;
+  if(B||(guard&&walk)||stir){ // hands go where the pose says; the elbows follow
+    const c_=Math.cos(spin)*1.5,s_=Math.sin(spin)*1.2,P=stir?{rh:[1+c_,7.4+s_,-4.5],lh:[.4+c_,9.8+s_,-6.6],tilt:0,yaw:0}:B||ST.keys[0],z=bob-drop*.3,solve=(d,h)=>{
       const s0=flow([d*sx,lean*.75,37.1+z]);let to=[h[0]*Math.max(1,W2*.95),s0[1]+h[1],37.1+z+h[2]];
       const v=sub(to,s0),far=Math.hypot(...v)||1,len=Math.min(12.9,Math.max(2,far)),u=v.map(e=>e/far);to=add(s0,u.map(e=>e*len));
       const along=(6.9*6.9-6.1*6.1+len*len)/(2*len),out=Math.sqrt(Math.max(0,6.9*6.9-along*along));
@@ -1476,21 +2130,34 @@ function render(name,weap,dir,pose,frame){
     ls=[-sx,0,37.1];rs=[sx,0,37.1];le.splice(0,3,...wide(D.elbow[0]));lh.splice(0,3,...wide(D.hand[0]));re=wide(D.elbow[1]);
     const h=wide(D.hand[1]);rh=D===FALLEN.side?[h[0]+1,h[1]+3,h[2]-3]:[h[0]+3,h[1],h[2]];yaw=D.yaw;tilt=D.tilt;
   }
+  const nearer=(s0,p)=>L.armLen?mix(s0,p,L.armLen):p; // shorter arms: elbow and hand drawn in towards the shoulder, whatever the pose
+  le.splice(0,3,...nearer(ls,le));lh.splice(0,3,...nearer(ls,lh));re=nearer(rs,re);if(!D)rh=nearer(rs,rh);
+  if(stir)STIR_AT[frame]=[rh,lh].map(p=>{const v=view(p);return[v[0]/(2*SS)-50,v[1]/(2*SS)-80]});
   soft=1;
   for(const [s0,el,ha] of [[ls,le,lh],[rs,re,rh]]){
-    const wide_=p=>[p[0]*Math.max(1,W2*.95),p[1],p[2]],t=thin*Math.sqrt(W2)*(L.muscle||1),out=Math.sign(s0[0]),up=L.arms,low=bones||L.sleeves?L.arms:L.mail?L.belt||L.arms:L.skin;
-    const ease=L.sleeves&&L.trim&&!L.mail&&!L.fitted?1.1:1;
-    loft([[add(s0,[-out*2.1,0,-.3]),.9*t,1.35*t],[add(s0,[-out*.8,0,.4]),1.4*t*(1+.04*brawn),1.55*t*(1+.04*brawn)],[add(s0,[out*.1,0,-.6]),1.6*t*(1+.08*brawn),1.7*t*(1+.08*brawn)],[mix(s0,el,.5),1.28*ease*t*(1+.14*brawn),1.4*ease*t*(1+.14*brawn)],[el,.8*ease*t*knot*1.1,.86*ease*t*knot*1.1]],up,L.mail?50:0,L.mail?1:flesh(up));
-    const wr=D&&s0===rs?wide_(D.hand[1]):ha;
+    const wide_=p=>[p[0]*Math.max(1,W2*.95),p[1],p[2]],t=thin*Math.sqrt(W2)*(L.muscle||1),out=Math.sign(s0[0]),bareArm=garb&&garb.sleeve!=='long',up=bareArm?L.skin:L.arms,low=bones||L.sleeves&&!bareArm?L.arms:L.mail?L.belt||L.arms:L.skin;
+    const ease=L.sleeves&&!bareArm&&L.trim&&!L.mail&&!L.fitted?1.1:1;
+    // on a running lizard kin the arm follows the turned line of the shoulders, tapers away inside the chest, and muscle rounds the join
+    const lunging=L.reptile&&run,axis=unit(sub(s0===ls?rs:ls,s0)),intoChest=(n,z)=>add(s0,[axis[0]*n,axis[1]*n,axis[2]*n+z]);
+    part('mail','robe',bareArm||L.arms===L.skin?'':'shirt');
+    if(lunging){ell(intoChest(.25,-.1),1.6*t,1.72*t,1.72*t,up,0,flesh(up))}
+    loft([...(lunging?[[intoChest(3.4,.2),.25*t,.3*t],[intoChest(2,.1),.85*t,.95*t],[intoChest(.8,.1),1.35*t,1.45*t]]:[[add(s0,[-out*2.1,0,-.3]),.9*t,1.35*t],[add(s0,[-out*.8,0,.4]),1.4*t*(1+.04*brawn),1.55*t*(1+.04*brawn)]]),[add(s0,[out*.1,0,-.6]),1.6*t*(1+.08*brawn),1.7*t*(1+.08*brawn)],[mix(s0,el,.5),1.28*ease*t*(1+.14*brawn),1.4*ease*t*(1+.14*brawn)],[el,.8*ease*t*knot*1.1,.86*ease*t*knot*1.1]],up,L.mail?50:0,L.mail?1:flesh(up));
+    const wr=D&&s0===rs?nearer(s0,wide_(D.hand[1])):ha;
     loft([[el,.82*t*knot*1.1,.86*t*knot*1.1],[mix(el,wr,.3),1.18*t*(1+.1*brawn),1.22*t*(1+.1*brawn)],[mix(el,wr,.95),.58*t*knot,.52*t*knot]],low,0,flesh(low));
-    if(L.sleeves)ell(mix(el,wr,.9),.82*t,.82*t,.55,L.trim,0,2); // cuff
-    ell(D&&s0===rs?wide_(D.hand[1]):ha,.85*t+.1,1*t+.1,1.15*t+.1,L.gloves||L.skin);
-    if(L.plate)loft([[add(s0,[-out*1.3,0,1.6]),.9*W2,1.3],[add(s0,[0,0,1]),2.05*Math.sqrt(W2),2.2],[add(s0,[out*.6,0,-1]),2.15*Math.sqrt(W2),2.3]],L.plate,130);
+    if(L.sleeves&&!bareArm)ell(mix(el,wr,.9),.82*t,.82*t,.55,garb&&garb.cuff||L.trim,0,2); // cuff
+    if(garb&&garb.fluff)for(let i=0;i<5;i++)ell(add(mix(el,wr,.88),[Math.cos(i*1.257)*.55*t,Math.sin(i*1.257)*.55*t,(i&1)*.3]),.8,.8,.75,garb.fluff,0,3);
+    if(garb&&garb.wide){loft([[mix(s0,el,.8),1.1*t,1.15*t],[mix(el,wr,.3),1.45*t,1.6*t],[mix(el,wr,.92),1.9*t,2.35*t]],L.arms,0,2); // the wide sleeve
+      loft([[mix(el,wr,.82),1.9*t,2.3*t],[mix(el,wr,.95),1.98*t,2.45*t]],L.trim,0,2)}
+    part('shirt');if(garb&&garb.sleeve==='short'){loft([[add(s0,[-out*.8,0,.5]),1.6*t,1.75*t],[add(s0,[out*.15,0,-.5]),1.85*t,1.95*t],[mix(s0,el,.55),1.62*t,1.72*t]],L.arms,0,2);
+      loft([[mix(s0,el,.47),1.72*t,1.82*t],[mix(s0,el,.6),1.7*t,1.8*t]],garb.cuff||L.trim,0,2)}
+    part();if(garb&&garb.bracer){loft([[mix(el,wr,.2),1.3*t,1.34*t],[mix(el,wr,.88),.8*t,.76*t]],garb.bracer,20,2);loft([[mix(el,wr,.16),1.36*t,1.4*t],[mix(el,wr,.27),1.36*t,1.4*t]],L.trim,20,2)}
+    ell(wr,.85*t+.1,1*t+.1,1.15*t+.1,L.gloves||L.skin);
+    part('shoulders');if(L.plate)loft([[add(s0,[-out*1.3,0,1.6]),.9*W2,1.3],[add(s0,[0,0,1]),2.05*Math.sqrt(W2),2.2],[add(s0,[out*.6,0,-1]),2.15*Math.sqrt(W2),2.3]],L.plate,130);
   }
-  soft=0;
+  soft=0;part('weapon');if(item)tilt=yaw=0;
   // weapon, pointing forward and up by 'tilt'
   const dirw=[Math.sin(yaw)*Math.cos(tilt),Math.cos(yaw)*Math.cos(tilt),Math.sin(tilt)],along=(d,x=0,n=0)=>[rh[0]+dirw[0]*d+x,rh[1]+dirw[1]*d-dirw[2]*n,rh[2]+dirw[2]*d+dirw[1]*n];
-  const steel=[186,194,204],wood=[104,72,42];
+  const steel=item?[232,240,250]:[186,194,204],wood=[104,72,42];
   if(held==='axe'){cap(along(-4),along(17),.7,.7,wood,0,2);tri(along(11,0,0),along(17,0,7),along(20,0,0),steel,150);tri(along(11,0,7),along(17,0,7),along(11,0,0),steel,150);cap(along(11,0,7),along(19,0,5.5),.35,.35,steel,150)}
   else if(held==='club'){cap(along(-3),along(8),.6,.85,wood,0,2);cap(along(8),along(13),1.1,1.7,wood,0,2)}
   else if(held==='bow'){ // held in the left hand; the string follows the drawing hand
@@ -1499,7 +2166,7 @@ function render(name,weap,dir,pose,frame){
     for(let i=0;i<8;i++)cap(arc[i],arc[i+1],.72-Math.abs(i-3.5)*.09,.72-Math.abs(i-3.5)*.09,[132,88,46],30);
     cap(add(lh,[0,.3,-1.4]),add(lh,[0,.3,1.4]),.85,.85,[70,46,28]);
     const nock=drawn?rh:mix(arc[0],arc[8],.5);
-    for(const tip of [arc[0],arc[8]])cap(tip,nock,.2,.2,[214,206,186]);
+    for(const tip of [arc[0],arc[8]])cap(tip,nock,item?.36:.2,item?.36:.2,[214,206,186]);
     if(drawn){const u=unit(sub(add(lh,[0,0,.6]),rh)),tip=add(rh,u.map(e=>e*15));
       cap(rh,tip,.3,.3,[176,138,86]);cap(tip,add(tip,u.map(e=>e*2)),.6,.1,[196,204,214],150);
       for(const d of [-1,1])cap(add(rh,u.map(e=>e*.8)),add(rh,[d*1.1,-u[1]*.4,.2]),.35,.2,[226,218,200])}
@@ -1509,29 +2176,76 @@ function render(name,weap,dir,pose,frame){
     cap(along(1,-2.2),along(1,2.2),.4,.4,[150,124,66],100);
     for(const [x,y] of [[w,0],[0,w*.45]]){quad(along(1.5,-x,-y),along(1.5,x,y),along(n,x*.8,y*.8),along(n,-x*.8,-y*.8),steel,200);tri(along(n,-x*.8,-y*.8),along(n,x*.8,y*.8),along(n+3),steel,200)}
   }
-  if(stow){
+  part();if(stow){
     const body=p=>walk||B?flow([p[0],p[1],p[2]+bob]):[p[0],p[1],p[2]+bob];
     if(stow==='none'){}
     else if(stow==='bow'){ // slung across the back, over any cloak (and shield)
-      const y=lean*.6-(L.cloak?5.6:3.4)*Math.sqrt(W2)-(L.shield?2.2:0),arc=[];
+      const y=lean*.6-barrel*1.6-(L.braids?1.8:tied?2.6:0)-(L.cloak?5.6:3.4)*Math.sqrt(W2)-(L.shield?3.4:0),arc=[];
       for(let i=-4;i<=4;i++){const k=i/4,bend=-k*k*3.4+(Math.abs(i)===4?.7:0)+1.4;arc.push(body([k*6.2+bend*.87,y,32+k*12.5-bend*.45]))}
       for(let i=0;i<8;i++)cap(arc[i],arc[i+1],.72-Math.abs(i-3.5)*.09,.72-Math.abs(i-3.5)*.09,[132,88,46],30);
       cap(arc[3],arc[5],.85,.85,[70,46,28]);cap(arc[0],arc[8],.2,.2,[214,206,186]);
     }else{ // scabbard on the left hip, hilt forward for the right hand to draw
-      const len=stow==='broad'?17:stow==='sword'?13:7.5,w=stow==='broad'?1.05:stow==='sword'?.85:.7,x=-(3.7*W2*hw+1);
+      const len=stow==='broad'?17:stow==='sword'?13:7.5,w=stow==='broad'?1.05:stow==='sword'?.85:.7,x=-(3.7*W2*hw+1+(L.hips||0)*1.4);
       const mouth=[x,1.4,27],dir=unit([-.18,-.55,-.82]),along=d=>body(add(mouth,dir.map(e=>e*d)));
       cap(along(0),along(len),w,w*.6,[62,40,26],20);cap(along(len-1.2),along(len),w*.72,w*.4,[150,124,66],100);cap(along(0),along(1),w*1.15,w*1.15,[150,124,66],100);
       cap(body(add(mouth,[0,-1.8*w,.9])),body(add(mouth,[0,1.8*w,-.9])),.45,.45,[150,124,66],100);
       cap(along(-.3),along(-3.4),.5,.5,[84,58,34],0,2);ball(along(-3.9),.75,[170,142,72],120);
     }
   }
-  if(L.shield){
-    const back=p=>walk||B?flow([p[0],p[1],p[2]+bob]):[p[0],p[1],p[2]+bob],y=lean*.6-(L.cloak?4.8:2.7)*Math.sqrt(W2);
+  part('shield');if(L.shield){
+    const y=lean*.6-barrel*1.6-(L.braids?1.8:tied?2.6:0)-(L.cloak?4.8:2.7)*Math.sqrt(W2)-1.2;
+    // on the back it is one stiff board: it rides and turns with the shoulders but never bends with them
+    const on=p=>walk||B?flow([p[0],p[1],p[2]+bob]):[p[0],p[1],p[2]+bob],mid=on([0,y,32]),side=unit(sub(on([3,y,32]),on([-3,y,32]))),
+      rise=sub(on([0,y,35]),on([0,y,29])),k=rise[0]*side[0]+rise[1]*side[1]+rise[2]*side[2],up=unit(sub(rise,side.map(e=>e*k))),away=cross(side,up),
+      back=p=>[0,1,2].map(m=>mid[m]+side[m]*p[0]-away[m]*(p[1]-y)+up[m]*(p[2]-32));
     const c=carry?add(lh,[-1,.6,.6]):[0,y,32];
     const pt=(t,r)=>carry?[c[0]+Math.cos(t)*r*.55-.8,c[1]+Math.cos(t)*r*.45+.8,c[2]+Math.sin(t)*r]:back([c[0]+Math.cos(t)*r*.92,y,c[2]+Math.sin(t)*r]);
     const boss=carry?add(c,[-1.6,1.2,0]):back([0,y-1.4,32]);
     for(let i=0;i<16;i++){const t=i*Math.PI/8,u=t+Math.PI/8;tri(boss,pt(t,5.9),pt(u,5.9),i%8<4?[112,36,34]:[138,118,78],25,2);cap(pt(t,5.9),pt(u,5.9),.45,.45,[128,132,140],120)}
     ball(carry?add(c,[-1.7,1.3,0]):back([0,y-1.6,32]),1.15,[170,176,186],180)}
+  if(item){ // small things the figure shows only as a dab of colour: x across, y towards the eye, z up
+    show=true;const col=fit.col,dim=(c,v)=>c.map(e=>e*v);
+    if(item==='gloves')for(const d of [-1,1]){const x=d*3.1,y=d*.4;
+      loft([[[x,y,-4.6],2.05,1.3],[[x,y,-2],1.5,1.05]],dim(col,.78),20,2);ell([x,y,0],1.95,1.1,2.3,col,20,2);
+      for(let i=0;i<4;i++)cap([x-1.4+i*.93,y,1.3],[x-1.55+i*1.03,y,[3.7,4.4,4.5,3.8][i]],.56,.46,col,20,2);
+      cap([x-d*1.5,y+.3,-.7],[x-d*2.6,y+.6,1.5],.62,.5,col,20,2)}
+    if(item==='arrows'){const head=col[2]>col[0]?[196,204,214]:[138,126,110];
+      for(const i of [-1,0,1]){const b=[-5+i*1.9,i*.8,-6-i*1.9],e=[5.5+i*1.6,i*.8,4.5-i*1.6],u=unit(sub(e,b)),on=v=>add(b,u.map(c=>c*v));
+        cap(b,e,.36,.36,[176,138,86],0,2);cap(e,add(e,u.map(c=>c*2.4)),.95,.1,head,col[2]>col[0]?150:20);
+        for(const d of [-1,1])for(const v of [.2,1.1,2])cap(on(v+.9),add(on(v),[d*u[2]*1.05,.2,-d*u[0]*1.05]),.32,.22,[226,218,200],0,2)}}
+    if(item==='ring'){for(let i=0;i<24;i++){const p=a=>[Math.cos(a)*3.1,Math.sin(a)*-.9,Math.sin(a)*3.1];cap(p(i*Math.PI/12),p((i+1)*Math.PI/12),.72,.72,col,130)}
+      ball([0,-.4,3.9],1.25,dim(col,.8),100);ball([0,.2,4.2],1.05,[96,176,190],180)}
+    if(item==='weightstone'){loft([[[0,0,-3.8],4.3,3],[[0,0,-3],4.4,3.1],[[0,0,1.6],3.3,2.4],[[0,0,2.4],2.3,1.7]],col,90);loft([[[0,0,-1.6],4.25,3.05],[[0,0,-.7],4.05,2.95]],dim(col,.62),60);
+      for(let i=0;i<10;i++){const q=a=>[Math.cos(a)*1.8,0,2.5+Math.sin(a)*2.3];cap(q(i*Math.PI/10),q((i+1)*Math.PI/10),.5,.5,dim(col,1.15),110)}}
+    if(item==='potion'||item==='draught'){ // a round-bellied bottle, corked; the stronger draught is squatter, with a gold collar
+      const w=item==='draught'?1.22:1,glass=[178,194,192],ring=(z,r)=>[[0,0,z],r,r];
+      loft([ring(-4.3,.2),ring(-4.2,2.1*w),ring(-3.3,3*w),ring(-1.6,3.35*w),ring(0,2.8*w),ring(1,1.7*w)],col,150);
+      loft([ring(.9,1.75*w),ring(1.7,1.15),ring(3.3,1.05),ring(3.5,1.45),ring(3.9,1.4)],glass,170);loft([ring(3.6,.95),ring(5.2,1.1),ring(5.3,.1)],[126,84,48],0,2);
+      if(w>1)loft([ring(1.5,1.5),ring(2.2,1.4)],[214,172,74],150)}
+    if(item==='leg'){ // a raw drumstick: plump end up, a knuckle of bone below
+      const on=(u,r)=>[[-4.6+u*9,0,-4.4+u*8.6],r,r*.85];
+      loft([on(.3,.8),on(.42,1.5),on(.58,2.6),on(.76,3.2),on(.92,2.6),on(1,1.2)],col,90);loft([on(.52,2.35),on(.6,2.8)],dim(col,.86),40);
+      cap(on(.04)[0],on(.36)[0],.62,.68,[196,186,160],50);for(const [x,z] of [[-5.1,-3.6],[-3.9,-4.9]])ball([x,0,z],.95,[204,194,168],60)}
+    if(item==='fat'){for(const [x,y,z,r] of [[-1.6,0,-.6,3],[1.9,.4,-.2,2.7],[.2,.6,1.7,2.3],[-.2,1.2,-1.7,2.1],[3.7,0,-1.5,1.4]])ell([x,y,z],r*1.15,r*.8,r*.85,col,130);
+      for(const [x,z] of [[-2,.4],[1.5,.9],[.6,-1.6]])cap([x-.8,2.7,z],[x+.9,2.7,z+.3],.2,.14,[150,86,70],40)}
+    if(item==='sinew')for(let s=0;s<4;s++){const q=u=>[-5+u*10,s*.35,(s-1.5)*1.15*(1-Math.abs(u-.5)*.9)+Math.sin(u*7+s*.9)*1.3];
+      for(let i=0;i<14;i++)cap(q(i/14),q((i+1)/14),.42,.42,dim(col,1-s*.09),60)}
+    if(item==='hand'){ // cut off at the wrist: broad palm, thick clawed fingers half curled
+      loft([[[0,0,-5],1.5,1.2],[[0,0,-3.4],1.45,1.15],[[0,0,-1.8],2.2,1.3],[[0,0,.6],2.6,1.25],[[0,0,1.6],2.2,1.05]],col,20,2);
+      loft([[[0,0,-5.5],1.3,1],[[0,0,-4.9],1.55,1.25]],[118,34,28],70);ball([.1,.3,-5.6],.55,[196,186,160],50); // the stump, and the bone in it
+      for(let i=0;i<4;i++){const x=-1.95+i*1.3,h=[4.2,5.2,5,4][i],j=[x*1.18,.4,1.4+(h-1.4)*.55],e=[x*1.3,1.3,h];
+        cap([x,0,1],j,.72,.66,col,20,2);cap(j,e,.64,.5,dim(col,1.06),20,2);cap(e,add(e,[x*.06,.5,.8]),.36,.08,[52,46,38],60)}
+      cap([2,.2,-1.2],[3.5,.6,.5],.8,.66,col,20,2);cap([3.5,.6,.5],[3.9,1.1,1.8],.62,.48,dim(col,1.06),20,2);cap([3.9,1.1,1.8],[3.95,1.5,2.5],.34,.08,[52,46,38],60)}
+    if(item==='coins'){ // a low pile of flat coins in plain yellow gold, only their edges darker
+      const coin=(x,y,z,tx,ty)=>{const R=1.45,N=20,up=unit([tx,ty,1]),u=unit([up[2],0,-up[0]]),v=cross(up,u),
+          on=(r,j,h)=>[0,1,2].map(m=>[x,y,z][m]+u[m]*Math.cos(j/N*Math.PI*2)*r+v[m]*Math.sin(j/N*Math.PI*2)*r+up[m]*h);
+        for(let j=0;j<N;j++){quad(on(R,j,0),on(R,j+1,0),on(R,j+1,.36),on(R,j,.36),[136,92,0],60);tri(on(0,0,.36),on(R,j,.36),on(R,j+1,.36),[150,119,0],90)}};
+      for(const [n,wide,z] of [[13,5.1,0],[6,3,.42],[2,1.1,.86]]) // layer on layer: how many, how far they spread, how high they lie
+        for(let i=0;i<n;i++){const r=wide*Math.sqrt((i+.5)/n),a=i*2.4+z*3;coin(Math.cos(a)*r,Math.sin(a)*r,z+i%3*.05,(i%3-1)*.05,(i%2-.5)*.08)}}
+    if(item==='necklace'){const p=a=>[Math.cos(a)*5,Math.sin(a)*-1.2,Math.sin(a)*5.4];
+      for(let i=0;i<28;i++)cap(p(i*Math.PI/14),p((i+1)*Math.PI/14),.3,.3,[112,86,58],0,2);
+      for(let i=-3;i<=3;i++){const q=p(-Math.PI/2+i*.36);ball(q,.6,dim(col,.86),40);cap(q,add(q,[i*.35,.3,-2.9+Math.abs(i)*.42]),.62,.14,col,60)}}
+    if(fit.measure)return}
   const heavy=brawn>.6||(L.muscle||1)>1||L.smooth; // big builds are blended more, so the limbs grow out of the trunk
   meld(Math.round((heavy?.62:.3)*k),(heavy?2.4:1.2)*k);light(heavy);
   // shrink the large render: soft edges, muted colour and a thin dark surround
@@ -1541,13 +2255,13 @@ function render(name,weap,dir,pose,frame){
     big[j*4]+=C[i*3]*m;big[j*4+1]+=C[i*3+1]*m;big[j*4+2]+=C[i*3+2]*m;big[j*4+3]++;if(Z[i]>deep[j])deep[j]=Z[i]}
   out=pixels(SPR,SPR,(x,y)=>{const j=y*SPR+x,n=big[j*4+3];
     if(n>1){const c=[0,1,2].map(m=>big[j*4+m]/n),grey=c[0]*.3+c[1]*.59+c[2]*.11;
-      return[...c.map(v=>Math.round((grey+(v-grey)*.82)*1.14/3)*3),n===4?255:n===3?235:180]}
+      return[...c.map(v=>Math.round((grey+(v-grey)*.82)*(fit?1.3:1.14)/3)*3),n===4?255:n===3?235:180]}
     const near=big[(j-1)*4+3]>1||big[(j+1)*4+3]>1||big[(j-SPR)*4+3]>1||big[(j+SPR)*4+3]>1;
     return near?[14,10,8,80]:null});
-  sprites.set(key,out);return out;
+  if(!fit)sprites.set(key,out);return out;
 }
 const held_=()=>weapon==4?'bow':weapon==3?'sword':weapon==2?'broad':weapon==1?'dagger':'none';
-const weaponOf=e=>e===player?held_():e.name==='Orc Brute'?'axe':e.kind==='neutral'?'club':'dagger';
+const weaponOf=e=>e.bones?'none':e===player?held_():e.name==='Orc Brute'?'axe':e.name==='Alchemist'?(e.angry?'dagger':'none'):e.name==='Merchant'?'none':'dagger';
 function figure(e){
   const alive_=e.hp>0,still=!moving(e)&&!(e.coast>0&&!(e.atk>0)&&!(e.hurt>0)),ready=alive_&&(e===player?attack:!!(e.alert||e.angry));
   // out of attack mode your weapon is put away ('~' marks it stowed)
@@ -1559,9 +2273,10 @@ function figure(e){
   else if(alive_&&still&&e.hurt>0){pose=ready?'hurtguard':'hurt';frame=Math.min(HURT_FRAMES-1,(1-e.hurt/HURT_TIME)*HURT_FRAMES|0)}
   else if(alive_&&!still){ // includes the frame where one step ends and the next has not begun
     const run=e===player&&wantsSprint(),n=run?RUN_FRAMES:WALK_FRAMES,
-      cycle=run?(LOOKS[e.look].run||HUMAN_RUN).cycle:e===player?(M||HUMAN_GAIT).cycle:M?M.cycle:1.2;
+      cycle=run?(LOOKS[e.look].run||HUMAN_RUN).cycle*SPRINT.stride:e===player?(M||HUMAN_GAIT).cycle*STROLL.stride:M?M.cycle:1.2;
     pose=(e===player&&attack?'guard':'')+(run?'run':'walk');frame=((e.walked||0)/cycle*n|0)%n;
-  }else if(ready)pose='guard';
+  }else if(e.stirring&&!e.angry){pose='stir';frame=stirFrame()}
+  else if(ready)pose='guard';
   let face=e.dir??1;
   if(pose==='dead'){ // never lie end-on to the camera, where a flat body reads as a standing one
     const side=FALLEN[FALLS[e.look||e.name]||'back']===FALLEN.side;face=(side?{3:4,7:0,2:0,6:4}:{1:2,5:6,0:7,4:3})[face]??face}
@@ -2261,8 +2976,43 @@ const FORD=new Map();
       const m=ruinStone(x+u*3,y+v*3,[]);box(u,u+du,v,v+dv,0,h*.6,m);box(u+.03,u+du-.03,v+.03,v+dv-.03,h*.6,h,m)}}));
   }
 })();
+// a stoppered bottle standing at a point; size 1 is about 8 pixels tall
+const BREWS=['#c83a3a','#3f7fd0','#4fae52','#9a52c8','#d99a2e','#3fb8b0'];
+function flask(x,y,c,size=1,tall){
+  const w=(tall?1.9:2.9)*size,h=(tall?5.6:4.6)*size;
+  g.fillStyle=c;g.strokeStyle='#15110d';g.lineWidth=.7;g.beginPath();g.ellipse(x,y-h/2,w,h/2,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#b9c6c4';g.fillRect(x-.9*size,y-h-1.9*size,1.8*size,2.2*size);g.fillStyle='#7a5230';g.fillRect(x-1.1*size,y-h-3.1*size,2.2*size,1.5*size);
+  g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x-w*.5,y-h*.72,.9*size,1.5*size);
+}
 function drawDecor(o){
   const [a,b]=iso(o.x,o.y);
+  if(o.brew){ // a cauldron on its embers, something green on the simmer
+    const now=performance.now();
+    g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(a,b+2,17,8,0,0,7);g.fill();
+    g.fillStyle='#d8621c';g.beginPath();g.ellipse(a,b+1,9,3.6,0,0,7);g.fill();g.fillStyle='#ffb53a';g.beginPath();g.ellipse(a,b+1,5+Math.sin(now/170),2,0,0,7);g.fill();
+    g.fillStyle='#2b2d30';g.strokeStyle='#0f1011';g.lineWidth=1;g.beginPath();g.ellipse(a,b-8,13,10.5,0,0,7);g.fill();g.stroke();
+    g.fillStyle='#45484d';g.beginPath();g.ellipse(a,b-15.5,11.5,5,0,0,7);g.fill();g.stroke();
+    g.fillStyle='#3f9a48';g.beginPath();g.ellipse(a,b-15.2,9.4,3.7,0,0,7);g.fill();
+    const cook=ents.find(e=>e.stirring&&e.hp>0&&!e.angry&&!moving(e)),n=stirFrame(),hands=cook&&STIR_AT[n];
+    if(hands){
+      const t=(n+.5)/STIR_FRAMES*Math.PI*2,S=Math.sin(t),Q=Math.cos(t),tip=[a+(S-Q)*4,b-15.2+(S+Q)*1.5],[x,y]=iso(cook.fx,cook.fy),
+        top=[x+hands[0][0],y+hands[0][1]],on=u=>[top[0]+(tip[0]-top[0])*u,top[1]+(tip[1]-top[1])*u];
+      g.strokeStyle='#8fdc8a';g.lineWidth=.8;g.beginPath();g.ellipse(tip[0],tip[1],3.4,1.4,0,0,7);g.stroke(); // ripples round it
+      g.lineCap='round';for(const [w,c] of [[3.2,'#2a1a0e'],[1.9,'#9a6d3c']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...on(-.16));g.lineTo(...tip);g.stroke()}
+      const [dx,dy]=[tip[0]-top[0],tip[1]-top[1]],low=((hands[1][0]-hands[0][0])*dx+(hands[1][1]-hands[0][1])*dy)/(dx*dx+dy*dy);
+      for(const u of [0,low]){const [hx,hy]=on(u);g.fillStyle='#b98d6d';g.strokeStyle='#4a3020';g.lineWidth=.6;g.beginPath();g.ellipse(hx,hy,1.9,1.6,0,0,7);g.fill();g.stroke()} // fingers closed round it
+    }
+    for(let i=0;i<4;i++){const u=(now/1300+i*.27)%1;g.fillStyle=`rgba(150,230,140,${.75*(1-u)})`;g.beginPath();g.arc(a-5+i*3.4,b-15.5-u*13,.9+u*2.1,0,7);g.fill()}
+    return;
+  }
+  if(o.bench){ // a workbench: an open book, a mortar and pestle, and the work in hand
+    block(a,b,13,'#8a6236','#5d4022','#48301a');
+    poly([[a-13,b-13],[a-6,b-16.5],[a-1,b-14],[a-8,b-10.5]],'#e4dcc0','#3a2a1a',.8);g.strokeStyle='#8a7a5c';g.lineWidth=.8;g.beginPath();g.moveTo(a-9.5,b-14.7);g.lineTo(a-4.5,b-12.2);g.stroke();
+    g.fillStyle='#8f918c';g.strokeStyle='#2b2c2a';g.beginPath();g.ellipse(a+5,b-12.5,4.2,3.4,0,0,7);g.fill();g.stroke();g.fillStyle='#4d6b34';g.beginPath();g.ellipse(a+5,b-14.4,3.2,1.3,0,0,7);g.fill();
+    g.strokeStyle='#c9b48a';g.lineWidth=1.6;g.beginPath();g.moveTo(a+5,b-14);g.lineTo(a+9,b-20);g.stroke();
+    flask(a+14,b-12,BREWS[3],.9);flask(a+1,b-18,BREWS[0],.8,1);
+    return;
+  }
   if(o.rack){
     // u runs along the wall, v leans toward it, h is height
     const [ux,uy,vx,vy]={north:[24,12,24,-12],west:[-24,12,-24,-12],east:[-24,12,24,12]}[o.wall],
@@ -2271,6 +3021,14 @@ function drawDecor(o){
     const wood='#6b4626',dark='#3b2613',steel='#b9c1cb',iron='#6d737e';
     g.fillStyle='rgba(0,0,0,.25)';poly([P(-.42,.1,0),P(.42,.1,0),P(.42,.42,0),P(-.42,.42,0)],'rgba(0,0,0,.25)');
     for(const u of [-.42,.42]){bar(P(u,.3,0),P(u,.3,34),3.6,dark);bar(P(u,.3,1),P(u,.3,33),1.6,wood)}
+    if(o.rack==='potions'){ // three shelves of bottles, no two alike
+      const back=[P(-.42,.4,0),P(.42,.4,0),P(.42,.4,36),P(-.42,.4,36)];poly(back,'#3a2716','#1b140c',.8);
+      [4,15,26].forEach((h,row)=>{
+        poly([P(-.43,.38,h),P(.43,.38,h),P(.43,.16,h),P(-.43,.16,h)],wood,'#1b140c',.7);
+        for(let i=0;i<4;i++){const n=noise(o.x*7+i,o.y*5+row),[x,y]=P(-.31+i*.205,.26,h);flask(x,y,BREWS[n%6],.78+(n>>>4)%3*.08,(n>>>7)%3===0)}
+      });
+      return;
+    }
     if(o.rack==='arms'){
       for(const h of [8,27]){bar(P(-.45,.3,h),P(.45,.3,h),3.6,dark);bar(P(-.45,.3,h+.6),P(.45,.3,h+.6),1.6,wood)}
       // a sword, an axe and a spear standing in the rack
@@ -2317,6 +3075,105 @@ function drawDecor(o){
     for(const u of [-L*.3,L*.3]){const [x,y]=P(u,D,H*.45);g.fillRect(x-.8,y-2,1.6,4)}}
   else{g.fillStyle='#c9a850';g.fillRect(lx-2,ly-2.5,4,5);g.fillStyle='#1b140c';g.fillRect(lx-.6,ly-1,1.2,2.4)}
 }
+// ---- Things left on the ground: dropped from the backpack or the character sheet, there for anyone to take back for a day ----
+const LITTER_LIFE=24*60*60*1000; // a real day, in milliseconds
+let LITTER=recall('ground'),inHand=[]; // kept by the browser, so it outlasts a reload
+LITTER=(Array.isArray(LITTER)?LITTER:[]).filter(d=>d&&d.it&&ICONS[d.it.icon]&&Array.isArray(d.it.col)&&Number.isInteger(d.x)&&Number.isInteger(d.y));
+const keepLitter=()=>remember('ground',LITTER);
+function clearOld(){const n=LITTER.length;LITTER=LITTER.filter(d=>d.it.keep||Date.now()-d.at<LITTER_LIFE);if(LITTER.length!==n)keepLitter()}
+clearOld();setInterval(clearOld,60000);
+const pointed=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left-cv.clientLeft)*VW/cv.clientWidth,(ev.clientY-r.top-cv.clientTop)*VH/cv.clientHeight]};
+const STONE_SPOT={x:CHEST.x+1,y:CHEST.y+1}; // on the armoury floor, in front of the ornate chest
+function setStone(){if(!LITTER.some(d=>d.it.keep)){layDown(makeItem('weightstone'),STONE_SPOT.x,STONE_SPOT.y,0);keepLitter()}} // there is always one, wherever it was last put down
+function layDown(it,x,y,z,pile){ // pile: heaped on what was a body, instead of spread out
+  const same=it.stack&&LITTER.find(d=>d.x===x&&d.y===y&&d.z===z&&d.it.name===it.name);
+  if(same){same.it.qty+=it.qty;same.at=Date.now()}else LITTER.push(Object.assign({it,x,y,z,at:Date.now()},pile&&{pile:1}));
+}
+const pileOf=d=>LITTER.filter(o=>o.x===d.x&&o.y===d.y&&o.z===d.z&&!o.pile===!d.pile); // the last is on top
+function tileFor(ev){ // the tile under the cursor, if something can be put down there; otherwise says why not
+  const [mx,my]=pointed(ev),z=player.z|0,u=(mx-VW/2+camX)/(TW/2),v=(my+z*STOREY-VH/2+camY)/(TH/2),x=Math.round((u+v)/2),y=Math.round((v-u)/2);
+  if(flat(player,{x,y})>1){log('You can only put things down within one step of you.');return}
+  if(blocked(x,y,player)){log('You cannot put that there.');return}
+  return{x,y,z};
+}
+function moveLitter(d,ev){ // from one tile to another without picking it up
+  if(player.hp<=0||!LITTER.includes(d))return;
+  if(d.z!==(player.z|0)||flat(player,d)>1){log('You need to stand beside that to move it.');return}
+  const to=tileFor(ev);if(!to||to.x===d.x&&to.y===d.y)return;
+  LITTER=LITTER.filter(o=>o!==d);layDown(d.it,to.x,to.y,to.z);keepLitter();
+}
+function dropItem(from,ev){ // from the backpack, or straight off your back
+  const box=boxOf(from.box),it=box[from.i];if(!it||player.hp<=0)return;
+  const to=tileFor(ev);if(!to)return;
+  layDown(it,to.x,to.y,to.z);
+  box[from.i]=null;keepLitter();log(`You put ${it.stack?countOf(it):'the '+it.name} on the ground.`);changed();
+}
+const nearLitter=()=>{const d=LITTER.filter(d=>d.z===(player.z|0)&&flat(player,d)<=1).sort((a,b)=>flat(player,a)-flat(player,b)||b.at-a.at)[0];return d&&d.pile?pileOf(d).pop():d};
+function pickUp(d,to={box:'pack',i:null}){
+  if(player.hp<=0||!LITTER.includes(d))return;
+  if(d.z!==(player.z|0)||flat(player,d)>1){log('You need to stand beside that to pick it up.');return}
+  inHand=[d.it];transfer({box:'ground',i:0},to); // the usual rules: room, and arrows pile together
+  if(inHand[0]===d.it)return;
+  if(inHand[0]){d.it=inHand[0];d.at=Date.now();log(`You leave the ${d.it.name} on the ground.`)} // swapped with what was in that slot
+  else LITTER=LITTER.filter(o=>o!==d);
+  keepLitter();
+}
+const litterArt=new Map();
+const STANDS=new Set(['weightstone','helm','cap','hood','potion','draught','coins']),upright=d=>STANDS.has(d.it.icon); // these sit upright on the ground; everything else lies flat
+// how far down its picture a thing reaches (0 to 1), so that it rests on the ground and does not float
+function footOf(art){
+  if(art.foot)return art.foot;
+  const n=art.naturalWidth;let low=n;
+  canvas(n,n,x=>{x.drawImage(art,0,0);const q=x.getImageData(0,0,n,n).data;for(let i=n*n-1;i>=0;i--)if(q[i*4+3]>120){low=(i/n|0)+1;break}});
+  return art.foot=low/n;
+}
+const litterSpot=d=>{const at_=pileOf(d).indexOf(d),n=at_%4,[a,b]=iso(d.x,d.y);if(d.pile)return[a+(at_&1),b-2-Math.min(at_,7)*1.6];return[a+[0,-9,9,0][n],b-d.z*STOREY+[0,1,1,6][n]]}; // several on one tile spread out
+// the thing on the ground under a point in the view, unless a creature is in the way
+function litterAt(mx,my){
+  if(alive().some(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-(e.z|0)*STOREY;return e!==player&&Math.abs(mx-x)<13&&my>y-56&&my<y+6}))return;
+  const hit=LITTER.filter(d=>d.z===(player.z|0)&&flat(player,d)<22&&!roofed(d)).map(d=>{const [x,y]=litterSpot(d),up=upright(d);return{d,off:Math.hypot(mx-x,(my-y+(up?6:0))*(up?1.1:1.5))}}).filter(o=>o.off<11).sort((a,b)=>a.off-b.off)[0]?.d;
+  return hit&&hit.pile?pileOf(hit).pop():hit; // from a pile, always the top one
+}
+function drawLitter(d){
+  const [x,y]=litterSpot(d),id=chosen+'|'+d.it.name;
+  let art=litterArt.get(id);if(!art){art=new Image();try{art.src=itemPicture(d.it,upright(d))}catch(e){console.warn('Picture for '+d.it.name,e)}litterArt.set(id,art)}
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(.8,1.2,7,3.4,0,0,7);g.fill(); // a thin shadow, close against the ground
+  if(upright(d)&&art.complete&&art.naturalWidth){g.drawImage(art,-8,3-16*footOf(art),16,16);g.restore();return}
+  g.scale(1,.52);g.rotate(-.3+hash(d.x,d.y,d.at%97)*.6);                             // lying flat, seen at the slant of the tiles, each a little askew
+  if(art.complete&&art.naturalWidth)g.drawImage(art,-8,-8,16,16);
+  else{g.fillStyle='#7a5c38';g.beginPath();g.ellipse(0,0,5,5,0,0,7);g.fill()} // a plain bundle, if there is no picture
+  g.restore();
+}
+let litterTap={}; // the last thing clicked on the ground: a second click takes it
+let hovering=null; // where the cursor is over the game, if it is
+cv.addEventListener('pointermove',ev=>hovering=ev);for(const n of ['pointerleave','pointercancel'])cv.addEventListener(n,()=>hovering=null);
+// drag something off the ground onto a slot, anywhere on the backpack, character sheet, chest or body, or to another tile
+let litterDrag=false; // a drag has just ended, so the click that follows it means nothing
+cv.addEventListener('click',ev=>{if(litterDrag){litterDrag=false;ev.stopImmediatePropagation()}},true);
+cv.addEventListener('pointerdown',ev=>{
+  litterDrag=false;if(ev.button||player.hp<=0)return;
+  const d=litterAt(...pointed(ev));if(!d||flat(player,d)>1)return;ev.preventDefault(); // or the page would start selecting text
+  let ghost=null;
+  const move=e=>{
+    if(!ghost){if(Math.hypot(e.clientX-ev.clientX,e.clientY-ev.clientY)<6)return; // a shaky click is not a drag
+      litterDrag=true;ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=itemSVG(d.it);document.body.append(ghost)}
+    ghost.style.left=e.clientX-19+'px';ghost.style.top=e.clientY-19+'px'};
+  const end=e=>{
+    removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    if(!ghost)return;ghost.remove();if(e.type!=='pointerup')return;
+    const t=document.elementFromPoint(e.clientX,e.clientY),slot=t?.closest('[data-box]'),win=t?.closest('#sheet,#pack,#chest,#corpse');
+    if(slot)pickUp(d,{box:slot.dataset.box,i:slot.dataset.box==='gear'?slot.dataset.i:+slot.dataset.i});
+    else if(win)pickUp(d,{box:WIN_BOX[win.id],i:null});
+    else if(t===cv)moveLitter(d,e);
+  };
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+});
+function nameLitter(){
+  if(!hovering||!LITTER.length)return;
+  const d=litterAt(...pointed(hovering));if(!d)return;
+  const [x,y]=litterSpot(d),under=d.pile?pileOf(d).length-1:0;text((d.it.stack?`${d.it.name} x${d.it.qty}`:d.it.name)+(under?`, ${under} more beneath`:''),x,y-(upright(d)?17:9),nameColour(d.it),9);
+}
 // Chests open when you stand beside them, and shut when you walk off
 const nearChest=()=>player.z?undefined:chests().filter(c=>flat(player,c)<=1.5).sort((a,b)=>flat(player,a)-flat(player,b))[0];
 function showChest(c){
@@ -2328,6 +3185,19 @@ function useChest(c=nearChest()){
   if(openBox&&openBox===c){showChest(null);return}
   if(!c||player.z||flat(player,c)>1.5){log('You need to stand beside the chest to open it.');return}
   showChest(c);openPack();log(c.relic?'You open the ornate chest.':'You open the chest.');
+}
+function openNearby(){ // Space: whatever can be opened beside you, or shut what is open
+  if(player.hp<=0)return;
+  if(corpse){showBody(null);return}
+  if(openBox){showChest(null);return}
+  if(trading){showShop(null);return}
+  if(talking){talkTo(null);return}
+  const b=nearBody(),c=nearChest();
+  if(b&&(!c||flat(player,b)<=flat(player,c)))showBody(b);
+  else if(c)useChest(c);
+  else if(nearSeller())talkTo(nearSeller());
+  else{const d=player.z?null:DIRS.find(([i,j])=>at(player.x+i,player.y+j)==='D');
+    if(d)useDoor(player.x+d[0],player.y+d[1]);else log('There is nothing beside you to open.')}
 }
 function takeAll(box){
   const list=boxOf(box);if(!list||player.hp<=0)return;
@@ -2373,7 +3243,9 @@ function prop(x,y){
     stamp(CRAGS.o[n%8],a,b+2,.6);
   }else if(t==='T'){
     block(a,b,13,'#a5763e','#6d4a26','#573a1e');
-    if(n%2){g.fillStyle='#d9d2bc';g.fillRect(a-3,b-18,6,5)}
+    if(y===APOTHECARY.y-1&&Math.abs(x-APOTHECARY.x)<3){ // the alchemist's desk: potions set out for sale
+      if(x!==APOTHECARY.x){flask(a-6,b-13,BREWS[n%6]);flask(a+7,b-12,BREWS[(n>>>3)%6],.9,1);flask(a+1,b-9,BREWS[(n>>>6)%6],1.05)}
+    }else if(n%2){g.fillStyle='#d9d2bc';g.fillRect(a-3,b-18,6,5)}
   }else if(t==='O'){
     g.drawImage(WELL,a-48,b-91,96,120);
   }else if(t==='H'){
@@ -2494,10 +3366,11 @@ function draw(){
     .concat(ents.filter(e=>flat(e,player)<22));
   const room=BUILDINGS.find(inside);
   if(player.z&&room)for(const [x,y] of view)if(interior(x,y,room))items.push({fx:x,fy:y,upper:1});
+  LITTER.forEach((d,i)=>{if(flat(d,player)<22)items.push({fx:d.x-.02+Math.min(i,900)*1e-5,fy:d.y,z:d.z,litter:d})}); // later ones on top; // just behind whoever stands on it
   for(const d of DECOR.values())if(Math.abs(d.x-player.x)<20&&Math.abs(d.y-player.y)<20)items.push({fx:d.x,fy:d.y,decor:d});
   for(const m of [ENTRY,EXIT])if(Math.abs(m.x-player.x)<20&&Math.abs(m.y-player.y)<20)items.push({fx:m.x,fy:m.y,mouth:m});
   // a mouth covers the rock beside it, but never whoever stands in front of it
-  const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?.6:0);
+  const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?.6:0)-(e.hp<=0?.04:0); // the dead lie under anything on their tile
     const front=!e.tile&&[ENTRY,EXIT].find(m=>e.fy>m.y+.5&&Math.abs(e.fx-m.x)<3&&e.fy<m.y+3);return front?Math.max(d,front.x+front.y+1.06):d};
   items.sort((a,b)=>depth(a)-depth(b)||(a.tile?-1:1));
   // under a roof, only the walls can be seen
@@ -2514,21 +3387,23 @@ function draw(){
     if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-STOREY-13,50,26);continue}
     if(e.decor){drawDecor(e.decor);continue}
     if(e.mouth){drawMouth(e.mouth);continue}
+    if(e.litter){drawLitter(e.litter);continue}
     let [x,y]=iso(e.fx,e.fy);y-=(e.z|0)*STOREY;
-    const s=LOOKS[e.look||e.name].s;
-    if(e.hp<=0){g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+1,22*s,11*s,0,0,7);g.fill();g.save();g.globalAlpha=.92;g.translate(x,y);figure(e);g.restore();continue}
+    const {s,squat}=LOOKS[e.look||e.name];
+    if(e.hp<=0){g.fillStyle=`rgba(0,0,0,${e.bones?.14:.28})`;g.beginPath();g.ellipse(x,y+1,22*s,11*s,0,0,7);g.fill();g.save();g.globalAlpha=e.bones?Math.max(0,Math.min(.92,(ROT.gone-e.gone)/10)):.92;g.translate(x,y);figure(e);g.restore();continue}
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+1,13,6,0,0,7);g.fill();
     g.save();g.translate(x,y);figure(e);g.restore();
-    const top=y-58*s-5;
+    const top=y-(squat?47:58)*s-5;
     g.fillStyle='#000';g.fillRect(x-15,top,30,4);g.fillStyle='#c8382c';g.fillRect(x-15,top,30*e.hp/e.max,4);
-    text(e.name,x,top-4,e.kind==='player'?'#9cc8ff':e.kind==='neutral'?'#ffe05a':'#ff8a75',11);
+    text(e.kind==='hostile'?`${e.name} (${e.level})`:e.name,x,top-4,e.kind==='player'?'#9cc8ff':e.kind==='neutral'?'#ffe05a':'#ff8a75',11);
   }
   const shade=g.createRadialGradient(VW/2,VH/2-8,150/ZOOM,VW/2,VH/2,Math.max(470/ZOOM,VW*.62));
   shade.addColorStop(0,'rgba(255,190,110,.05)');shade.addColorStop(1,'rgba(10,8,20,.45)');g.fillStyle=shade;g.fillRect(0,0,VW,VH);
   if(player.y>=120){const [a,b]=iso(player.fx,player.fy),r=g.createRadialGradient(a,b-20,50,a,b-20,260);
     r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.94)');g.fillStyle=r;g.fillRect(0,0,VW,VH)}
   drawShots();
-  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=(player.z|0)*STOREY;text(f.t,x,y-68-(1-f.life)*25,f.c,f.t[0]==='C'?19:16)}
+  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=(player.z|0)*STOREY;text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
+  nameLitter();
   minimap();
   if(player.hp<=0){
     g.fillStyle=`rgba(40,0,0,${Math.min(.65,deadFor*.6)})`;g.fillRect(0,0,VW,VH);
@@ -2562,13 +3437,16 @@ function minimap(){
   g.restore();
 }
 function hud(){
+  placeTalk();
   const p=player;
   $('hp').style.width=100*p.hp/p.max+'%';$('st').style.width=100*p.sta/p.sm+'%';
-  $('hpt').textContent=`HP ${Math.ceil(p.hp)} / ${p.max}`;$('stt').textContent=`Stamina ${Math.floor(p.sta)} / ${p.sm}`;
+  $('hpt').textContent=`HP ${Math.ceil(p.hp)} / ${p.max}`;$('stt').textContent=laden?'Over encumbered':`Stamina ${Math.floor(p.sta)} / ${p.sm}`;$('s-load').style.color=laden?'#ff6a5a':'';
+  const top=p.level>=TOP_LEVEL,need=NEXT_LEVEL[p.level-1];$('xp').style.width=(top?100:100*p.xp/need)+'%';
   const w=WEAPONS[weapon],set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
-  set('s-arm',''+armour());set('s-str',''+p.str);set('s-dex',''+p.dex);set('s-con',''+p.con);set('s-skill',''+w.skill);
-  set('s-dmg',`${w.min}-${w.max}`);set('s-spd',`${w.speed}s`);
-  set('s-target',target&&target.hp>0?`${target.name} (${Math.ceil(target.hp)} / ${target.max})`:'none');
+  set('xpt',top?`Level ${p.level} (highest)`:`Level ${p.level}: ${p.xp} / ${need} XP`);set('unspent',p.points===1?'1 point to spend':p.points+' points to spend');
+  if($('unspent').hidden!==!p.points){$('unspent').hidden=!p.points;document.querySelectorAll('.up').forEach(b=>b.hidden=!p.points)}
+  set('s-arm',`${armourClass()} (${Math.round(softened()*100)}% less damage)`);$('s-arm').title=`${armour()} from what you wear + ${nimble(p)} from dexterity`;set('s-load',`${tidy(burden())} / ${capacity()}`);set('s-str',''+p.str);set('s-dex',''+p.dex);set('s-int',''+(p.int+fromGear('int')));set('s-con',''+p.con);
+  const m=w.max?might(p):0;set('s-dmg',`${w.min+m}-${w.max+m}`);set('s-spd',`${w.speed}s`);
 }
 
 cv.addEventListener('dblclick',ev=>{
@@ -2586,15 +3464,19 @@ cv.addEventListener('click',ev=>{
   if(player.hp<=0)return;
   const r=cv.getBoundingClientRect(),mx=(ev.clientX-r.left-cv.clientLeft)*VW/cv.clientWidth,my=(ev.clientY-r.top-cv.clientTop)*VH/cv.clientHeight;
   const u=(mx-VW/2+camX)/(TW/2),v=(my-VH/2+camY)/(TH/2),tx=Math.round((u+v)/2),ty=Math.round((v-u)/2);
+  // something on the ground, unless a creature is in the way
+  const onIt=litterAt(mx,my);
+  if(onIt){const twice=litterTap.d===onIt&&ev.timeStamp-litterTap.at<450;litterTap=twice?{}:{d:onIt,at:ev.timeStamp};if(twice)pickUp(onIt);return}
   // a body is picked by where it lies
   const bodies=ents.filter(e=>e!==player&&e.hp<=0&&e.loot&&!roofed(e)).map(e=>{const [x,y]=iso(e.fx,e.fy);return{e,d:Math.hypot(mx-x,(my-y)*1.8)}}).filter(o=>o.d<30).sort((a,b)=>a.d-b.d);
   if(bodies.length&&!alive().some(e=>e!==player&&e.x===tx&&e.y===ty)){
     if(flat(player,bodies[0].e)<=1.5)showBody(bodies[0].e);else log('You need to stand beside the body to search it.');return}
   // the chest is picked by its picture
   const box=chests().filter(c=>{if(roofed(c)||player.z)return false;const [x,y]=iso(c.x,c.y);return Math.abs(mx-x)<(c.relic?22:18)&&my>y-(c.relic?32:24)&&my<y+10}).sort((a,b)=>(b.x+b.y)-(a.x+a.y))[0];
-  if(box){useChest(box);return}
+  if(box){if(openBox!==box)useChest(box);return} // the second click of a double-click must not shut it again
   const hit=alive().filter(e=>e!==player&&dist(e,player)<22&&!roofed(e)).find(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-(e.z|0)*STOREY;return Math.abs(mx-x)<13&&my>y-56&&my<y+6||e.x===tx&&e.y===ty});
   if(hit){
+    if(!attack&&hit===nearSeller()){if(trading!==hit&&talking!==hit)talkTo(hit);return}
     target=hit;log(`You target ${hit.name}.`);
     if(protect&&hit.kind==='neutral')log('Target protection will stop you attacking this one.');
   }
@@ -2608,18 +3490,22 @@ addEventListener('keyup',e=>{
 });
 addEventListener('blur',()=>{held.clear();shiftAt=0});
 addEventListener('keydown',e=>{
+  if(e.target.closest?.('#split')){if(e.key==='Escape')closeSplit();return} // typing an amount, not playing
   if(!started||e.ctrlKey||e.metaKey||e.altKey)return;
   if(MOVES[e.code]){e.preventDefault();if(!e.repeat){held.add(e.code);tap=e.code}return}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){document.activeElement?.blur();openNearby()}return} // blurred, or Space would also press the last button clicked
   if(e.repeat)return;
   if(e.key==='Shift'){
+    if(laden){log('You are over encumbered and cannot sprint.');return}
     if(spent&&player.sta<SPRINT.need){log('You need to catch your breath.');return}
     spent=false;const at=shiftAt=performance.now();
     setTimeout(()=>{if(shiftAt===at&&!sprintOn&&!spent)log('You are sprinting.')},SPRINT.tapMs);return}
   const k={Digit1:'1',Digit2:'2'}[e.code]||e.key.toLowerCase(); // Shift must not change the weapon keys
-  if(k==='e'){const c=nearChest(),b=nearBody();if(corpse)showBody(null);else if(openBox)showChest(null);else if(b&&(!c||flat(player,b)<flat(player,c)))showBody(b);else if(c)useChest(c)}
-  if(k==='escape'){showChest(false);showBody(null)}if(k==='n')toggleMusic();if(k==='k')toggleKeys();if(k==='c')toggleSheet();if(k==='b')togglePack();if(k==='m')toggleMap();if(k==='q')toggleAttack();if(k==='t')toggleProtect();if(k==='1'||k==='2')equip(+k);
+  if(k==='e'){const c=nearChest(),b=nearBody(),l=nearLitter(),off=o=>o?flat(player,o):99;if(corpse)showBody(null);else if(openBox)showChest(null);else if(trading)showShop(null);else if(talking)talkTo(null);else if(l&&off(l)<off(b)&&off(l)<off(c))pickUp(l);else if(b&&(!c||flat(player,b)<flat(player,c)))showBody(b);else if(c)useChest(c);else if(l)pickUp(l);else if(nearSeller())talkTo(nearSeller())}
+  if(k==='escape'){letGo();showChest(false);showBody(null);showShop(null);talkTo(null)}if(k==='n')toggleMusic();if(k==='k')toggleKeys();if(k==='c')toggleSheet();if(k==='b')togglePack();if(k==='m')toggleMap();if(k==='q')toggleAttack();if(k==='t')toggleProtect();if(k==='1'||k==='2')equip(+k);
 });
-$('chest-x').onclick=()=>showChest(null);$('chest-all').onclick=()=>takeAll('stash');$('corpse-all').onclick=()=>takeAll('corpse');$('corpse-x').onclick=()=>showBody(null);
+document.querySelectorAll('.up').forEach(b=>{b.addEventListener('pointerdown',ev=>ev.stopPropagation());b.onclick=()=>{spendPoint(b.dataset.stat);b.blur()}}); // stopped, or the sheet would think it was being dragged
+$('shop-x').onclick=()=>showShop(null);$('chest-x').onclick=()=>showChest(null);$('chest-all').onclick=()=>takeAll('stash');$('corpse-all').onclick=()=>takeAll('corpse');$('corpse-x').onclick=()=>showBody(null);
 for(let i=0;i<CORPSE_SLOTS;i++)$('body').append(document.createElement('div'));
 for(let i=0;i<20;i++){const d=document.createElement('div');d.title='Empty';$('loot').append(d)}
 $('t-keys').onclick=toggleKeys;$('t-pack').onclick=togglePack;$('t-sheet').onclick=toggleSheet;$('t-map').onclick=toggleMap;
