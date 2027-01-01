@@ -185,13 +185,14 @@ const TW=48,TH=24,cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>do
 const ZOOM=1.5625; // how far the camera is pulled in
 cv.width=1520;cv.height=880;g.scale(2*ZOOM,2*ZOOM); // sharper figures
 let VW=760/ZOOM,VH=440/ZOOM; // the view in world pixels; a stretched game box shows more of the world
+let baseW=VW,baseH=VH;const VISTA=.06; // the view from the ground, and how much wider it grows with every storey you climb
 function fit(){
-  if(!gameZoom||!cv.clientWidth)return;
+  if(gameZoom&&cv.clientWidth){
   const w=Math.round(Math.min(1800,cv.clientWidth/gameZoom)),h=Math.round(Math.min(1300,cv.clientHeight/gameZoom));
-  if(w===VW&&h===VH)return;
-  VW=w;VH=h;cv.width=Math.round(w*2*ZOOM);cv.height=Math.round(h*2*ZOOM);g.setTransform(2*ZOOM,0,0,2*ZOOM,0,0);
+  if(w!==baseW||h!==baseH){baseW=w;baseH=h;cv.width=Math.round(w*2*ZOOM);cv.height=Math.round(h*2*ZOOM)}}
+  const wide=1+VISTA*liftOf(player)/STOREY;VW=baseW*wide;VH=baseH*wide;g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);
 }
-const WEAPONS={0:{name:'Fists',min:1,max:2,speed:1.3,cost:3,acc:75},1:{name:'Fast Dagger',min:3,max:6,speed:1.2,cost:4,acc:75},2:{name:'Heavy Broadsword',min:9,max:16,speed:2.4,cost:9,acc:70},3:{name:'Basic Sword',min:6,max:7,speed:1.3,cost:4,acc:75},4:{name:'Basic Bow',min:3,max:3,speed:1.8,cost:3,acc:80,bow:1}}; // acc: chance to hit, in percent, before strength and dodging
+const WEAPONS={0:{name:'Fists',min:1,max:2,speed:1.3,cost:3,acc:75},1:{name:'Fast Dagger',min:3,max:6,speed:1.2,cost:4,acc:75},2:{name:'Heavy Broadsword',min:9,max:16,speed:2.4,cost:9,acc:70},3:{name:'Basic Sword',min:6,max:7,speed:1.3,cost:4,acc:75},4:{name:'Basic Bow',min:3,max:3,speed:1.8,cost:3,acc:80,bow:1},5:{name:'Tomb Blade',min:9,max:12,speed:1.3,cost:5,acc:78}}; // acc: chance to hit, in percent, before strength and dodging
 // World exported from the Goblin Field prototype: one letter per tile, run-length encoded
 const PAD=48,SRC=120,W=SRC+PAD,H=188,RLE='470w3g111w8g108w10g83w5g20w11g85w5g17w12g86w7g13w13g86w11g2w1g6w13g86w34g66w3g16w34g65w8g12w34g64w9g12w33g63w11g12w33g36w19g3w16g13w32g34w40g14w32g32w42g14w31g31w43g15w30g31w25g16W3g14w30g31w26g1W14b1W4g12w31g31w26g1W14b1W5g10w31g31w27g1W4b1W9b1W5g10w30g31w16g8W4g1W4b1W9b1W5g9w31g31w16g1W2S1H2S1C1W4g1W4b1W9b1W5g7w33g31w16g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W8b3W3b1W44g31w17g1W6b1W4g1W14b1W44g31w17g1W6b1W4g1W14b1W44g31w17g4W1D3W4g7W1D8W44g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d53g30w21g1d5g3p6g1d53g30w18g9d1p1O1p9d52g29w18g1d8g3p8g1d52g29w18g1d9g1d9g1d53g28w18g1d9g1d9g1d61g20w15g3W1D3W6g1d6g3W1D3W60g18w15g1W5b1W6g1d6g1W5b1W61g17w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5T1W3g3W1D3W3g1W5T1W63g15w15g1W5b1W3g1W5b1W3g1W5b1W64g14w15g7W3g1W5b1W3g7W64g14w25g1W5b1W25g2o49g12w25g1W5T1W78g10w25g1W5b1W79g9w25g7W79g9w86g2w24g8w87g1w24g8w67g2o18g1w24g8w87g1w24g8w87g2w23g8w79g2o7g1w23g8w88g1w23g9w63g10f14g1w23g9w62g2f8m3f6g2o4g1w23g9w60g3f6m2M2m3f11g2w22g9w60g2f2m8M2m2f13g2w20g9w59g2f3m9M2m2f13g1w20g10w57g2f2m13M1m3f11g2w18g11w56g3f1m14M3m2f11g1w18g11w55g3f2m15M3m1f11g1w18g11w55g2f2m16M3m2f10g2w17g11w54g3f1m18M2m2f4s7g1w18g10w49g2o3g2f2m19M1m5w3s5g1w18g10w54g1f3m19M2m1f3s2w1g4s1g2w17g10w53g2f2m21M1m2f1g3s4w3s1w16g11w53g2f2m21M1m2f3g4s5w2s13g11w53g3f2m21M1m2f7g3s2w5s10g11w53g3f1m22M1m1f1m9g2s3w1g4s7g12w48g2o3g3f1m21M2m1f1m1f1g2o6g4s3w1g2s4g14w54g2f1m21M2m3f12g3s3w2s17w54g2f2m20M4m1f14g3s20w53g3f2m20M4m1f2o14g5s16w53g4f2m19M2m2f21g2s15w54g3f2m19M2m2f22g2s14w50g2o3g3f2m17M3m1f24g2s13w57g3f1m16M2m2f26g12w59g3f1m14M2m2f28g11w60g3f1m12M3m1f1m1f27g11w61g3f3m6M1m3M4f1m27g11w60g5f9m1M1E1M1f1m2f29g10w59g1f1g1f1g5f3m6f1m2f31g9w64g12f2g1f33g8w63g4f6g2f37g8w64g1f48g8w112g8w111g9w111g9w109g11w109g11w108g12w108g13w99g5w1g17w92g41w78g47w26g22w24g50w18g32w18g57w8g40w11g2067w1763x2c2x2c96x2c15x3c2x2c95x3c15x7c94x4c13x9c90x8c13x9c91x6c17x3c1x2c95x2c17x3c1x2c92x5c17x3c1x2c92x5c17x6c92x2c20x6c92x2c20x6c92x2c20x6c92x2c18x8c89x5c18x8c89x5c18x8c89x2c21x8c89x2c9x20c89x4c7x20c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x2c10x2c1x2c6x2c2x4c89x17c4x10c89x31c101x2c2x9c4x2c101x2c7x4c3x3c101x4c5x4c3x3c84x3c14x4c5x4c3x3c84x3c14x4c5x4c3x3c81x24c4x11c81x23c5x11c82x4c4x10c1x2c6x7c1x3c82x4c4x3c5x5c6x7c1x2c83x4c4x3c5x5c6x10c83x4c4x4c4x5c6x10c68x52c68x52c73x4c7x11c6x7c3x5c77x4c7x11c6x7c3x5c96x1c119x1X1619x';
 const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -283,6 +284,10 @@ const {MAP,CAPE,SQUARE,SMOOTH,NECK}=(()=>{
     for(let y=40;y<=51;y++)for(let x=40;x<=54;x++)lay(x,y,x===40||x===54||y===40||y===51?'W':x===42&&y>=44&&y<=48?'T':'b');
     lay(43,40,'D');lay(43,51,'D');lay(43,52,'d');for(let x=41;x<=43;x++)lay(x,53,'d')}
   for(const [x,y] of [[21,44],[31,48]])cells[y*W+x+PAD]=cells[y*W+x+4+PAD]='b'; // every shop counter stops short of both walls: a way through, and clear of the west window
+  // the boss chamber, beyond the furthest end of the cave: a broad paved hall with its corners cut, and a passage in from the east
+  for(let y=133;y<=143;y++)for(let x=44;x<=59;x++){
+    const hall=x<=55&&Math.min(x-44,55-x)+Math.min(y-133,143-y)>=3,way=x>55&&Math.abs(y-138)<=1;
+    if((hall||way)&&cells[y*W+x+PAD]==='x')cells[y*W+x+PAD]='p'}
   return {MAP:cells.join(''),CAPE:cape,SQUARE:sq,
     NECK:{x0:sq.x1+1,x1:coast.x+3,row,wet:new Set(added.filter(([x])=>x>sq.x1).map(([x,y])=>x+','+y))},SMOOTH:(x,y)=>y<120&&x>sq.x1+2&&!neck(x,y)&&!channel(x,y)};
 })();
@@ -296,15 +301,29 @@ const SMITHY=BUILDINGS[5],SHED=[25+PAD,24,29+PAD,26],YARD=[25+PAD,23,30+PAD,31];
 const BAKERY=BUILDINGS[0],KITCHEN=[38+PAD,54,44+PAD,62];
 const BAKER_ROUND=[{x:33+PAD,y:60,dir:6,job:'knead',time:18},{x:31+PAD,y:60,dir:4,job:'peel',time:9},{x:33+PAD,y:60,dir:6,job:'knead',time:14},{x:31+PAD,y:61,dir:4,job:'peel',time:9}], // where each works, which way he faces, at what, and for how many seconds
   COOK_ROUND=[{x:38+PAD,y:58,dir:0,job:'crank',time:20},{x:41+PAD,y:58,dir:0,stir:1,time:13}];
-// The ale house: where its keeper stands, and the foot and the head of its stairs, which climb along the back wall
-const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},STAIR_FOOT={x:49+PAD,y:41},LANDING={x:53+PAD,y:41},stairwell=(x,y)=>y===LANDING.y&&x>STAIR_FOOT.x&&x<LANDING.x;
-const UPSTAIRS=new Map(); // what stands on the upper floor, by tile, as DECOR does for the ground
+// The ale house: where its keeper stands, and its stairs. The flights take turns: one along the back wall, the next across the open floor
+const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},ATTIC=6, // the floors: 0 the ground, 1 the bedrooms, 2 to 5 empty, 6 the attic
+  FLIGHTS=[{foot:{x:49+PAD,y:41},head:{x:53+PAD,y:41}},{foot:{x:48+PAD,y:47},head:{x:52+PAD,y:47}}],
+  flightUp=z=>z<ATTIC?FLIGHTS[z%2]:null,flightDown=z=>z>ATTIC?null:z>0?FLIGHTS[(z-1)%2]:null, // the stairs that lead up from a floor, and down from it
+  stairwell=(x,y,z)=>{const f=flightDown(z);return !!f&&y===f.head.y&&x>f.foot.x&&x<f.head.x}; // the opening they come up through
+// RULE FOR EVERY BUILDING: the outside always shows the floors there are inside. When you give a building floors, list it here, by its place in BUILDINGS:
+// top is its highest floor (the ground is 0), attic:1 if that one lies under the roof. Walls, windows, roof and draw order all follow from it. Unlisted buildings stand two storeys high. (The turret has its own room, see TURRET)
+const FLOORS={4:{top:ATTIC,attic:1}};
+// The round turret on the south-east corner: its middle, how far it reaches in tiles, and the one floor with a room in it, a storey above the attic
+const TURRET={x:ALEHOUSE[2],y:ALEHOUSE[3],r:1.9,z:ATTIC+1},
+  // the stone stair inside it: one whole turn to a storey, 16 steps to a turn, sunwise as it climbs. On every floor you come and go by the same corner tile
+  SPIRAL={x:TURRET.x-1,y:TURRET.y-1,turn:16,walk:1.2,from:Math.PI*1.25},
+  onSpiral=e=>e.x===SPIRAL.x&&e.y===SPIRAL.y,
+  turretRoom=(x,y)=>[[-1,-1],[0,-1],[1,-1],[1,0],[1,1]].some(([i,j])=>x===TURRET.x+i&&y===TURRET.y+j), // the floor of the top room; the stair comes up through the rest
+  turretFoot=(x,y)=>(x>=TURRET.x||y>=TURRET.y)&&Math.hypot(x-TURRET.x,y-TURRET.y)<TURRET.r;
+const LEVELS=Array.from({length:ATTIC+2},()=>new Map()); // what stands on each upper floor, by tile, as DECOR does for the ground
 const APPRENTICE={x:21+PAD,y:25},SMITH={x:26+PAD,y:26}; // behind the counter; and between the forge and the anvil
 // The armoury fills the ground floor of the largest building: racks against the walls, chests about the floor
 const DECOR=new Map();
 const GATE=CAPE,VENDOR={x:33+PAD,y:49},APOTHECARY={x:23+PAD,y:45},STIR_SPOT={x:24+PAD,y:41},TO_DOOR=6, // TO_DOOR: the way both vendors face
   START={x:33+PAD,y:38}, // you arrive in the middle of town, beside the well
   WAKE={x:GATE.x+1,y:GATE.y,dir:0}; // and come back from death on the portal's doorstep, facing away from it down the land bridge
+const COFFIN={x:48+PAD,y:138}; // in the boss chamber: the foot of it; the head lies one tile further in
 const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
 {const put=(x,y,o)=>DECOR.set((x+PAD)+','+y,Object.assign({x:x+PAD,y},o));
   // wall racks: [x, y, kind], grouped by the wall they stand against
@@ -328,16 +347,22 @@ const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
   for(const [x,y,k] of [[26,25,'forge'],[25,25,'bellows'],[27,26,'anvil'],[27,25,'water'],[25,24,'coal'],[28,24,'lid'],[29,24,'post'],[29,26,'post'],
     [25,28,'table'],[29,28,'wheel'],[29,29,'ingots'],[29,30,'blades'],[25,30,'lid'],[28,30,'hafts']])put(x,y,{smith:k});
   // the ale house: a hearth in the middle, long tables with their benches, kegs and mugs behind the counter, stairs in the corner
-  for(const [y,x0,x1] of [[43,45,51],[45,51,53],[48,45,52],[50,45,52]])for(let x=x0;x<=x1;x++)put(x,y,{ale:'table',first:x===x0,last:x===x1});
+  for(const [y,x0,x1] of [[43,45,51],[45,51,53],[48,45,52],[50,45,51]])for(let x=x0;x<=x1;x++)put(x,y,{ale:'table',first:x===x0,last:x===x1});
   for(const [x,y] of [[47,45],[48,45],[47,46]])put(x,y,{ale:'part'});put(48,46,{ale:'hearth',deep:.5}); // deep: sorted a little further back, as it covers four tiles
   for(const y of [44,48])put(41,y,{ale:'keg'});for(const y of [41,42])put(41,y,{rack:'mugs',wall:'west'});put(41,50,{smith:'lid'});put(53,41,{smith:'lid'});
   for(let k=0;k<3;k++)put(50+k,41,{ale:'stairs',k});
   // upstairs, five rooms round a landing. # partition, B b bed, t table, k trunk, e bench, X chimney, s stairs
-  ['Bt..#t.B#sss.','b...#..b#....','##.###.##....','.............','e.....XX....e','e.....XX....e','.............','##.###.####.#','Bt..#t.B#Bt..','b..k#k.b#b..k'].forEach((r,j)=>[...r].forEach((c,i)=>{
+  ['Bt..#t.B#sss.','b...#..b#....','##.###.##....','.............','e.....XX....e','e.....XX....e','.............','##.###.####.#','Bt..#t.B#Bt..','b..k#k.b#b.k.'].forEach((r,j)=>[...r].forEach((c,i)=>{
     const x=41+i,y=41+j,kind={'#':'wall',B:'bed',b:'bedfoot',t:'stand',k:'trunk',e:'seat',X:'part',s:'stairs'}[c];
-    if(kind)UPSTAIRS.set((x+PAD)+','+y,{x:x+PAD,y,ale:x===48&&y===46?'stack':kind,up:1,k:x-50,deep:x===48&&y===46?.5:0})}));
+    if(kind)LEVELS[1].set((x+PAD)+','+y,{x:x+PAD,y,ale:x===48&&y===46?'stack':kind,up:1,k:x-50,deep:x===48&&y===46?.5:0})}));
+  // the floors above are bare but for the stairs, and the chimney passing through on its way to the roof
+  for(let z=1;z<=ATTIC;z++){
+    const lay=(x,y,o)=>LEVELS[z].set(x+','+y,Object.assign({x,y,up:1},o)),steps=(f,o)=>{const n=f.head.x-f.foot.x-1;for(let k=0;k<n;k++)lay(f.foot.x+1+k,f.foot.y,Object.assign({ale:'stairs',k,n,free:f===FLIGHTS[1]},o))};
+    if(z>1){for(const [x,y] of [[47,45],[48,45],[47,46]])lay(x+PAD,y,{ale:'part'});lay(48+PAD,46,{ale:'stack',deep:.5,tall:z===ATTIC?108:0});steps(flightDown(z))}
+    if(flightUp(z))steps(flightUp(z),{rise:1})} // rise: these start from this floor; the others come up into it
   // a pub sign on a post by each shop door; where the door is on the far side of the house, far enough out to be seen over the roof
   for(const [x,y,mark,out] of [[23,31,'anvil',1],[24,38,'potion',-1],[34,42,'purse',-1],[34,52,'loaf',-1],[44,38,'mug',-1]])put(x,y,{sign:mark,out}); // out: which way along y the arm points, away from the door
+  put(47,138,{coffin:'head'});put(48,138,{coffin:'foot',deep:.5});
   DECOR.set(CHEST.x+','+CHEST.y,{x:CHEST.x,y:CHEST.y,relic:1});
 }
 let chestOpen=false,openBox=null,byChest=false;
@@ -353,13 +378,13 @@ let ents,player,target,attack,protect,weapon,floats,goal,last=0;
 // DEX: chance to avoid attacks, and 1 armour class for every 2 points
 // INT: stamina; later, how often spells succeed and how hard they hit
 // CON: 7 health a point, health regeneration, stamina
-const BODY={You:12,Merchant:22,Alchemist:20,Baker:24,Cook:24,Alewife:22,Blacksmith:34,'Blacksmith\'s Apprentice':20,Goblin:26,'Goblin Scout':30,'Orc Brute':16,Skeleton:24}; // health before constitution
+const BODY={You:12,Merchant:22,Alchemist:20,Baker:24,Cook:24,Alewife:22,Blacksmith:34,'Blacksmith\'s Apprentice':20,Goblin:26,'Goblin Scout':30,'Orc Brute':16,Skeleton:24,'Skeleton Archer':20,Mummy:180}; // health before constitution
 const CRIT_CHANCE=8;
 const might=e=>Math.floor((e.str-10)/2); // damage added to every blow and arrow
 const hitChance=(a,d,acc)=>acc+(a.str-d.dex)*2;
 const capacity=()=>40+player.str*6;
 // ---- Levels: kills give experience; each level heals you and gives points to spend on stats ----
-const KIND={'Goblin Scout':{level:1,xp:20},Goblin:{level:2,xp:25},Skeleton:{level:3,xp:35},'Orc Brute':{level:5,xp:80}},
+const KIND={'Goblin Scout':{level:1,xp:20},Goblin:{level:2,xp:25},Skeleton:{level:3,xp:35},'Skeleton Archer':{level:3,xp:40},'Orc Brute':{level:5,xp:80},Mummy:{level:10,xp:350}},
   NEXT_LEVEL=[100,130,170,220,290,380,490,640,830], // experience needed to leave level 1, 2, 3 ... 9
   TOP_LEVEL=NEXT_LEVEL.length+1,POINTS=2,RETURNS=180; // RETURNS: seconds before a slain foe is back at its post
 // tougher foes are worth 10% more a level; those more than one level beneath you lose 8% a level, down to 30%
@@ -394,8 +419,8 @@ function bonesOf(e){ // a skeleton of the creature's own size, lying as it fell
 function comeBack(dt){
   for(const q of waiting){ // they return to where they first stood, never within sight of you
     const [x,y]=q.foe.home;q.t+=dt;
-    if(q.t<RETURNS||flat(player,{x,y})<20||occupied(x,y,q.foe))continue;
-    q.back=true;ents.push(Object.assign(q.foe,{x,y,fx:x,fy:y,hp:q.foe.max,sta:q.foe.sm,cd:0,atk:0,hurt:0,flash:0,path:[],strike:null,loot:null,alert:false,shot:false,angry:false}));
+    if(q.t<(q.foe.rest||RETURNS)||flat(player,{x,y})<20||occupied(x,y,q.foe))continue;
+    q.back=true;ents.push(Object.assign(q.foe,{x,y,fx:x,fy:y,hp:q.foe.max,sta:q.foe.sm,cd:0,atk:0,hurt:0,flash:0,path:[],strike:null,loot:null,alert:false,shot:false,angry:false,close:false},q.foe.arrows==null?null:{arrows:QUIVER}));
   }
   waiting=waiting.filter(q=>!q.back);
   for(const e of ents){
@@ -441,10 +466,14 @@ function reset(){
   foes(10,'Orc Brute',15,8,5,12,{min:6,max:11,speed:2.8,cost:7,acc:52},(x,y)=>wild(x,y)&&Math.hypot(x-74-PAD,y-73)<28&&
     !ents.some(e=>e.name==='Orc Brute'&&Math.hypot(e.x-x,e.y-y)<8)); // far enough apart to fight one at a time
   foes(9,'Skeleton',12,10,6,8,{min:3,max:8,speed:2,cost:4,acc:64},(x,y)=>at(x,y)==='c'&&Math.hypot(x-EXIT.x,y-EXIT.y)>9);
+  foes(1,'Skeleton Archer',12,12,6,7,{min:2,max:5,speed:1.8,cost:4,acc:62},(x,y)=>at(x,y)==='c'&&Math.abs(Math.hypot(x-EXIT.x,y-EXIT.y)-20)<8); // w: the dagger he draws when you are too close to shoot
+  for(const e of ents)if(e.name==='Skeleton Archer')e.arrows=QUIVER;
+  // the boss, on guard before the coffin. Ten Skeletons' worth: 4 times the health and 2.5 times the damage. rest: his own, longer wait before he rises again
+  ents.push(make('Mummy',COFFIN.x+2,COFFIN.y,'hostile',18,10,10,20,'#888',{w:{min:7,max:18,speed:2,cost:4,acc:52},dir:0,home:[COFFIN.x+2,COFFIN.y],rest:900}));
   target=null;goal=null;attack=false;protect=true;weapon=0;sprintOn=false;spent=false;laden=false;waiting=[];gear=chosen?startingGear(chosen.split('-')[0]):{};pack=Array(30).fill(null);pack[0]=makeItem('coins',START_GOLD);letGo();closeSplit();stockChests();setStone();layWares();openDoors.clear();
   if(chosen){showBody(null);dress();fill()}floats=[];deadFor=0;gulped=0;if(chosen){showChest(false);showShop(null);talkTo(null);quests={}}
   camX=(START.x-START.y)*TW/2;camY=(START.x+START.y)*TH/2;
-  $('log').textContent='';showChannel('general');log(`You are ${/^[AEI]/.test(raceName(chosen))?'an':'a'} ${raceName(chosen)}.`);log('You stand in the middle of town, beside the well. Walk with WASD or the arrow keys. Click a foe to target it.');ui();
+  $('log').textContent='';showChannel('general');log(`You are ${/^[AEI]/.test(raceName(chosen))?'an':'a'} ${raceName(chosen)}.`);log((START.y<60?'You stand in the middle of town, beside the well.':'You stand outside the cave.')+' Walk with WASD or the arrow keys. Click a foe to target it.');ui();
 }
 // Two channels share the log window: general, for everything that is said and done, and combat, for the fighting. Only one shows at a time
 function log(t,color,ch='general'){
@@ -514,6 +543,10 @@ const ITEMS={
   shield:item_('Wooden shield','Off hand','shield',[140,100,60],2),
   bow:item_('Basic Bow','Main hand','bow',[150,104,58],0,{wid:4}),
   arrows:item_('Crude arrows','Ammo','arrows',[150,120,80],0,{stack:1,qty:10,dmg:[3,3]}),
+  // the Mummy's treasures
+  tombblade:item_('Tomb Blade','Main hand','sword',[222,182,84],0,{wid:5}),
+  mask:item_('Golden burial mask','Head','helm',[224,182,74],6,{int:2}),
+  amulet:item_('Amulet of the Undying','Necklace','necklace',[92,214,150],2,{int:4,potion:.15}),
   // drink: which of your bars it fills, and by how much; coin: money, which weighs nothing
   healing:item_('Healing potion',null,'potion',[206,50,46],0,{stack:1,qty:1,drink:['hp',40]}),
   greater:item_('Greater healing potion',null,'draught',[176,26,78],0,{stack:1,qty:1,drink:['hp',80]}),
@@ -542,16 +575,16 @@ const CHEER=5; // extra stamina while a drink lasts
 const aleNote=d=>`restores ${d.sta} stamina, +${CHEER} maximum stamina for ${d.secs/60} minutes`;
 for(const it of Object.values(ITEMS))if(it.ale)it.note=aleNote(it.ale)+'; double-click to drink';
 for(const it of Object.values(ITEMS))if(it.food)it.note=foodNote(it.food)+'; double-click to eat';
-const WEIGHT={beer:.6,mead:.6,boiledleg:.4,roastleg:.4,seasoning:.1,loaf:.4,bun:.2,orchand:.5,poultry:.5,fat:.3,sinew:.1,healing:.5,greater:.8,vigour:.5,coins:0,weightstone:150,robe:3,dagger:2,sword:4,broad:9,bow:3,shield:8,cap:1,helm:5,hood:1,pauldrons:8,mail:16,jerkin:6,plate:26,cloak:2,gloves:1,belt:1,rope:1,bones:.5,copper:.1,silver:.1,arrows:.1,iron:.15};
+const WEIGHT={tombblade:4,mask:5,amulet:.5,beer:.6,mead:.6,boiledleg:.4,roastleg:.4,seasoning:.1,loaf:.4,bun:.2,orchand:.5,poultry:.5,fat:.3,sinew:.1,healing:.5,greater:.8,vigour:.5,coins:0,weightstone:150,robe:3,dagger:2,sword:4,broad:9,bow:3,shield:8,cap:1,helm:5,hood:1,pauldrons:8,mail:16,jerkin:6,plate:26,cloak:2,gloves:1,belt:1,rope:1,bones:.5,copper:.1,silver:.1,arrows:.1,iron:.15};
 for(const k in ITEMS)ITEMS[k].wt=WEIGHT[k];
 // what the merchant pays for one of each; the alchemist pays more, but only for potions and reagents (see SHOPS)
-const WORTH={beer:1,mead:2,boiledleg:2,roastleg:3,seasoning:1,loaf:1,bun:2,orchand:1,poultry:1,fat:1,sinew:.5,dagger:3,sword:8,broad:12,bow:5,shield:5,cap:2,helm:8,hood:2,pauldrons:9,mail:14,jerkin:5,plate:30,robe:20,cloak:2,gloves:2,belt:2,rope:1,bones:3,copper:4,silver:10,arrows:.2,iron:.5,healing:3,greater:7,vigour:2,weightstone:0,coins:0};
+const WORTH={tombblade:80,mask:60,amulet:60,beer:1,mead:2,boiledleg:2,roastleg:3,seasoning:1,loaf:1,bun:2,orchand:1,poultry:1,fat:1,sinew:.5,dagger:3,sword:8,broad:12,bow:5,shield:5,cap:2,helm:8,hood:2,pauldrons:9,mail:14,jerkin:5,plate:30,robe:20,cloak:2,gloves:2,belt:2,rope:1,bones:3,copper:4,silver:10,arrows:.2,iron:.5,healing:3,greater:7,vigour:2,weightstone:0,coins:0};
 const PRICE_OF=new Map(Object.keys(ITEMS).map(k=>[ITEMS[k].name,WORTH[k]||0])); // by name, so things left on the ground before there were prices have one too
 const worthOf=it=>{const v=PRICE_OF.get(it.name)??1;return v?Math.max(1,Math.floor(v*(it.stack?it.qty:1)+1e-6)):0}; // the clothes you arrived in: 1 each
 const offerFor=(it,who=trading?trading.name:'Merchant')=>SHOPS[who].buys(it)?Math.floor(worthOf(it)*SHOPS[who].pays):0; // from whoever you are dealing with
 const weightOf=it=>it?(it.wt||0)*(it.stack?it.qty:1):0,tidy=n=>+n.toFixed(1);
 const burden=()=>[...Object.values(gear),...pack].reduce((n,it)=>n+weightOf(it),0); // all that is worn and carried
-// what each creature may be carrying. bits: everyday things, [item, chance] each; gear: the chance of a weapon or a piece of armour,
+// what each creature may be carrying. bits: everyday things, [item, chance, and how many if not the usual] each; gear: the chance of a weapon or a piece of armour,
 // which is then picked from 'of', [item, how likely beside the others]
 const SECOND_PIECE=.1; // when there is gear, the chance of a second, different piece
 const LOOT={
@@ -559,12 +592,15 @@ const LOOT={
   'Goblin Scout':{bits:[['poultry',.35],['fat',.35],['sinew',.5],['arrows',.1]],gear:.12,of:[['hood',3],['gloves',3],['bow',3],['cloak',2]]},
   'Orc Brute':{bits:[['orchand',1],['poultry',.4],['fat',.3],['sinew',.4]],gear:.16,of:[['broad',3],['pauldrons',2],['helm',2],['shield',2],['mail',1]]},
   Skeleton:{bits:[['bones',.3],['arrows',.1]],gear:.12,of:[['jerkin',3],['dagger',3],['bow',3],['robe',3],['shield',2],['silver',1]]},
+  'Skeleton Archer':{bits:[['bones',.3],['arrows',.5]],gear:.12,of:[['bow',5],['hood',3],['dagger',2],['jerkin',2]]},
+  // always one of his treasures, and sometimes two
+  Mummy:{bits:[['greater',1,2],['iron',.5,20]],gear:1,second:.35,of:[['tombblade',3],['mask',3],['amulet',3],['plate',1]]},
   Merchant:{bits:[],gear:.2,of:[['belt',2],['cloak',1]]},
   Baker:{bits:[['loaf',.5]],gear:0,of:[]},Cook:{bits:[['seasoning',.5]],gear:0,of:[]},Alewife:{bits:[['beer',.5]],gear:0,of:[]},
   Blacksmith:{bits:[],gear:.2,of:[['gloves',2],['helm',1]]},
   'Blacksmith\'s Apprentice':{bits:[],gear:.2,of:[['gloves',2],['cap',1]]}};
 // gold: about one in five carries a little, a bit likelier and a bit more on tougher foes: chance, from, to
-const GOLD={'Goblin Scout':[.18,1,3],Goblin:[.2,1,4],Skeleton:[.21,2,5],'Orc Brute':[.24,4,8],Merchant:[.2,2,6],Alchemist:[.2,3,8],Baker:[.2,2,6],Cook:[.2,2,6],Alewife:[.2,2,6],Blacksmith:[.2,3,8],'Blacksmith\'s Apprentice':[.2,1,4]},START_GOLD=25;
+const GOLD={'Goblin Scout':[.18,1,3],Goblin:[.2,1,4],Skeleton:[.21,2,5],'Skeleton Archer':[.21,2,5],'Orc Brute':[.24,4,8],Mummy:[1,40,70],Merchant:[.2,2,6],Alchemist:[.2,3,8],Baker:[.2,2,6],Cook:[.2,2,6],Alewife:[.2,2,6],Blacksmith:[.2,3,8],'Blacksmith\'s Apprentice':[.2,1,4]},START_GOLD=25;
 // ---- Quests. To give someone a quest, list it under 'quests' in his entry in SHOPS.
 // Creatures are proper nouns in everything written here: Orc, Goblin, Skeleton.
 // taken: how you came by the item, in words that suit it; the count is added after it, and it shows in blue as you gather
@@ -608,8 +644,8 @@ const makeItem=(k,qty)=>{const it={...ITEMS[k]};if(it.stack)it.qty=qty||(it.dmg?
 function rollLoot(name){
   const table=LOOT[name],got=[];
   if(table){
-    for(const [k,p] of table.bits)if(Math.random()<p)got.push(makeItem(k));
-    let left=table.of,n=Math.random()<table.gear?Math.random()<SECOND_PIECE?2:1:0;
+    for(const [k,p,many] of table.bits)if(Math.random()<p)got.push(makeItem(k,many));
+    let left=table.of,n=Math.random()<table.gear?Math.random()<(table.second||SECOND_PIECE)?2:1:0;
     for(;n>0&&left.length;n--){
       let r=Math.random()*left.reduce((sum,[,w])=>sum+w,0);const pick=left.find(([,w])=>(r-=w)<0)||left[0];
       got.push(makeItem(pick[0]));left=left.filter(o=>o!==pick)}
@@ -1013,7 +1049,7 @@ function float(){ // freeze the current layout, so moving one box never shuffles
 function resetLayout(){
   floating=false;top_=1;$('log').style.height='';gameZoom=mapZoom=null;
   for(const id of ['c','mm','cells'])$(id).removeAttribute('style');
-  $('pack').classList.remove('sized');VW=760/ZOOM;VH=440/ZOOM;cv.width=1520;cv.height=880;g.setTransform(2*ZOOM,0,0,2*ZOOM,0,0);
+  $('pack').classList.remove('sized');baseW=VW=760/ZOOM;baseH=VH=440/ZOOM;cv.width=1520;cv.height=880;g.setTransform(2*ZOOM,0,0,2*ZOOM,0,0);
   $('mm').width=440;$('mm').height=300;mmg.setTransform(2,0,0,2,0,0);if(started)ui();const game=$('game');game.style.height=game.style.gridTemplateColumns='';$('view').style.minHeight='';
   for(const e of WINS.map($)){e.classList.remove('float');e.removeAttribute('style')}
   game.classList.toggle('noside',$('w-map').hidden&&$('sheet').hidden);
@@ -1038,7 +1074,7 @@ for(const id of WINS){
 // ---- Resizing: edge pulls stretch width or height on their own; corners zoom the game and minimap ----
 let gameZoom=null,mapZoom=null; // screen pixels per world pixel, fixed once a box has been resized
 function freeze(){
-  gameZoom=gameZoom||cv.clientWidth/VW;mapZoom=mapZoom||($('mm').clientWidth||220)/220;
+  gameZoom=gameZoom||cv.clientWidth/baseW;mapZoom=mapZoom||($('mm').clientWidth||220)/220;
 }
 function dragger(h,win,start){
   h.addEventListener('pointerdown',ev=>{
@@ -1137,7 +1173,7 @@ function equip(n){
 
 const alive=()=>ents.filter(e=>e.hp>0);
 const occupied=(x,y,me)=>ents.some(e=>e!==me&&e.hp>0&&(e.z|0)===(me.z|0)&&e.x===x&&e.y===y);
-const solid=(x,y)=>SOLID.includes(at(x,y))||DECOR.has(x+','+y);
+const solid=(x,y)=>SOLID.includes(at(x,y))||DECOR.has(x+','+y)||turretFoot(x,y);
 const open=(x,y,me)=>!blocked(x,y,me)&&!occupied(x,y,me);
 const flat=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const dist=(a,b)=>(a.z|0)===(b.z|0)?flat(a,b):99; // nothing reaches between floors
@@ -1157,7 +1193,7 @@ function useDoor(x,y){
   if(shutDoor(x,y))openDoor(x,y);
   else if(!alive().some(e=>e.x===x&&e.y===y))openDoors.delete(x+','+y);
 }
-const blocked=(x,y,me)=>me.z?UPSTAIRS.has(x+','+y)||!BUILDINGS.some(b=>interior(me.x,me.y,b)&&interior(x,y,b)):solid(x,y)||shutDoor(x,y);
+const blocked=(x,y,me)=>me.z>ATTIC?!turretRoom(x,y):me.z?LEVELS[me.z].has(x+','+y)||!BUILDINGS.some(b=>interior(me.x,me.y,b)&&interior(x,y,b)):solid(x,y)||shutDoor(x,y);
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Breadth-first search, 8 directions, no cutting past solid corners
 function findPath(me,done,limit=W*H){
@@ -1234,8 +1270,16 @@ function swing(a,d,w){
   a.strike={at:S.dur*(1-S.hit),run:()=>land(a,d,w)};
 }
 // ---- Archery: stand still with bow and arrows, in attack mode, with a foe targeted between MIN and MAX tiles ----
-const RANGE={min:2,max:14,speed:28};
+const RANGE={min:2,max:14,speed:28},QUIVER=20; // QUIVER: how many arrows a Skeleton Archer carries
 let shots=[],noShot='';
+// A Skeleton Archer keeps his distance settled: he walks until he has a clear shot, stands to shoot, and draws his dagger only when you are too close or his arrows are gone
+function bowman(e){
+  if(e.atk>0)return true; // finish this shot or blow first
+  const can=(x,y)=>{const d=flat({x,y},player);return d>=RANGE.min&&d<=RANGE.max&&clearShot({x,y},player)};
+  e.close=dist(e,player)<RANGE.min;if(e.close||!e.arrows)return false; // then he fights like the other Skeletons
+  if(can(e.x,e.y)){e.path=[];if(!e.cd)drawBow(e,player);return true}
+  const p=findPath(e,can,e.shot?2500:500);e.path=p?p.slice(0,1):[];return true;
+}
 function clearShot(a,b){
   const n=Math.ceil(flat(a,b)*4);
   for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n);
@@ -1247,17 +1291,22 @@ function shoot(t){
     player.z||roofed(t)||!clearShot(player,t)?'You have no clear shot.':'';
   if(why){if(why!==noShot)fray(why);noShot=why;return}
   noShot='';
-  const w=WEAPONS[4],S=FIGHT.bow;
-  if(tooWinded(player,w.cost))return;
-  player.sta=Math.max(0,player.sta-w.cost);player.cd=w.speed;player.atk=player.atkDur=S.dur;turn(player,t.x-player.x,t.y-player.y);
-  player.strike={at:S.dur*(1-S.hit),bow:1,run:()=>loose(t)};
+  drawBow(player,t);
 }
-function loose(t){
-  const arrows=gear.Ammo,w=WEAPONS[4];if(weapon!==4||!arrows||t.hp<=0||player.hp<=0)return;
-  const d=flat(player,t),chance=Math.max(35,Math.min(90,hitChance(player,t,w.acc)-(d-RANGE.min)*6)),hit=Math.random()*100<chance;
+// from here on the rules are the same for everyone with a bow: you and the Skeleton Archer
+function drawBow(a,t){
+  const w=WEAPONS[4],S=FIGHT.bow;
+  if(tooWinded(a,w.cost))return;
+  a.sta=Math.max(0,a.sta-w.cost);a.cd=w.speed;a.atk=a.atkDur=S.dur;turn(a,t.x-a.x,t.y-a.y);
+  a.strike={at:S.dur*(1-S.hit),bow:1,run:()=>loose(a,t)};
+}
+function loose(a,t){
+  const you=a===player,arrows=gear.Ammo,w=WEAPONS[4];if((you?weapon!==4||!arrows:!a.arrows)||t.hp<=0||a.hp<=0)return;
+  const d=flat(a,t),chance=Math.max(35,Math.min(90,hitChance(a,t,w.acc)-(d-RANGE.min)*6)),hit=Math.random()*100<chance,dmg=(you?arrows:ITEMS.arrows).dmg;
   // the loosing itself rouses the target
   t.alert=t.shot=true;if(t.kind==='neutral'&&!t.angry){t.angry=true;fray(`The ${t.name} turns on you!`)}
-  shots.push({x:player.fx,y:player.fy,t,hit,dmg:Math.max(1,rand(...arrows.dmg)+might(player)),p:0,dur:d/RANGE.speed,off:hit?0:(Math.random()<.5?-1:1)*.8});
+  shots.push({a,x:a.fx,y:a.fy,t,hit,dmg:Math.max(1,rand(...dmg)+might(a)),p:0,dur:d/RANGE.speed,off:hit?0:(Math.random()<.5?-1:1)*.8});
+  if(!you){a.arrows--;return}
   if(!--arrows.qty){gear.Ammo=null;fray('You have loosed your last arrow.')}
   changed();
 }
@@ -1265,8 +1314,8 @@ function fly(dt){
   shots=shots.filter(q=>{
     if((q.p+=dt/q.dur)<1)return true;
     const t=q.t;if(t.hp<=0||player.hp<=0)return false;
-    if(!q.hit){floats.push({x:t.fx,y:t.fy,t:'MISS',c:'#ddd',life:1});fray(`Your arrow misses ${t.name}.`)}
-    else wound(player,t,q.dmg,false);
+    if(!q.hit){floats.push({x:t.fx,y:t.fy,t:'MISS',c:'#ddd',life:1});fray(`${q.a===player?'Your':`The ${q.a.name}'s`} arrow misses ${t===player?'you':t.name}.`)}
+    else wound(q.a,t,q.dmg,false);
     return false;
   });
 }
@@ -1353,7 +1402,12 @@ function steer(){
   const dx=Math.sign(sx+sy),dy=Math.sign(sy-sx),{x,y}=player;
   if(!dx&&!dy||performance.now()<doorPause)return;
   turn(player,dx,dy);
-  if(player.z?x===LANDING.x&&y===LANDING.y&&dx<0&&dy<=0:x===STAIR_FOOT.x&&y===STAIR_FOOT.y&&dx>0&&dy<=0){goClimb();return}
+  const up=flightUp(player.z|0),down=flightDown(player.z|0),on=s=>s&&x===s.x&&y===s.y;
+  if(onSpiral(player)){ // to the right, or straight in, and up; to the left and down
+    if(dx>0&&(player.z|0)<TURRET.z){goClimb(true,true);return}
+    if(dx<=0&&dy>0&&player.z>0){goClimb(false,true);return}}
+  if(dy<=0&&dx>0&&on(up?.foot)){goClimb(true);return}
+  if(dy<=0&&dx<0&&on(down?.head)){goClimb(false);return}
   // pushing against a shut door opens it (straight on only: you cannot squeeze past the frame)
   const door=!player.z&&[doorStep(dx,dy)||[dx,dy],[dx,0],[0,dy]].find(([i,j])=>!i!==!j&&shutDoor(x+i,y+j));
   if(door){openDoor(x+door[0],y+door[1]);return}
@@ -1362,15 +1416,31 @@ function steer(){
   if(step)player.path=[[x+step[0],y+step[1]]];
 }
 // Stairs: walk at them from the foot or from the landing and you are taken up or down
-let climb=null; // while on them: which way
-const riseAt=x=>Math.max(0,Math.min(1,(x-STAIR_FOOT.x-.5)/3))*STOREY,liftOf=e=>climb&&e===player?riseAt(e.fx):(e.z|0)*STOREY; // how high above the ground someone is drawn
-const stairsHere=()=>{const s=player.z?LANDING:STAIR_FOOT;return !climb&&!moving(player)&&flat(player,s)<=(player.z?1:0)&&(!player.z||within(player,ALEHOUSE))};
-function goClimb(){const up=!player.z,to=up?LANDING:STAIR_FOOT;player.path=[];player.y=player.fy=to.y;player.x=to.x;climb={up};showChest(false);showBody(null)}
+let climb=null; // while on them: up or down, the floor they start from, and which flight
+// Every floor is at its own height, so the town sinks away below as you climb
+const floorAt=z=>(z|0)*STOREY,riseAt=x=>Math.max(0,Math.min(1,(x-climb.flight.foot.x-.5)/(climb.flight.head.x-climb.flight.foot.x-1)))*STOREY,
+  liftOf=e=>climb&&e===player?floorAt(climb.low)+(climb.spiral?climb.t*STOREY:riseAt(e.fx)):floorAt(e.z); // how high above the ground someone is drawn
+const HEIGHTS=BUILDINGS.map((b,i)=>FLOORS[i]?floorAt(FLOORS[i].top)+(FLOORS[i].attic?14:STOREY):2*STOREY),TALLEST=Math.max(...HEIGHTS), // how high the walls of each building stand, seen from outside
+  TOWERS=BUILDINGS.map((b,i)=>({b,i,h:HEIGHTS[i],veil:1})).filter(o=>o.h>2*STOREY).sort((p,q)=>p.b[2]+p.b[3]-q.b[2]-q.b[3]),towerAt=(x,y)=>TOWERS.find(o=>within({x,y},o.b)); // veil: how solid it looks
+const stairsHere=()=>{ // the stairs beside you, if any, and which way they go
+  if(climb||moving(player))return null;
+  if(onSpiral(player))return{up:!(player.z>ATTIC),spiral:true};
+  const up=flightUp(player.z|0),down=flightDown(player.z|0);
+  return up&&flat(player,up.foot)===0?{up:true}:down&&flat(player,down.head)<=1?{up:false}:null};
+function goClimb(up,spiral){
+  if(spiral){player.path=[];climb={up,spiral,low:up?player.z|0:player.z-1,t:up?0:1};showChest(false);showBody(null);return}
+  const low=up?player.z|0:player.z-1,flight=flightUp(low),to=up?flight.head:flight.foot;player.path=[];player.y=player.fy=to.y;player.x=to.x;climb={up,low,flight};showChest(false);showBody(null)}
 function climbOn(dt){
-  if(!climb)return;const p=player,to=climb.up?LANDING:STAIR_FOOT,s=STROLL.speed*.7*dt,d=to.x-p.fx;
-  p.dir=climb.up?0:4;p.walked=(p.walked||0)+Math.min(s,Math.abs(d));p.coast=.1;
-  if(Math.abs(d)<=s){p.fx=to.x;climb=null;p.z=to===LANDING?1:0;return}
-  p.fx+=Math.sign(d)*s;p.z=riseAt(p.fx)>STOREY/2?1:0; // half way, one floor gives way to the other
+  if(climb?.spiral){ // round the pillar, keeping to the wide end of the steps
+    const p=player,c=climb,go=STROLL.speed*.9*dt,t=c.t+=(c.up?1:-1)*go/(2*Math.PI*SPIRAL.walk),end=c.up?t>=1:t<=0,q=SPIRAL.from+2*Math.PI*t,r=SPIRAL.walk+(Math.SQRT2-SPIRAL.walk)*Math.max(0,1-Math.min(t,1-t)/.08);
+    p.walked=(p.walked||0)+go;p.coast=.1;p.z=(end?c.up:t>.5)?c.low+1:c.low;
+    if(end){p.fx=p.x;p.fy=p.y;climb=null;return}
+    p.fx=TURRET.x+r*Math.cos(q);p.fy=TURRET.y+r*Math.sin(q);p.dir=Math.round(q/(Math.PI/4)+(c.up?2:6))%8;return}
+  if(!climb)return;const p=player,{up,low,flight}=climb,to=up?flight.head:flight.foot,s=STROLL.speed*.7*dt,d=to.x-p.fx;
+  p.dir=up?0:4;p.walked=(p.walked||0)+Math.min(s,Math.abs(d));p.coast=.1;
+  const done=Math.abs(d)<=s;p.fx=done?to.x:p.fx+Math.sign(d)*s;
+  p.z=riseAt(p.fx)>STOREY/2?low+1:low; // half way, one floor gives way to the other
+  if(done)climb=null;
 }
 const RESPAWN=3.5;let deadFor=0;
 function respawn(){
@@ -1388,7 +1458,7 @@ function update(dt){
   for(const e of ents){e.atk=Math.max(0,(e.atk||0)-dt);e.flash=Math.max(0,e.flash-dt);e.hurt=Math.max(0,(e.hurt||0)-dt);
     if(e.strike&&e.atk<=e.strike.at){const {run}=e.strike;e.strike=null;run()}}
   if(player.hp<=0){
-    cooking=null;player.meal=null;if(player.fed||player.merry){player.fed=player.merry=0;toughen(player);player.hp=0}
+    shots=[];cooking=null;player.meal=null;if(player.fed||player.merry){player.fed=player.merry=0;toughen(player);player.hp=0}
     if((deadFor+=dt)>=RESPAWN)respawn();
     return;
   }
@@ -1415,9 +1485,10 @@ function update(dt){
     if((e.name==='Baker'||e.name==='Cook')&&!e.angry){dayRound(e,dt,e.name==='Baker'?BAKER_ROUND:COOK_ROUND);continue}
     if((e.name==='Merchant'||e.name==='Alewife'||e.name==='Blacksmith\'s Apprentice')&&!e.angry){if(trading===e||talking===e)turn(e,player.x-e.x,player.y-e.y);else e.dir=e.face??TO_DOOR;continue}
     if(dist(e,player)>(e.shot?22:12)){e.alert=e.shot=false;continue}
-    if(!(e.kind==='hostile'&&(e.alert||dist(e,player)<=5))&&!e.angry)continue;
+    const archer=e.name==='Skeleton Archer';
+    if(!(e.kind==='hostile'&&(e.alert||dist(e,player)<=5||archer&&dist(e,player)<=9&&clearShot(e,player)))&&!e.angry)continue; // an archer sees you from further off
     e.alert=true;
-    if(moving(e))continue;
+    if(moving(e)||archer&&bowman(e))continue;
     if(dist(e,player)>1){
       const p=findPath(e,(x,y)=>dist({x,y},player)===1,e.shot?2500:500);
       e.path=p?p.slice(0,1):[];
@@ -1631,7 +1702,7 @@ Object.assign(FIGHT,{
     {t:.5,drop:2.8,push:7,lean:7.6,tw:.7,lf:7.5,rf:-4,rh:[-.4,12.8,0],lh:[-2.4,3,-6]},
     {t:.66,drop:4.6,push:3,lean:5.6,tw:-.55,lf:6,rh:[1.6,6,-5],lh:[-.6,11.6,-2]}],{knees:1.6,jerk:9},.55,.5)});
 const TEMPER={ember:'rage',orc:'brute',lizard:'rept'}; // races with fighting moves of their own
-const styleOf=(name,weap)=>({Goblin:'stab','Goblin Scout':'jab','Orc Brute':'overhead',Skeleton:'sweep'})[name]||(weap==='bow'?'bow':weap==='none'&&FIGHT['u_'+name.split('-')[0]]?'u_'+name.split('-')[0]:(TEMPER[name.split('-')[0]]||'')+(weap==='none'?'punch':weap==='broad'?'heavy':'slash'));
+const styleOf=(name,weap)=>({Goblin:'stab','Goblin Scout':'jab','Orc Brute':'overhead',Mummy:'overhead',Skeleton:'sweep'})[name]||(weap==='bow'?'bow':name==='Skeleton Archer'?'sweep':weap==='none'&&FIGHT['u_'+name.split('-')[0]]?'u_'+name.split('-')[0]:(TEMPER[name.split('-')[0]]||'')+(weap==='none'?'punch':weap==='broad'?'heavy':'slash'));
 // how each body takes a blow: thrown back, lean, twist, crouch, head snap, limbs flung wide, rattle
 const HURT={
   person:{push:-3,lean:-3.6,tw:.45,drop:1.6,head:-1.6,fling:1,rattle:0},
@@ -1665,6 +1736,10 @@ Object.assign(LOOKS.Goblin,{gait:{step:4.6,lift:2.9,toe:1.1,base:-2.2,bob:.8,swa
 Object.assign(LOOKS['Goblin Scout'],{gait:{step:6,lift:3.4,toe:1.4,base:-2.4,bob:1.15,sway:.7,twist:.24,lean:3.2,give:.7,roll:.07,arm:1.6,fold:1.2,out:1.9,track:.9,cycle:1.3}});
 Object.assign(LOOKS['Orc Brute'],{gait:{step:5.6,lift:2.2,toe:.45,base:-1.3,bob:1,sway:1.8,twist:.32,lean:2.2,give:.8,roll:.15,arm:1.25,fold:.55,out:2.8,track:1.55,cycle:1.75}});
 Object.assign(LOOKS.Skeleton,{gait:{step:4.8,lift:1.7,toe:.3,base:-.2,bob:.2,sway:.4,twist:.07,lean:.3,give:.2,roll:.02,arm:.45,fold:.15,out:1.6,track:.9,cycle:1.3,jerk:1}});
+LOOKS.Mummy={s:1.2,wide:1.16,hunch:1.6,hero:.04,wrapped:1,skin:[198,180,138],torso:[190,170,128],arms:[196,178,136],legs:[184,164,122],boots:[170,150,110],belt:[190,146,56],plate:[196,152,58],neck:[210,166,66],eye:[90,255,150],
+  gait:{step:4,lift:1.5,toe:.2,base:-.7,bob:.45,sway:1.5,twist:.2,lean:1.7,give:.5,roll:.11,arm:.5,fold:.3,out:2.2,track:1.3,cycle:1.35}};
+HURT.Mummy={push:-1,lean:-1.2,tw:.4,drop:1,head:-1,fling:.4,rattle:0};
+LOOKS['Skeleton Archer']=Object.assign({},LOOKS.Skeleton,{hood:[74,58,50]});HURT['Skeleton Archer']=HURT.Skeleton; // told apart by a ragged hood and the bow
 (function addRaces(){
   const bodies={
     human:{s:1.03,skin:[188,138,104],hair:[104,66,36]},
@@ -1802,6 +1877,10 @@ function render(name,weap,dir,pose,frame,fit){
       if(mat===1)l*=((px>>(fit?2:1))+(py>>(fit?2:1))&1)?1.17:.8;              // mail rings
       else if(mat===2)gr*=.94+hash(px>>1,py>>2,11)*.14;       // cloth and leather wear
       else if(mat===3)gr*=.88+hash(px,py>>3,13)*.26;          // hair and fur strands
+      if(L.wrapped&&!gloss){ // linen bandages, wound on a slant, each strip its own shade; the eyes shine through
+        if(BASE[i*3+1]>BASE[i*3]+40)l=1.3;
+        else{const q=HGT[i]*.42+px*.055,strip=Math.floor(q),f=q-strip;l*=f<.16?.58:f>.84?1.1:1;gr*=.82+hash(strip,3,17)*.24}
+      }
       const sp=gloss?Math.pow(dot,16)*gloss:0;
       C[i*3]=BASE[i*3]*l*gr*(1+dot*.07)+sp+fill*5;C[i*3+1]=BASE[i*3+1]*l*gr+sp+fill*8;C[i*3+2]=BASE[i*3+2]*l*gr*(1.07-dot*.08)+sp+fill*15;
     }
@@ -2513,8 +2592,8 @@ function render(name,weap,dir,pose,frame,fit){
     return near?[14,10,8,80]:null});
   if(!fit)sprites.set(key,out);return out;
 }
-const held_=()=>weapon==4?'bow':weapon==3?'sword':weapon==2?'broad':weapon==1?'dagger':'none';
-const weaponOf=e=>e.bones?'none':e===player?held_():e.name==='Orc Brute'?'axe':e.name==='Alchemist'?(e.angry?'dagger':'none'):e.name==='Blacksmith'?'hammer':['Merchant','Baker','Cook','Alewife','Blacksmith\'s Apprentice'].includes(e.name)?'none':'dagger';
+const held_=()=>weapon==4?'bow':weapon==3||weapon==5?'sword':weapon==2?'broad':weapon==1?'dagger':'none';
+const weaponOf=e=>e.bones?'none':e===player?held_():e.name==='Orc Brute'?'axe':e.name==='Skeleton Archer'?(e.close||!e.arrows?'dagger':'bow'):e.name==='Alchemist'?(e.angry?'dagger':'none'):e.name==='Blacksmith'?'hammer':['Merchant','Baker','Cook','Alewife','Blacksmith\'s Apprentice','Mummy'].includes(e.name)?'none':'dagger';
 function figure(e){
   const alive_=e.hp>0,still=!moving(e)&&!(e.coast>0&&!(e.atk>0)&&!(e.hurt>0)),ready=alive_&&(e===player?attack:!!(e.alert||e.angry));
   // out of attack mode your weapon is put away ('~' marks it stowed)
@@ -2538,7 +2617,7 @@ function figure(e){
   let img=render(e.look||e.name,weap,face,pose,frame);
   if(e.flash){const t=canvas(SPR,SPR,x=>{x.drawImage(img,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,180,150,.3)';x.fillRect(0,0,SPR,SPR)});img=t}
   let kx=0,ky=0;
-  if(alive_&&e.hurt>0&&e.shove){const k=Math.sin(Math.PI*Math.pow(1-e.hurt/HURT_TIME,.55))*(e.name==='Orc Brute'?.05:.16),[x,y]=e.shove;kx=(x-y)*TW/2*k;ky=(x+y)*TH/2*k}
+  if(alive_&&e.hurt>0&&e.shove){const k=Math.sin(Math.PI*Math.pow(1-e.hurt/HURT_TIME,.55))*(e.name==='Orc Brute'||e.name==='Mummy'?.05:.16),[x,y]=e.shove;kx=(x-y)*TW/2*k;ky=(x+y)*TH/2*k}
   g.drawImage(img,-50+kx,-80+ky,100,100);
 }
 const iso=(x,y)=>[VW/2+(x-y)*TW/2-camX,VH/2+(x+y)*TH/2-camY];
@@ -2621,7 +2700,8 @@ const capStone=seed=>pixels(96,48,(i,j)=>{
   const X=(i-47.5)/48,Y=(j-23.5)/24,m=Math.abs(X)+Math.abs(Y);if(m>1)return null;
   const n=vnoise(i/9,j/6,64,seed),r=hash(i,j,seed);
   let c=mix([148,142,126],[188,180,158],n);if(m>.86)c=lit(c,Y<0?1.14:.7);return lit(c,.9+r*.2)});
-const WALLS={};for(const h of [8,34,42,68])WALLS[h]=[0,1,2,3].map(v=>[wallFace(false,h,200+v*7),wallFace(true,h,300+v*7),capStone(400+v)]);
+const WALLS={},wallOf=h=>WALLS[h]=WALLS[h]||[0,1,2,3].map(v=>[wallFace(false,h,200+v*7),wallFace(true,h,300+v*7),capStone(400+v)]); // the taller ones are painted when first you climb that high
+for(const h of [8,34,42,68,...TOWERS.flatMap(o=>[o.h-STOREY,o.h])])wallOf(h);
 // Crags: ragged rock columns with lit and shaded faces
 function crag(base,extra,colour,snow,seed){
   const W2=112,H2=(base+extra+28)*2,foot=H2-28;
@@ -2803,6 +2883,42 @@ const FLOOR=new Map();
     }));
   }
 })();
+// ---- The town's stone paving: whole in the middle, worn away stone by stone where it meets grass or road ----
+const PAVING=new Map();
+(function wearPaving(){
+  const kindAt=(x,y)=>groundOf(at(x,y)),soft=t=>'gdc'.includes(t),stones=new Map(); // c: in the cave, bare rock in place of grass
+  // how far a spot belongs to the paving, 0 to 1, along a wandering edge; and how much of the rest is road. Walls count for neither
+  const weigh=(wx,wy)=>{
+    const px=wx+(vnoise(wx*1.3,wy*1.3,1024,210)-.5)*.7,py=wy+(vnoise(wx*1.3,wy*1.3,1024,211)-.5)*.7,x0=Math.floor(px),y0=Math.floor(py),fx=px-x0,fy=py-y0;
+    let stone=0,rest=0,road=0;
+    for(let j=0;j<2;j++)for(let i=0;i<2;i++){const w=(i?fx:1-fx)*(j?fy:1-fy),t=kindAt(x0+i,y0+j);
+      if(t==='p')stone+=w;else if(soft(t)){rest+=w;if(t==='d')road+=w}}
+    return [stone+rest?stone/(stone+rest):1,rest?road/rest:0]};
+  const paint=(x,y,paved)=>{const cave=y>=120,tone=c=>cave?lit(mix(c,[92,86,92],.3),.68):c;return pixels(100,52,(i,j)=>{
+    const X=(i-49.5)/48,Y=(j-25.5)/24;if(Math.abs(X)+Math.abs(Y)>1.045)return null;
+    const wx=x+(X+Y)/2,wy=y+(Y-X)/2,u=wx+.5,v=wy+.5,r=hash(wrap(x,P)*97+i,wrap(y,P)*89+j,5);
+    const c=cells(u*3.5,v*3.5,28,70),sx=wx-c.ox/3.5,sy=wy-c.oy/3.5,key=Math.round(sx*50)+','+Math.round(sy*50); // the cobbles of PAINT.p; each wears, or is lost, as a whole
+    let whole=stones.get(key);if(whole===undefined)stones.set(key,whole=weigh(sx,sy)[0]);
+    const wear=1-whole,kept=whole>.15+c.id*7.3%1*.58,rim=c.edge-.09-wear*.28; // worn stones are smaller, with more between them
+    if(kept&&rim>=0){
+      let o=tone(PAINT.p(u,v,r));if(!wear)return o;
+      if(rim<.07)o=lit(o,1-.2*Math.min(1,wear*4));
+      const moss=vnoise(u*2.4,v*2.4,1024,212)+(vnoise(u*9,v*9,1024,213)-.5)*.5+wear*.7-.85;
+      return moss>0?mix(o,lit(cave?[62,52,42]:[86,100,50],.85+r*.3),Math.min(.75,moss*3)*Math.min(1,wear*3)):o;
+    }
+    const shade=kept&&rim>-.08&&wear>.02;
+    if(!paved)return shade?[30,30,18,95]:null; // stray stones lie over the grass or road already there
+    const [near,road]=weigh(wx,wy),open=Math.min(1,(1-near)*2.6);
+    let under=PAINT[cave?'c':road+(vnoise(u*4,v*4,1024,214)-.5)*.5>.5?'d':'g'](u,v,r);if(shade)under=lit(under,.72);
+    return mix(tone(lit([70,66,54],.9+r*.2)),under,kept?open:Math.max(open,.75)); // grass creeps in along the joints
+  })};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const t=kindAt(x,y),paved=t==='p';if(!paved&&!soft(t)||at(x,y)==='x')continue;
+    let edge=paved&&y>=120; // every flagstone in the cave is darkened
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const n=kindAt(x+i,y+j);if(paved?soft(n):n==='p')edge=true}
+    if(edge)PAVING.set(x+','+y,paint(x,y,paved));
+  }
+})();
 const SHORE=new Map();
 function shoreTile(x,y){
   const key=x+','+y;let c=SHORE.get(key);if(c!==undefined)return c;
@@ -2867,6 +2983,7 @@ function ground(x,y){
     if(base==='w'&&n!=='w'&&n!=='x'){ // foam along the bank
       const pts=dia(a,b),p=pts[[1,2,3,0][e]],q=pts[[2,3,0,1][e]],s=Math.sin(performance.now()/600+x+y)*1.2;
       g.strokeStyle='rgba(190,214,214,.4)';g.lineWidth=1.5+s*.5;g.beginPath();g.moveTo(p[0]*.85+a*.15,p[1]*.85+b*.15);g.lineTo(q[0]*.85+a*.15,q[1]*.85+b*.15);g.stroke()}});
+  const worn=PAVING.get(x+','+y);if(worn)g.drawImage(worn,a-25,b-13,50,26);
   const n=noise(x,y);
   if(base==='w'){const s=Math.sin(performance.now()/700+x*1.7+y);if(n%4===0&&s>0){g.fillStyle=`rgba(180,215,230,${s*.5})`;g.fillRect(a-9+n%13,b-3+n%6,8,1)}}
   if(t==='g'&&n%5===0){const px=a-10+n%21,py=b-3+(n>>4)%8; // grass tufts and the odd flower
@@ -2881,7 +2998,7 @@ function block(a,b,h,top,left,right){
   poly(dia(a,b-h),top,'#1a1712',.6);
 }
 const wallish=(x,y)=>'WD'.includes(at(x,y));
-const inside=b=>player.x>=b[0]&&player.x<=b[2]&&player.y>=b[1]&&player.y<=b[3];
+const inside=b=>!(player.z>ATTIC)&&player.x>=b[0]&&player.x<=b[2]&&player.y>=b[1]&&player.y<=b[3];
 // Near walls are cut low when you are indoors, and fade when they would hide you
 function cover(x,y){
   const b=BUILDINGS.find(inside),room=!!b&&within({x,y},b);
@@ -2889,7 +3006,7 @@ function cover(x,y){
   const dx=(x-y)-(player.fx-player.fy),dy=x+y-player.fx-player.fy;
   // keep the cave mouth and the way out in view
   const mouth=[ENTRY,EXIT].some(m=>{const u=(x-y)-(m.x-m.y),v=x+y-m.x-m.y;return v>0&&v<5&&Math.abs(u)<3});
-  return {low,room,fade:!low&&(mouth||dy>0&&dy<10&&Math.abs(dx)<3)};
+  return {low,room,fade:!low&&!(player.z>1)&&(mouth||dy>0&&dy<10&&Math.abs(dx)<3)};
 }
 const TALL='WDomMTOHSCxGR';
 // The town well, modelled and lit per pixel like the characters
@@ -2951,7 +3068,7 @@ function wellSprite(){
 }
 const WELL=wellSprite();
 // Indoors the building is cut away around the floor you are standing on
-const wallHeight=(front,room)=>room?(player.z?STOREY:0)+(front?8:STOREY):2*STOREY;
+const wallHeight=(front,room,x,y)=>room?floorAt(player.z)+(front?8:player.z===ATTIC?14:STOREY):towerAt(x,y)?.h||2*STOREY;
 // The ancient portal: a carved stone arch, painted flat and then stood up across the two squares
 // Flat coordinates: s across the arch, z up from the ground
 const inDoor=(s,z)=>Math.abs(s)<11&&(z<50||Math.hypot(s,z-50)<11);
@@ -3417,9 +3534,21 @@ function mugAt(x,y,k=1,empty){ // a hooped wooden mug, its foot at x,y
   g.strokeStyle='#8f949c';g.lineWidth=.9*k;for(const h of [-2,-5.6]){g.beginPath();g.moveTo(x-3.2*k,y+h*k);g.quadraticCurveTo(x,y+(h+1.4)*k,x+3.2*k,y+h*k);g.stroke()}
   g.fillStyle=empty?'#2c1c0e':'#f0e8cc';g.strokeStyle='#1b140c';g.lineWidth=.7;g.beginPath();g.ellipse(x,y-8.2*k,3.4*k,(empty?1.4:1.9)*k,0,0,7);g.fill();g.stroke();
 }
+// The attic: the two far slopes of the roof seen from inside over low walls, the same shape as it has outside; the near slopes are left off
+function atticRoof(){
+  const [l,t,r,b]=ALEHOUSE,half=(b-t)/2,mid=t+half,P=(x,y,k)=>{const [u,v]=iso(x,y);return[u,v-HEIGHTS[4]-66*k/half]}, // k: how far in from the eave, in tiles
+    beam=(p,q,w)=>{g.lineCap='butt';for(const [e,c] of [[w+1.8,'#17110b'],[w,'#6b4626']]){g.strokeStyle=c;g.lineWidth=e;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}},
+    seam=(p,q)=>{g.strokeStyle='rgba(18,10,5,.55)';g.lineWidth=1;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
+  poly([P(l,t,0),P(l+half,mid,half),P(l,b,0)],'#50361f','#17110b',1);
+  poly([P(l,t,0),P(r,t,0),P(r-half,mid,half),P(l+half,mid,half)],'#3b2717','#17110b',1);
+  for(let i=1;i<9;i++){const k=half*i/9;seam(P(l+k,t+k,k),P(l+k,b-k,k));seam(P(l+k,t+k,k),P(r-k,t+k,k))}
+  for(let x=l+2;x<r;x+=2){const k=Math.min(x-l,r-x,half);beam(P(x,t,0),P(x,t+k,k),3.4)}
+  for(let y=t+2;y<b;y+=2){const k=Math.min(y-t,b-y);beam(P(l,y,0),P(l+k,y,k),3.4)}
+  beam(P(l,t,0),P(l+half,mid,half),4);beam(P(l,b,0),P(l+half,mid,half),4);beam(P(r,t,0),P(r-half,mid,half),4);beam(P(l+half,mid,half),P(r-half,mid,half),4.6);
+}
 function aleWork(o,a,b0){
   const kind=o.ale;if(kind==='part')return;
-  const b=o.up&&kind!=='stairs'?b0-STOREY:b0,now=performance.now(),n=noise(o.x,o.y),oak=['#a37a4a','#74502c','#573a1e'],dark=['#7d5530','#583a1e','#402913'],
+  const b=o.up?b0-floorAt(player.z-(kind==='stairs'&&!o.rise?1:0)):b0,now=performance.now(),n=noise(o.x,o.y),oak=['#a37a4a','#74502c','#573a1e'],dark=['#7d5530','#583a1e','#402913'],
     P=(u,v,h)=>[a+(u-v)*24,b+(u+v)*12-h],edge='#17110b',
     line=(c,w,...pts)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()},
     box=(u0,u1,v0,v1,z0,z1,[top,left,right],lw=.7)=>{
@@ -3465,16 +3594,18 @@ function aleWork(o,a,b0){
     box(...at_(w1),60,76,['#2c2622',brick[1],brick[2]]);courses(...at_(w1),60,76,4,'rgba(40,24,18,.5)');
     g.restore();return}
   if(kind==='stack'){ // upstairs, the same chimney on its way to the roof
-    const c=-.5,q=.74,brick=['#2c2622','#94715f','#6e5247'];g.save();g.globalAlpha=see();
-    box(c-q-.08,c+q+.08,c-q-.08,c+q+.08,0,3,['#a29a8a','#827a6d','#645d52']);box(c-q,c+q,c-q,c+q,3,STOREY+4,brick);courses(c-q,c+q,c-q,c+q,3,STOREY+4,4,'rgba(40,24,18,.5)');g.restore();return}
+    const c=-.5,q=.74,brick=['#2c2622','#94715f','#6e5247'],top=o.tall||STOREY+4;g.save();g.globalAlpha=see();
+    box(c-q-.08,c+q+.08,c-q-.08,c+q+.08,0,3,['#a29a8a','#827a6d','#645d52']);box(c-q,c+q,c-q,c+q,3,top,brick);courses(c-q,c+q,c-q,c+q,3,top,4,'rgba(40,24,18,.5)');g.restore();return}
   if(kind==='stairs'){ // four steps to a tile, rising to the right
-    for(let i=0;i<4;i++)box(-.5+i*.25,-.25+i*.25,-.44,.46,0,(o.k*4+i+1)/12*STOREY,['#b58a56','#74502c','#573a1e']);
-    if(o.up){ // the rail round the opening
-      for(const u of o.k?[.5]:[-.5,.5])line('#17110b',3.6,P(u,.5,STOREY),P(u,.5,STOREY+15)),line('#74502c',2.2,P(u,.5,STOREY),P(u,.5,STOREY+15));
-      line('#17110b',4,P(-.5,.5,STOREY+15),P(.5,.5,STOREY+15));line('#a37a4a',2.4,P(-.5,.5,STOREY+15),P(.5,.5,STOREY+15));line('#74502c',1.4,P(-.5,.5,STOREY+8),P(.5,.5,STOREY+8))}
+    const rail=v=>{ // round the opening they come up through
+      for(const u of o.k?[.5]:[-.5,.5])line('#17110b',3.6,P(u,v,STOREY),P(u,v,STOREY+15)),line('#74502c',2.2,P(u,v,STOREY),P(u,v,STOREY+15));
+      line('#17110b',4,P(-.5,v,STOREY+15),P(.5,v,STOREY+15));line('#a37a4a',2.4,P(-.5,v,STOREY+15),P(.5,v,STOREY+15));line('#74502c',1.4,P(-.5,v,STOREY+8),P(.5,v,STOREY+8))};
+    if(o.up&&!o.rise&&o.free)rail(-.5); // no wall on the far side
+    for(let i=0;i<4;i++)box(-.5+i*.25,-.25+i*.25,-.44,.46,0,(o.k*4+i+1)/(4*(o.n||3))*STOREY,['#b58a56','#74502c','#573a1e']);
+    if(o.up&&!o.rise)rail(.5);
     return}
   if(kind==='wall'){ // a timber partition, cut away at waist height as the near walls are, reaching to whatever wall stands beside it
-    const joins=(i,j)=>wallish(o.x+i,o.y+j)||UPSTAIRS.get((o.x+i)+','+(o.y+j))?.ale==='wall',c=['#6b4626','#cbbd98','#9d9072'],q=.09,H=17;
+    const joins=(i,j)=>wallish(o.x+i,o.y+j)||LEVELS[1].get((o.x+i)+','+(o.y+j))?.ale==='wall',c=['#6b4626','#cbbd98','#9d9072'],q=.09,H=17;
     if(joins(-1,0))box(-.5,-q,-q,q,0,H,c);if(joins(0,-1))box(-q,q,-.5,-q,0,H,c);box(-q,q,-q,q,0,H+1,oak);if(joins(1,0))box(q,.5,-q,q,0,H,c);if(joins(0,1))box(-q,q,q,.5,0,H,c);return}
   if(kind==='bed'||kind==='bedfoot'){ // a bed over two tiles, its head to the wall
     const head=kind==='bed',wool=[['#7a3a34','#5c2a26','#471f1c'],['#48603f','#36492f','#293824'],['#46566e','#354256','#283241']][(o.x>>2)%3],v0=head?-.44:-.5,v1=head?.5:.42;
@@ -3525,8 +3656,28 @@ function hangingSign(o,a,b){
   SIGN_MARKS[o.sign](d=>{g.fillStyle='#26160b';g.fill(new Path2D(d))},(d,w)=>{g.strokeStyle='#9a7246';g.lineWidth=w;g.stroke(new Path2D(d))});
   g.restore();
 }
+// ---- The coffin in the boss chamber ----
+function drawCoffin(a,b){
+  const P=(u,v,h)=>[a+(u-v)*24,b+(u+v)*12-h],edge='#120d0a', // u runs from head to foot, v across, h is height
+    // an upright shape on the given outline; narrow: how far the top draws in
+    prism=(o,h0,h1,[top,left,right],narrow=0)=>{const q=(m,h)=>h===h1?P(m[0]*(1-narrow)-.475*narrow,m[1]*(1-narrow),h):P(...m,h);
+      o.forEach((m,i)=>{const n=o[(i+1)%o.length],nu=n[1]-m[1],nv=m[0]-n[0];if(nu+nv>.001)poly([q(m,h0),q(n,h0),q(n,h1),q(m,h1)],nu>nv?right:left,edge,.8)}); // only the sides that face you
+      poly(o.map(m=>q(m,h1)),top,edge,.8)},
+    box=w=>[[-1.36-w,-.2-w],[-.98,-.36-w],[.4+w,-.2-w],[.4+w,.2+w],[-.98,.36+w],[-1.36-w,.2+w]];
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(a-12,b-4,40,18,.4636,0,7);g.fill();
+  prism([[-1.48,-.48],[.48,-.48],[.48,.48],[-1.48,.48]],0,6,['#8b877e','#625e57','#4b4843']); // a stone plinth
+  candle(...P(-1.38,-.38,6));candle(...P(.38,-.38,6));
+  prism(box(0),6,17,['#4a2f1c','#402717','#2e1b10']);prism(box(.04),17,20,['#5d3c23','#50321d','#3a2314']);prism(box(.04),20,23,['#6b4629','#5a3921','#432917'],.16);
+  g.strokeStyle='#a89a72';g.lineWidth=2.2;g.lineCap='butt';g.beginPath();g.moveTo(...P(-1.08,0,23));g.lineTo(...P(.08,0,23));g.moveTo(...P(-.76,-.17,23));g.lineTo(...P(-.76,.17,23));g.stroke();
+  candle(...P(-1.38,.38,6));candle(...P(.38,.38,6));
+}
+const onCoffin=(mx,my)=>{ // whether the pointer is on it, from the floor up to the lid
+  if(player.z||flat(player,COFFIN)>12)return false;
+  const [a,b]=iso(COFFIN.x,COFFIN.y);
+  return [0,6,12,18,23].some(h=>{const p=(mx-a)/24,q=(my+h-b)/12,u=(p+q)/2,v=(q-p)/2;return u>-1.5&&u<.5&&Math.abs(v)<.5})};
 function drawDecor(o){
   const [a,b]=iso(o.x,o.y);
+  if(o.coffin){if(o.coffin==='foot')drawCoffin(a,b);return}
   if(o.sign){hangingSign(o,a,b);return}
   if(o.ale){aleWork(o,a,b);return}
   if(o.bake){bakeWork(o,a,b);return}
@@ -3684,7 +3835,7 @@ function layDown(it,x,y,z,pile){ // pile: heaped on what was a body, instead of 
 }
 const pileOf=d=>LITTER.filter(o=>o.x===d.x&&o.y===d.y&&o.z===d.z&&!o.pile===!d.pile); // the last is on top
 function tileFor(ev){ // the tile under the cursor, if something can be put down there; otherwise says why not
-  const [mx,my]=pointed(ev),z=player.z|0,u=(mx-VW/2+camX)/(TW/2),v=(my+z*STOREY-VH/2+camY)/(TH/2),spot=v=>({x:Math.round((u+v)/2),y:Math.round((v-u)/2),z}),
+  const [mx,my]=pointed(ev),z=player.z|0,u=(mx-VW/2+camX)/(TW/2),v=(my+floorAt(z)-VH/2+camY)/(TH/2),spot=v=>({x:Math.round((u+v)/2),y:Math.round((v-u)/2),z}),
     top=spot(v+13/(TH/2)),{x,y}=smithTop(top)?top:spot(v); // the top of the counter stands 13 above the floor, so aim there first
   if(flat(player,{x,y})>1){log('You can only put things down within one step of you.');return}
   if(!smithTop({x,y,z})&&blocked(x,y,player)){log('You cannot put that there.');return}
@@ -3734,10 +3885,10 @@ function foldedArt(art){ // the lower half turned up behind the upper, its edges
       x.globalCompositeOperation='source-atop';const s=x.createLinearGradient(0,half-9,0,half+8);s.addColorStop(0,'rgba(0,0,0,0)');s.addColorStop(.45,'rgba(255,255,255,.16)');s.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=s;x.fillRect(0,0,n,H)});
   return art.folded=canvas(n,H,x=>{x.drawImage(under,0,0);x.drawImage(over,0,0)});
 }
-const litterSpot=d=>{const at_=pileOf(d).indexOf(d),n=at_%4,[a,b0]=iso(d.x,d.y),b=b0-(onCounter(d)?13:0);if(d.pile)return[a+(at_&1),b-2-Math.min(at_,7)*1.6];return[a+[0,-9,9,0][n],b-d.z*STOREY+[0,1,1,6][n]]}; // several on one tile spread out
+const litterSpot=d=>{const at_=pileOf(d).indexOf(d),n=at_%4,[a,b0]=iso(d.x,d.y),b=b0-(onCounter(d)?13:0);if(d.pile)return[a+(at_&1),b-2-Math.min(at_,7)*1.6];return[a+[0,-9,9,0][n],b-floorAt(d.z)+[0,1,1,6][n]]}; // several on one tile spread out
 // the thing on the ground under a point in the view, unless a creature is in the way
 function litterAt(mx,my){
-  if(alive().some(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-(e.z|0)*STOREY;return e!==player&&Math.abs(mx-x)<13&&my>y-56&&my<y+6}))return;
+  if(alive().some(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-floorAt(e.z);return e!==player&&Math.abs(mx-x)<13&&my>y-56&&my<y+6}))return;
   const hit=LITTER.filter(d=>d.z===(player.z|0)&&flat(player,d)<22&&!roofed(d)).map(d=>{const [x,y]=litterSpot(d),up=upright(d);return{d,off:Math.hypot(mx-x,(my-y+(up?6:0))*(up?1.1:1.5))/(isGarment(d.it)?1.35:1)}}).filter(o=>o.off<11).sort((a,b)=>a.off-b.off)[0]?.d;
   return hit&&hit.pile?pileOf(hit).pop():hit; // from a pile, always the top one
 }
@@ -3807,7 +3958,7 @@ function openNearby(){ // Space: whatever can be opened beside you, or shut what
   else if(useStove()){}
   else if(nearSeller())talkTo(nearSeller());
   else{const d=player.z?null:DIRS.find(([i,j])=>at(player.x+i,player.y+j)==='D');
-    if(d)useDoor(player.x+d[0],player.y+d[1]);else if(stairsHere())goClimb();else log('There is nothing beside you to open.')}
+    if(d)useDoor(player.x+d[0],player.y+d[1]);else if(stairsHere()){const s=stairsHere();goClimb(s.up,s.spiral)}else log('There is nothing beside you to open.')}
 }
 function takeAll(box){
   const list=boxOf(box);if(!list||player.hp<=0)return;
@@ -3817,16 +3968,48 @@ function takeAll(box){
     transfer({box,i},{box:'pack',i:null});
   }
 }
+// The ale house windows: a pointed arch of dressed stone, two lights of leaded diamond panes, and a sill. P maps a wall face (u along it, height) to the screen
+function leadedWindow(face,z,n,kind='A'){
+  const [kx,ky,up]={A:[1,1,0],l:[.6,1,0],s:[.68,.66,7]}[kind],P=(u,h)=>face(.5+(u-.5)*kx,z+5+up+(h-z-5)*ky); // a full arch, a narrow lancet, or a small one set high
+  const arch=(w,foot,spring,tip)=>{const out=[P(.5-w,z+foot),P(.5+w,z+foot)],side=[];for(let i=0;i<=5;i++){const k=i/5;side.push([w*(1-k**1.7),spring+(tip-spring)*k**.8])}
+      for(const [u,h] of side)out.push(P(.5+u,z+h));for(const [u,h] of side.reverse())out.push(P(.5-u,z+h));return out},
+    stroke=(c,w,a,b)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()},glass=arch(.25,9,20,27.5);
+  poly(arch(.35,7.5,20,31),'#b3a98f','#2b261d',.9);
+  for(const h of [12,16.5,21])for(const e of [-1,1])stroke('rgba(50,44,34,.7)',.7,P(.5+e*.25,z+h),P(.5+e*.34,z+h)); // joints between the stones
+  poly(glass,['#8a5a22','#a8702a','#5d4426'][n%3],'#1d1710',1);
+  g.save();g.beginPath();glass.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.clip();
+  poly([P(.25,z+9),P(.75,z+9),P(.75,z+15),P(.25,z+12)],'rgba(255,196,96,.38)'); // firelight, low in the room
+  for(let i=-4;i<8;i++){const u=.25+i*.125;stroke('rgba(24,18,12,.85)',.6,P(u,z+9),P(u+.5,z+29));stroke('rgba(24,18,12,.85)',.6,P(u+.5,z+9),P(u,z+29))}
+  g.restore();
+  if(kind==='A'){stroke('#2b261d',2.4,P(.5,z+9),P(.5,z+26));stroke('#b3a98f',1.3,P(.5,z+9),P(.5,z+26))}
+  poly([P(.11,z+5),P(.89,z+5),P(.89,z+8),P(.11,z+8)],'#c6bda3','#2b261d',.9);
+}
+// Which window, if any, each tile of the ale house walls has, storey by storey from the first floor up; no two storeys line up. The ground floor keeps its own places.
+// back and front run along x, left and right along y, all from the corner tile on. Clear of the bedroom partitions
+const ALE_WINDOWS={
+  back:['.l.A..A..l...','A..s...l.A..l','.s.l..A...s.A','..A...l.l..A.','s..A..A...l.s'],
+  front:['.A.l.A.l..A..','A...s.l.l.A..','..l.A....A...','.s...A..s.l..','..A.l.l...A..'],
+  left:['.A..l.A.l.','s..A...l.A','..l.l.A..s','.A...s..A.','l..A..l...'],
+  right:['A..s.A.l..','..l..l.A..','.A..s..l..','s..l..A...','..A..l.l..']};
+function aleWindow(x,y,floor){
+  if(!floor)return WINDOWS.has(x+','+y)&&Math.hypot(x-TURRET.x,y-TURRET.y)>2.6?'A':null; // none behind the turret
+  const [l,t,r,b]=ALEHOUSE,c=y===t?ALE_WINDOWS.back[floor-1]?.[x-l-1]:y===b?ALE_WINDOWS.front[floor-1]?.[x-l-1]:x===l?ALE_WINDOWS.left[floor-1]?.[y-t-1]:ALE_WINDOWS.right[floor-1]?.[y-t-1];
+  return c&&c!=='.'?c:null;
+}
 function prop(x,y){
   const t=at(x,y),[a,b]=iso(x,y),n=noise(x,y),{low,fade,room}=cover(x,y);
-  g.save();if(fade)g.globalAlpha=.35;
+  // a tall building from outside: while it is see-through only its near faces are drawn, so that no wall shows through another
+  const tower=!room&&(t==='W'||t==='D')&&towerAt(x,y),thin=tower&&tower.veil<1,faceL=!thin||y===tower.b[3],faceR=!thin||x===tower.b[2];
+  if(!faceL&&!faceR)return;
+  g.save();if(tower)g.globalAlpha=tower.veil;else if(fade)g.globalAlpha=.35;
   if(t==='W'){
-    const h=wallHeight(low,room),[l,r,cap]=WALLS[h][n%4];
-    g.drawImage(l,a-24,b-h,24.5,h+12);g.drawImage(r,a,b-h,24.5,h+12);g.drawImage(cap,a-24,b-h-12,48,24);
+    const h=wallHeight(low,room,x,y),[l,r,cap]=wallOf(h)[n%4];
+    if(faceL)g.drawImage(l,a-24,b-h,24.5,h+12);if(faceR)g.drawImage(r,a,b-h,24.5,h+12);if(!thin)g.drawImage(cap,a-24,b-h-12,48,24);
     const s=wallish(x-1,y)||wallish(x+1,y)?-1:1; // which face looks outward
     const P=(u,z)=>[a+s*24*u,b+12*(1-u)-z];
-    if(!room&&h===2*STOREY)poly([P(0,32),P(1,32),P(1,37),P(0,37)],'#5a3c24','#241509',1); // timber floor line
-    if(WINDOWS.has(x+','+y))for(let z=0;z+STOREY<=h;z+=STOREY){
+    if(!room)for(let z=STOREY-2;z+5<h;z+=STOREY)poly([P(0,z),P(1,z),P(1,z+5),P(0,z+5)],'#5a3c24','#241509',1); // a timber line at every floor
+    if(within({x,y},ALEHOUSE))for(let f=0;(f+1)*STOREY<=h;f++){const kind=aleWindow(x,y,f);if(kind)leadedWindow(P,f*STOREY,n+f*5,kind)}
+    else if(WINDOWS.has(x+','+y))for(let z=0;z+STOREY<=h;z+=STOREY){
       poly([P(.25,z+12),P(.75,z+12),P(.75,z+27),P(.25,z+27)],'#1c1a18','#c9c2a8',1.5);
       g.strokeStyle='#d08a2c';g.lineWidth=1.5;g.beginPath();g.moveTo(...P(.5,z+12));g.lineTo(...P(.5,z+27));g.moveTo(...P(.25,z+19));g.lineTo(...P(.75,z+19));g.stroke();
     }
@@ -3835,9 +4018,10 @@ function prop(x,y){
   }else if(t==='R'){
     const q=RUINS.get(x+','+y);if(q)g.drawImage(q,a-25,b-q.height/2+14,50,q.height/2);
   }else if(t==='D'){
-    const along=wallish(x-1,y)||wallish(x+1,y),s=along?1:-1,h=low&&!player.z?8:30,top=wallHeight(low,room);
-    if(top>STOREY){const [wl,wr,cap]=WALLS[top-STOREY===8?8:34][n%4],u=top-STOREY; // wall above the doorway
-      g.drawImage(wl,a-24,b-STOREY-u,24.5,u+12);g.drawImage(wr,a,b-STOREY-u,24.5,u+12);g.drawImage(cap,a-24,b-top-12,48,24)}
+    const along=wallish(x-1,y)||wallish(x+1,y),s=along?1:-1,h=low&&!player.z?8:30,top=wallHeight(low,room,x,y);
+    if(top>STOREY){const [wl,wr,cap]=wallOf(top-STOREY)[n%4],u=top-STOREY; // wall above the doorway
+      if(faceL)g.drawImage(wl,a-24,b-STOREY-u,24.5,u+12);if(faceR)g.drawImage(wr,a,b-STOREY-u,24.5,u+12);if(!thin)g.drawImage(cap,a-24,b-top-12,48,24);
+      if(tower)for(let z=2*STOREY-2;z+5<top;z+=STOREY)poly([[a-s*24,b-z],[a,b+12-z],[a,b+7-z],[a-s*24,b-5-z]],'#5a3c24','#241509',1)}
     const p=[a-s*24*.5,b-6],q=[a+s*24*.5,b+6]; // the line of the wall
     const ajar=openDoors.has(x+','+y);
     const end=ajar?[p[0]+s*4,p[1]+11]:q;
@@ -3885,7 +4069,7 @@ function text(t,x,y,c,size=12){g.font=`bold ${size}px Georgia,serif`;g.textAlign
 // ---- Roofs: painted once per building, shown until you step inside ----
 const within=(e,b)=>e.x>=b[0]&&e.x<=b[2]&&e.y>=b[1]&&e.y<=b[3];
 function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the wall to its left
-  const EAVE=2*STOREY-1,o=.72,x0=l-(shed?.5:o),x1=r+o,y0=t-o,y1=b+o,w=x1-x0,d=y1-y0,half=Math.min(w,d)/2,top=EAVE+10+half*9;
+  const EAVE=(shed?2*STOREY:HEIGHTS[n])-1,o=.72,x0=l-(shed?.5:o),x1=r+o,y0=t-o,y1=b+o,w=x1-x0,d=y1-y0,half=Math.min(w,d)/2,top=EAVE+10+half*9;
   const scr=([x,y,z])=>[(x-y)*24,(x+y)*12-z];
   const left=scr([x0,y1,0])[0]-4,right=scr([x1,y0,0])[0]+4,up=scr([x0,y0,top+22])[1]-4,down=scr([x1,y1,EAVE-(shed?20:8)])[1]+4;
   const WD=Math.ceil((right-left)*2),HT=Math.ceil((down-up)*2),Z=new Float32Array(WD*HT).fill(-1e9),C=new Array(WD*HT),stack=new Uint8Array(WD*HT); // stack: which pixels are chimney
@@ -3955,10 +4139,11 @@ function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the w
 }
 const ROOFS=BUILDINGS.map((b,i)=>({b,...roofSprite(b,i)})).concat({b:SHED,shed:1,...roofSprite(SHED,5,1)});
 const atForge=()=>within(player,[SMITHY[0],SMITHY[1],SHED[2]+1,SMITHY[3]+1]); // in the shop or the yard: the lean-to is lifted off, so as not to hide the work
-const roofed=e=>BUILDINGS.some(b=>within(e,b)&&!within(player,b));
+const housed=b=>within(player,b)&&!(player.z>ATTIC); // up in the turret you are above the house, not in it
+const roofed=e=>!(e.z>ATTIC)&&BUILDINGS.some(b=>within(e,b)&&!housed(b));
 // Draw order: each roof goes after everything behind or beneath it
 function addRoofs(items){
-  for(const roof of ROOFS.filter(o=>!within(player,o.b)&&!(o.shed&&atForge())).sort((p,q)=>p.b[2]+p.b[3]-q.b[2]-q.b[3])){
+  for(const roof of ROOFS.filter(o=>!housed(o.b)&&!(o.shed&&atForge())).sort((p,q)=>p.b[2]+p.b[3]-q.b[2]-q.b[3])){
     const [left,top,right,bottom]=roof.b,key=right+bottom,// (walls of other buildings stay under their own roof)
       front=e=>!e.roof&&!(e.tile&&BUILDINGS.some(o=>within({x:e.fx,y:e.fy},o)))&&(e.fx>right+.5||e.fy>bottom+.5)
         &&e.fx>left-.5&&e.fy>top-.5; // off to one side it neither hides the roof nor is hidden by it: left alone, so that it stays under any roof of its own
@@ -3968,12 +4153,124 @@ function addRoofs(items){
   }
   return items;
 }
+// A tall building can hide half the town centre, so all of it turns see-through, softly, while you are behind it
+function veilTowers(){
+  for(const o of TOWERS){
+    const [l,t,r,b]=o.b,{fx,fy}=player,c=fx-fy,feet=(fx+fy)*12-liftOf(player),foot=(c<r-b?c+2*b:2*r-c)*12; // foot: where its near wall meets the ground, straight below you on the screen
+    const hidden=!(player.z>ATTIC)&&!within(player,o.b)&&!(fx>r+.5||fy>b+.5)&&(c>l-b-1.5&&c<r-t+1.5&&feet>foot-o.h||[0,-20,-42,-60].some(h=>ROOFS[o.i].solid(c*24,feet+h)));
+    o.veil+=((hidden?.25:1)-o.veil)*.15;if(!hidden&&o.veil>.98)o.veil=1;
+  }
+}
+// ---- The turret: a round drum of grey stone, rising a storey above the attic, under a steep cone of dark slate ----
+const DRUM={rx:TURRET.r*24*Math.SQRT2,top:floorAt(TURRET.z+1)+8}; // half its width on screen, and how high its wall stands
+DRUM.ry=DRUM.rx/2;
+DRUM.img=pixels(Math.ceil(DRUM.rx)*4,Math.ceil(DRUM.top+DRUM.ry)*2,(i,j)=>{
+  const X=(i+.5)/2-Math.ceil(DRUM.rx),s=X/DRUM.rx;if(Math.abs(s)>=1)return null;
+  const z=DRUM.ry*Math.sqrt(1-s*s)-(j/2-DRUM.top);if(z<0||z>DRUM.top)return null;
+  const row=Math.floor(z/7),a=Math.asin(s)*TURRET.r*2.1+40+(row%2)*.5,fx=a-Math.floor(a),fz=z/7-row,id=hash(row,Math.floor(a),611),n=vnoise(i/6,j/6,64,612),r=hash(i,j,613);
+  let c=mix([88,88,86],[134,132,126],id*.75+n*.45-.1);
+  if(fz<.14||fx<.06)c=[46,45,42];else if(fz>.86)c=lit(c,1.18);else if(fz<.28)c=lit(c,.82);
+  const band=(z-32)%STOREY;if(z>32&&band<4)c=lit(mix([150,146,134],[170,166,152],n),band<.8?.45:band>3.2?1.12:1); // a course of dressed stone at every floor
+  if(z>DRUM.top-13&&Math.floor(a*2.5)%2)c=lit(c,z<DRUM.top-11?.4:.62); // corbels under the eaves
+  if(z<12)c=mix(c,[64,76,40],(n-.4)*2.2);
+  return lit(c,(.94-.17*(s+1))*(.55+.45*Math.sqrt(1-s*s*.96))*(.88+r*.24)*(.8+.2*Math.min(1,z/15)))});
+const CONE={rx:DRUM.rx*1.17,foot:DRUM.top-4,h:112};CONE.ry=CONE.rx/2;
+CONE.img=pixels(Math.ceil(CONE.rx)*4,Math.ceil(CONE.h+CONE.ry)*2,(i,j)=>{
+  const X=Math.abs((i+.5)/2-Math.ceil(CONE.rx))/CONE.rx,Y=j/2-CONE.h;if(X>=1)return null;
+  const at_=k=>-k*CONE.h+CONE.ry*Math.sqrt(Math.max(0,(1-k)**2-X*X)); // where the near side shows, k of the way up
+  let lo=0,hi=1-X;if(Y>at_(0)||Y<at_(hi))return null;
+  for(let n=0;n<14;n++){const m=(lo+hi)/2;if(at_(m)>Y)lo=m;else hi=m}
+  const k=(lo+hi)/2,s=Math.max(-1,Math.min(1,((i+.5)/2-Math.ceil(CONE.rx))/CONE.rx/(1-k||1))),row=Math.floor(k*25),a=Math.asin(s)*Math.max(1.2,5.4*(1-row/25))+40+(row%2)*.5,fv=k*25-row,fu=a-Math.floor(a),n=vnoise(i/11,j/9,64,621);
+  let c=mix([50,55,64],[92,98,108],hash(row,Math.floor(a),622)*.7+n*.5-.1);
+  if(fv<.2||fu<.07)c=lit(c,.5);else c=lit(c,.84+fv*.32);
+  c=mix(c,[78,86,62],(vnoise(i/17,j/13,64,623)-.68)*2); // a little lichen
+  return lit(c,(1.06-.24*(s+1))*(.6+.4*Math.sqrt(1-s*s*.96))*(.9+hash(i,j,624)*.2))});
+// The stone archway between a floor of the ale house and the turret stair
+function stairArch(){
+  const [a,b0]=iso(TURRET.x-1.3,TURRET.y-1.3),b=b0-floorAt(player.z),w=33,pts=[[a-w,b]];
+  for(let i=0;i<=8;i++){const k=i/8;pts.push([a-w*(1-k**1.8),b-30-24*k**.8])}for(let i=7;i>=0;i--){const k=i/8;pts.push([a+w*(1-k**1.8),b-30-24*k**.8])}pts.push([a+w,b]);
+  g.lineJoin='round';g.lineCap='butt';for(const [lw,c] of [[9,'#17130d'],[6.6,'#a29c8b'],[2.2,'#bdb7a4']]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+  g.strokeStyle='rgba(40,36,28,.75)';g.lineWidth=.9;const cut=(x,y,u,v)=>{g.beginPath();g.moveTo(x-u*3.3,y-v*3.3);g.lineTo(x+u*3.3,y+v*3.3);g.stroke()};
+  for(const s of [-1,1])for(const h of [8,16,24])cut(a+s*w,b-h,1,0); // the joints
+  for(let i=2;i<pts.length-2;i++){const dx=pts[i+1][0]-pts[i-1][0],dy=pts[i+1][1]-pts[i-1][1],n=Math.hypot(dx,dy);cut(...pts[i],-dy/n,dx/n)}
+  for(const s of [-1,1])poly([[a+s*w-6,b-4],[a+s*w+6,b-4],[a+s*w+6,b+2],[a+s*w-6,b+2]],'#8a8474','#17130d',1);
+}
+// The turn of the stair about height hp, where you are: what lies behind you, what lies before you, or all of it
+function drawSpiral(a,b,hp,part){
+  const N=SPIRAL.turn,rise=STOREY/N,kp=Math.round(hp/rise),foot=Math.max(0,hp-18),ri=TURRET.r*.89,rn=.27,edge='#1c1812',A=2*Math.PI/N,
+    S=(q,r,h)=>[a+(Math.cos(q)-Math.sin(q))*r*24,b+(Math.cos(q)+Math.sin(q))*r*12-h],mine=climb?.spiral?SPIRAL.from+2*Math.PI*climb.t:SPIRAL.from,
+    near=Math.cos(mine)+Math.sin(mine),want=s=>part==='all'||(s<=near+.25)===(part==='back'),tone=(c,m)=>`rgb(${c.map(v=>Math.round(Math.min(255,v*m)))})`,stone=[150,144,129],
+    newel=()=>{const w=rn*24*Math.SQRT2,top=hp+12;g.beginPath();g.ellipse(a,b-top,w,w/2,0,Math.PI,0,true);g.lineTo(a+w,b-foot);g.ellipse(a,b-foot,w,w/2,0,0,Math.PI);g.closePath();
+      const sh=g.createLinearGradient(a-w,0,a+w,0);sh.addColorStop(0,'#8f8979');sh.addColorStop(.35,'#b0aa98');sh.addColorStop(1,'#565144');g.fillStyle=sh;g.fill();g.strokeStyle=edge;g.lineWidth=1;g.stroke();
+      g.fillStyle='#c0baa7';g.beginPath();g.ellipse(a,b-top,w,w/2,0,0,7);g.fill();g.stroke()};
+  const list=[];for(let k=Math.max(0,kp-7);k<=Math.min(N*TURRET.z,kp+8);k++){const q=SPIRAL.from+k*A;list.push({k,q,s:Math.cos(q)+Math.sin(q)})}
+  list.sort((p,q)=>p.s-q.s);let post=!want(0);
+  for(const {k,q,s} of list){
+    if(!post&&s>0){newel();post=true}
+    if(!want(s))continue;
+    const h=k*rise,q0=q-A/2,q1=q+A/2,v=.9+(noise(k,7)%100)/500;
+    for(const [e,d] of [[q0,-1],[q1,1]]){const nx=-Math.sin(e)*d,ny=Math.cos(e)*d;if(nx+ny>0)poly([S(e,rn,foot),S(e,ri,foot),S(e,ri,h),S(e,rn,h)],tone(stone,nx>ny?.5:.68),edge,.7)}
+    if(s>0)poly([S(q0,ri,foot),S(q1,ri,foot),S(q1,ri,h),S(q0,ri,h)],tone(stone,.58),edge,.7);
+    poly([S(q0,rn,h),S(q0,ri,h),S(q,ri,h),S(q1,ri,h),S(q1,rn,h)],tone(stone,v*(Math.cos(q)>Math.sin(q)?.98:1.08)),edge,.8);
+    const worn=[S(q0+A*.25,.75,h),S(q0+A*.3,1.45,h),S(q1-A*.25,1.45,h),S(q1-A*.3,.75,h)];poly(worn,'rgba(60,54,42,.16)'); // the tread hollowed by feet
+  }
+  if(!post)newel();
+}
+function drawTurret(part){
+  const [a,b]=iso(TURRET.x,TURRET.y);if(Math.abs(a-VW/2)>VW||b<-60||b-DRUM.top-CONE.h>VH+60)return;
+  const {rx,ry,top}=DRUM,ink='#17130d',ri=rx*.89,base=floorAt(TURRET.z),up=player.z>ATTIC,cut=inside(ALEHOUSE),
+    curve=(r,h,from,to,back)=>g.ellipse(a,b-h,r,r/2,0,from,to,back),
+    drum=(h,wins)=>{ // the near face, from the ground up to h
+      g.save();g.beginPath();curve(rx,h,Math.PI,0,true);g.lineTo(a+rx,b+ry+2);g.lineTo(a-rx,b+ry+2);g.closePath();g.clip();
+      g.drawImage(DRUM.img,a-Math.ceil(rx),b-top,DRUM.img.width/2,DRUM.img.height/2);g.restore();
+      g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(a-rx,b-h);g.lineTo(a-rx,b);curve(rx,0,Math.PI,0,true);g.lineTo(a+rx,b-h);g.stroke();
+      for(const [at_,f,kind] of wins)if((f+1)*STOREY<=h+2)leadedWindow((u,z)=>{const q=at_+(u-.5)*.46;return[a+rx*Math.sin(q),b+ry*Math.cos(q)-z]},f*STOREY,f*2+Math.round(at_*3)+6,kind)},
+    ring=(h,from,to)=>{g.fillStyle='#a8a290';g.strokeStyle=ink;g.lineWidth=1;g.beginPath();curve(rx,h,from,to);curve(ri,h,to,from,true);g.closePath();g.fill();g.stroke()},
+    WINS=[[-.8,1,'l'],[.45,2,'l'],[-.35,3,'l'],[.8,4,'l'],[-.7,5,'l'],[.2,6,'l'],[-.85,7,'A'],[0,7,'A'],[.85,7,'A']];
+  g.save();g.globalAlpha=towerAt(TURRET.x,TURRET.y)?.veil??1;
+  if(up&&part==='front'){drum(base+8,WINS);ring(base+8,0,Math.PI);g.restore();return}
+  if(cut){ // from inside the house: cut away a little above your feet, open to the room at the corner, with the stair going up on the right and down on the left
+    const hp=liftOf(climb?.spiral||!climb?player:{z:player.z}),lip=hp+8,foot=Math.max(0,hp-18),R=TURRET.r,Q=R*.89,D=Math.PI/180,S=(q,r,h)=>[a+(Math.cos(q)-Math.sin(q))*r*24,b+(Math.cos(q)+Math.sin(q))*r*12-h],
+      arc=(r,h,p,q)=>Array.from({length:19},(_,i)=>S((p+(q-p)*i/18)*D,r,h)),band=(p,q)=>poly([...arc(R,lip,p,q),...arc(Q,lip,q,p)],'#a8a290',ink,1),
+      well=draw=>{g.save();g.beginPath();g.moveTo(a-ri,b-lip-400);g.lineTo(a-ri,b-lip);curve(ri,lip,Math.PI,0,true);g.lineTo(a+ri,b-lip-400);g.closePath();g.clip();draw();g.restore()}; // nothing inside shows through the near wall
+    if(part==='back'){
+      drum(lip,WINS);
+      well(()=>{g.beginPath();curve(ri,foot,0,7);g.fillStyle=foot?'#15110c':'#8a8474';g.fill();
+        for(const [p,q,h] of [[255,315,lip],[135,195,lip],[195,255,Math.min(lip,floorAt(player.z))]])if(h>foot)for(let i=0;i<4;i++){const u=p+(q-p)*i/4,v=p+(q-p)*(i+1)/4;
+          poly([S(u*D,Q,foot),S(v*D,Q,foot),S(v*D,Q,h),S(u*D,Q,h)],u<225?'#635e52':'#857f70')}});
+      band(255,315);band(135,195);well(()=>drawSpiral(a,b,hp,'back'));
+    }else{well(()=>drawSpiral(a,b,hp,'front'));band(-45,135)}
+    g.restore();return}
+  if(!up){ // from outside: whole
+    drum(top,WINS);const y=b-CONE.foot;
+    g.drawImage(CONE.img,a-Math.ceil(CONE.rx),y-CONE.h,CONE.img.width/2,CONE.img.height/2);
+    g.strokeStyle=ink;g.lineWidth=1.4;g.beginPath();g.moveTo(a,y-CONE.h);g.lineTo(a-CONE.rx*.99,y-2);g.ellipse(a,y,CONE.rx,CONE.ry,0,Math.PI,0,true);g.lineTo(a,y-CONE.h);g.stroke();
+    for(const [w,c] of [[3.6,ink],[1.8,'#7d828a']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a,y-CONE.h+3);g.lineTo(a,y-CONE.h-13);g.stroke()}
+    g.fillStyle='#7d828a';g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.arc(a,y-CONE.h-4,2.6,0,7);g.fill();g.stroke();g.restore();return}
+  // up in its room: the roof is lifted off, and the far wall stands behind you
+  drum(base,WINS);
+  g.save();g.beginPath();curve(ri,base,0,7);g.fillStyle='#15110c';g.fill();g.clip();
+  drawSpiral(a,b,climb?.spiral?liftOf(player):base,'all');
+  const turretFloor=[[a,b-base]];for(let i=0;i<=24;i++){const q=(207+213*i/24)*Math.PI/180,r=TURRET.r;turretFloor.push([a+(Math.cos(q)-Math.sin(q))*r*24,b+(Math.cos(q)+Math.sin(q))*r*12-base])}
+  g.save();g.beginPath();turretFloor.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip(); // boards over the rest of the room; the stair comes up through the gap
+  for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const [u,v]=iso(TURRET.x+x,TURRET.y+y);g.drawImage(TILES.b[wrap(TURRET.y+y,P)*P+wrap(TURRET.x+x,P)],u-25,v-base-13,50,26)}
+  g.restore();g.strokeStyle='#3a2513';g.lineWidth=2.4;g.beginPath();g.moveTo(...turretFloor[1]);g.lineTo(...turretFloor[0]);g.lineTo(...turretFloor[25]);g.stroke();
+  {const w=.27*24*Math.SQRT2;g.fillStyle='#8f8979';g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.ellipse(a,b-base-9,w,w/2,0,Math.PI,0,true);g.lineTo(a+w,b-base);g.ellipse(a,b-base,w,w/2,0,0,Math.PI);g.closePath();g.fill();g.stroke();g.fillStyle='#c0baa7';g.beginPath();g.ellipse(a,b-base-9,w,w/2,0,0,7);g.fill();g.stroke()} // the top of the pillar
+  g.restore();
+  for(let i=0;i<14;i++){const p=Math.PI*(1+i/14),q=Math.PI*(1+(i+1)/14),c=lit([150,146,136],.6+.36*i/13);
+    poly([[a+ri*Math.cos(p),b+ri/2*Math.sin(p)-base],[a+ri*Math.cos(q),b+ri/2*Math.sin(q)-base],[a+ri*Math.cos(q),b+ri/2*Math.sin(q)-top],[a+ri*Math.cos(p),b+ri/2*Math.sin(p)-top]],`rgb(${c.map(Math.round)})`)}
+  g.strokeStyle='rgba(40,36,28,.55)';g.lineWidth=.8;for(let h=7;h<top-base;h+=7){g.beginPath();curve(ri,base+h,Math.PI,2*Math.PI);g.stroke();
+    for(let i=0;i<9;i++){const p=Math.PI*(1+(i+(h/7%2?.3:.8))/9);if(p<2*Math.PI){const x=a+ri*Math.cos(p),y=b+ri/2*Math.sin(p)-base-h;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+7);g.stroke()}}}
+  for(const w of [1.27,1.73])leadedWindow((u,z)=>{const q=Math.PI*w+(u-.5)*.5;return[a+ri*Math.cos(q),b+ri/2*Math.sin(q)-base-z]},3,Math.round(w*4),'A');
+  ring(top,Math.PI,2*Math.PI);g.restore();
+}
 function drawRoof(o){
   const [ox,oy]=iso(0,0),[px,py0]=iso(player.fx,player.fy),py=py0-liftOf(player);
   g.save();
   // see-through while you are walking behind it
   const behind=!(player.fx>o.b[2]+.5||player.fy>o.b[3]+.5);
-  if(behind&&[0,-20,-42,-60].some(h=>o.solid(px-ox,py+h-oy)))g.globalAlpha=.35;
+  const tower=TOWERS.find(w=>w.b===o.b);if(tower)g.globalAlpha=tower.veil;
+  else if(behind&&[0,-20,-42,-60].some(h=>o.solid(px-ox,py+h-oy)))g.globalAlpha=.35;
   g.drawImage(o.img,ox+o.left,oy+o.up,o.w,o.h);g.restore();
 }
 function draw(){
@@ -3983,10 +4280,10 @@ function draw(){
   // Tiles on screen
   const view=[];
   const cx=Math.round(camX/TW+camY/TH),cy=Math.round(camY/TH-camX/TW);
-  const reach=Math.ceil((VW/TW+(VH+200)/TH)/2)+2;
+  const high=liftOf(player),reach=Math.ceil((VW/TW+(VH+2*TALLEST+2*high)/TH)/2)+2; // high up, the ground below shows from further off
   for(let y=cy-reach;y<=cy+reach;y++)for(let x=cx-reach;x<=cx+reach;x++){
     const [a,b]=iso(x,y);
-    if(a<-30||a>VW+30||b<-20||b>VH+(RUINS.has(x+','+y)?200:60)||x<0||y<0||x>=W||y>=H)continue;
+    if(a<-30||a>VW+30||b<-20||b>VH+high+(towerAt(x,y)?TALLEST+30:RUINS.has(x+','+y)?200:60)||x<0||y<0||x>=W||y>=H)continue;
     view.push([x,y]);
   }
   sea(view);
@@ -3997,27 +4294,42 @@ function draw(){
   const items=view.filter(([x,y])=>TALL.includes(at(x,y))).map(([x,y])=>({fx:x,fy:y,tile:1}))
     .concat(ents.filter(e=>flat(e,player)<22));
   const room=BUILDINGS.find(inside);
-  if(player.z&&room)for(const [x,y] of view)if(interior(x,y,room)&&!stairwell(x,y))items.push({fx:x,fy:y,upper:1});
-  if(player.z)for(const d of UPSTAIRS.values())items.push({fx:d.x,fy:d.y,decor:d});
+  if(player.z&&room)for(const [x,y] of view)if(interior(x,y,room)&&!stairwell(x,y,player.z))items.push({fx:x,fy:y,upper:1});
+  if(player.z>1&&room){const {foot,head}=flightDown(player.z); // what can be seen of the floor below, through the opening
+    for(let y=head.y-3;y<=head.y;y++)for(let x=foot.x-3;x<=head.x;x++)if(interior(x,y,room)&&!stairwell(x,y,player.z-1))items.push({fx:x,fy:y,upper:1,below:1})}
+  if(player.z)for(const d of LEVELS[player.z].values())items.push({fx:d.x,fy:d.y,decor:d});
   LITTER.forEach((d,i)=>{if(flat(d,player)<22)items.push({fx:d.x+(onCounter(d)?.02:-.02)+Math.min(i,900)*1e-5,fy:d.y,z:d.z,litter:d})}); // later ones on top; // just behind whoever stands on it
   for(const d of DECOR.values())if(Math.abs(d.x-player.x)<20&&Math.abs(d.y-player.y)<20)items.push({fx:d.x,fy:d.y,decor:d});
   for(const m of [ENTRY,EXIT])if(Math.abs(m.x-player.x)<20&&Math.abs(m.y-player.y)<20)items.push({fx:m.x,fy:m.y,mouth:m});
+  if(room===ALEHOUSE)items.push({fx:TURRET.x-1.3,fy:TURRET.y-1.3,z:player.z,arch:1}); // the way in to the turret stair
   // a mouth covers the rock beside it, but never whoever stands in front of it
-  const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?.6:0)-(e.hp<=0?.04:0)-(e.decor?.deep||0)+(climb&&e===player&&!player.z?.9:0); // the dead lie under anything on their tile
+  const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?e.below?.65:.6:0)-(e.hp<=0?.04:0)-(e.decor?.deep||0)+(climb&&e===player&&(player.z|0)===climb.low?.9:0); // the dead lie under anything on their tile
     const front=!e.tile&&[ENTRY,EXIT].find(m=>e.fy>m.y+.5&&Math.abs(e.fx-m.x)<3&&e.fy<m.y+3);return front?Math.max(d,front.x+front.y+1.06):d};
   items.sort((a,b)=>depth(a)-depth(b)||(a.tile?-1:1));
   // under a roof, only the walls can be seen
   const shown=items.filter(e=>{
+    if(e.z>ATTIC)return player.z===e.z;
     const p={x:Math.round(e.fx),y:Math.round(e.fy)};
     const edgeWall=e.tile&&'WD'.includes(at(p.x,p.y))&&BUILDINGS.some(b=>within(p,b)&&!interior(p.x,p.y,b));
     if(roofed(p))return !!edgeWall;
     if(room&&interior(p.x,p.y,room))return e.upper||(e.decor?!!e.decor.up===!!player.z:e.tile?!player.z:(e.z|0)===(player.z|0));
     return true;
   });
-  for(const e of addRoofs(shown)){
+  let order=addRoofs(shown);veilTowers();
+  for(const {b:room} of TOWERS){ // a tall building stands up in front of all that lies behind it, other roofs and trees included
+    const back=e=>{const [l,t,r,b]=e.roof?e.roof.b:[e.fx,e.fy,e.fx,e.fy];return r<room[0]-.5&&t<=room[3]+.5||b<room[1]-.5&&l<=room[2]+.5};
+    order=[...order.filter(back),...(player.z===ATTIC&&room===ALEHOUSE?[{attic:1}]:[]),...order.filter(e=>!back(e))]}
+  { // the turret: after the house it stands on, before whatever is in front of it; and round those who are up in it
+    const aloft=e=>e.z>ATTIC||e===player&&!!climb?.spiral||room===ALEHOUSE&&!e.tile&&!e.roof&&!e.upper&&!e.decor&&!e.arch&&!e.mouth // or stands on the stair landing, past the arch
+        &&Math.abs(e.fx-SPIRAL.x)<.75&&Math.abs(e.fy-SPIRAL.y)<.75&&e.fx+e.fy>SPIRAL.x+SPIRAL.y-.6,ahead=e=>!e.roof&&!aloft(e)&&!(e.tile&&towerAt(e.fx,e.fy))&&(e.fx>TURRET.x+.5||e.fy>TURRET.y+.5)&&e.fx+e.fy>TURRET.x+TURRET.y;
+    order=[...order.filter(e=>!aloft(e)&&!ahead(e)),{turret:'back'},...order.filter(aloft),...(player.z>ATTIC||room===ALEHOUSE?[{turret:'front'}]:[]),...order.filter(ahead)]}
+  for(const e of order){
+    if(e.turret){drawTurret(e.turret);continue}
+    if(e.arch){stairArch();continue}
+    if(e.attic){atticRoof();continue}
     if(e.roof){drawRoof(e.roof);continue}
     if(e.tile){prop(e.fx,e.fy);continue}
-    if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-STOREY-13,50,26);continue}
+    if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-floorAt(player.z-(e.below?1:0))-13,50,26);continue}
     if(e.decor){drawDecor(e.decor);continue}
     if(e.mouth){drawMouth(e.mouth);continue}
     if(e.litter){drawLitter(e.litter);continue}
@@ -4035,7 +4347,7 @@ function draw(){
   if(player.y>=120){const [a,b]=iso(player.fx,player.fy),r=g.createRadialGradient(a,b-20,50,a,b-20,260);
     r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.94)');g.fillStyle=r;g.fillRect(0,0,VW,VH)}
   drawShots();
-  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=(player.z|0)*STOREY;text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
+  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=floorAt(player.z);text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
   nameLitter();
   minimap();
   if(player.hp<=0){
@@ -4109,12 +4421,12 @@ cv.addEventListener('click',ev=>{
   // the chest is picked by its picture
   const box=chests().filter(c=>{if(roofed(c)||player.z)return false;const [x,y]=iso(c.x,c.y);return Math.abs(mx-x)<(c.relic?22:18)&&my>y-(c.relic?32:24)&&my<y+10}).sort((a,b)=>(b.x+b.y)-(a.x+a.y))[0];
   if(box){if(openBox!==box)useChest(box);return} // the second click of a double-click must not shut it again
-  const hit=alive().filter(e=>e!==player&&dist(e,player)<22&&!roofed(e)).find(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-(e.z|0)*STOREY;return Math.abs(mx-x)<13&&my>y-56&&my<y+6||e.x===tx&&e.y===ty});
+  const hit=alive().filter(e=>e!==player&&dist(e,player)<22&&!roofed(e)).find(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-floorAt(e.z);return Math.abs(mx-x)<13&&my>y-56&&my<y+6||e.x===tx&&e.y===ty});
   if(hit){
     if(!attack&&hit===nearSeller()){if(trading!==hit&&talking!==hit)talkTo(hit);return}
     target=hit;fray(`You target ${hit.name}.`);
     if(protect&&hit.kind==='neutral')fray('Target protection will stop you attacking this one.');
-  }
+  }else if(ev.detail<2&&onCoffin(mx,my))log('Find him, brother.'); // once, even for a double-click
 });
 addEventListener('keyup',e=>{
   held.delete(e.code);
@@ -4201,6 +4513,15 @@ const MUSIC=(()=>{
       timpani(t,d,m,v,out){const x=osc('sine',hz(m)*1.15,t,t+2.2,ping(t,2.2,v,out));x.frequency.setValueAtTime(hz(m)*1.15,t);x.frequency.exponentialRampToValueAtTime(hz(m),t+.09);osc('sine',hz(m)*1.5,t,t+1,ping(t,1,v*.35,out));noise(t,t+.12,filter('lowpass',500,.6,ping(t,.12,v*.8,out)))},
       tambourine(t,d,m,v,out){noise(t,t+.13,filter('highpass',6500,.7,ping(t,.12,v,out)))},
       block(t,d,m,v,out){osc('sine',hz(m),t,t+.1,ping(t,.09,v,out));osc('sine',hz(m)*1.52,t,t+.07,ping(t,.05,v*.5,out))},
+      // for the portal alone, older and stranger than the rest: a struck crystal, a slow glow that opens and closes, a soft pulse, low brass, a hammer on iron, and a hum felt more than heard
+      glass(t,d,m,v,out){for(const [r,a,l] of [[1,.7,2],[2,.22,1.2],[3.01,.12,.6],[6.1,.04,.22]])osc('sine',hz(m)*r,t,t+l,ping(t,l,v*a,out))},
+      aura(t,d,m,v,out){const end=t+d+1.7,f=filter('lowpass',300,1.1,env(t,d,1.1,1.5,v*.5,out));f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(1300,t+d*.55);f.frequency.linearRampToValueAtTime(320,end);
+        for(const c of [-9,0,9])osc('sawtooth',hz(m),t,end,f,c)},
+      pulse(t,d,m,v,out){const f=filter('lowpass',1100,3,ping(t,.7,v,out));f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(220,t+.45);for(const c of [-5,5])osc('sawtooth',hz(m),t,t+.72,f,c)},
+      brass(t,d,m,v,out){const end=t+d+.3,f=filter('lowpass',260,.8,env(t,d,.07,.22,v*.5,out));f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(1500,t+.14);f.frequency.linearRampToValueAtTime(750,end);
+        for(const c of [-7,0,6])osc('sawtooth',hz(m),t,end,f,c)},
+      anvil(t,d,m,v,out){for(const [r,a,l] of [[1,.5,.9],[2.76,.4,.6],[5.4,.22,.35],[8.9,.1,.16]])osc('sine',hz(m)*r,t,t+l,ping(t,l,v*a,out));noise(t,t+.05,filter('highpass',3000,.7,ping(t,.045,v*.8,out)))},
+      hum(t,d,m,v,out){const e=env(t,d,.7,1,v,out);osc('sine',hz(m),t,t+d+1.1,e);osc('sine',hz(m)*2,t,t+d+1.1,gain(.25,e))},
       drip(t,d,m,v,out){const x=osc('sine',hz(m),t,t+.16,ping(t,.14,v,out));x.frequency.setValueAtTime(hz(m)*.7,t);x.frequency.exponentialRampToValueAtTime(hz(m),t+.05)},
       wind(t,d,m,v,out){const f=filter('bandpass',330,2.2,env(t,d,TAIL-1,TAIL-1,v,out)),l=o.createGain();l.gain.value=130;l.connect(f.frequency);osc('sine',2/d,t,t+d+TAIL,l);noise(t,t+d+TAIL,f)}};
   }
@@ -4277,7 +4598,36 @@ const MUSIC=(()=>{
       p('drip',.6,.09,.9,[13,41,58,77,83,104,121,150,171].map((at,i)=>({at:at+.4,len:1,m:88+i*5%9})));
       p('wind',0,.5,.2,[{at:0,len:204,m:60}]);
     }};
-  const SCORES={town,wilds,cave};
+  // Portal: half a hymn, half a war machine, both on E and in five. The crystals, the glow and the voices are the holy place it was;
+  // low brass, hammers and drums are the power that took it. The flat second (F) and the major B pull the hymn towards the dark.
+  const portal={step:.26,bar:10,bars:32,room:4.8,play(p){
+      const A='Em Em C Em F Em B Em',B='Em F Em C Am F B B',all=chords([A,A,B,A].join(' '),10);
+      const hymn='b4:4 e5:4 d5:2 | e5:4 g5:4 f#5:2 | g5:4 e5:4 c5:2 | b4:6 e5:4 | c5:4 f5:4 a5:2 | g5:4 e5:4 b4:2 | d#5:4 f#5:4 d#5:2 | e5:10',
+        under='e4:4 b4:4 a4:2 | b4:4 b4:4 b4:2 | c5:4 g4:4 g4:2 | e4:6 b4:4 | f4:4 c5:4 c5:2 | b4:4 b4:4 e4:2 | f#4:4 b4:4 f#4:2 | b4:10',
+        march='e3:3 g3:2 b3:3 a3:2 | c4:5 a3:3 f3:2 | e3:3 b3:2 e4:5 | g3:3 c4:2 e4:3 d4:2 | c4:5 a3:3 e3:2 | f3:3 a3:2 c4:3 a3:2 | d#4:5 b3:3 f#3:2 | b3:10';
+      const bars=(a,b)=>all.filter(c=>c.at>=a*10&&c.at<b*10),each=(cs,fn)=>cs.flatMap(c=>fn(c).map(([at,n,v=1,len=1])=>({at:c.at+at,len,m:c.root+n,v})));
+      // the crystals never stop, and each is answered from the other side; they draw back while the machine has the floor
+      const ripple=each(all,c=>[24,31,36,38,43,38,36,31,36,31].map((n,i)=>[i,n,(i===0||i===3||i===6||i===8?1:.5)*(c.at>=160&&c.at<240?.55:1)]));
+      p('glass',-.4,.2,.5,ripple);p('glass',.5,.085,.9,ripple.map(n=>({...n,at:n.at+1.5})).filter(n=>n.at<319));
+      p('aura',0,.12,.45,each(all,c=>[[0,12,1,10],[0,19,.8,10],[0,24+c.third,.55,10]]));
+      p('hum',0,.25,.1,each(all,()=>[[0,0,1,10]]));p('wind',0,.22,.3,[{at:0,len:338,m:60}]);
+      // the place by itself, with hammers somewhere far below; then the voices, and the pulse waking under them
+      p('anvil',.45,.06,.95,[1,3,5,6,7].flatMap(b=>[[6,1],[8,.6]].map(([s,v])=>({at:b*10+s,len:1,m:74,v}))));
+      p('choir',-.15,.44,.6,hymn,8);p('choir',.15,.3,.6,under,8);
+      p('pulse',.1,.13,.35,each(bars(8,16),()=>[[0,12],[3,12,.6],[6,19,.8],[8,12,.6]]));
+      // the machine: brass in front with its own shadow an octave down, hammers and drums in 3+3+2+2, the voices only a cold held line
+      p('brass',-.1,.42,.4,march,16);p('brass',.2,.24,.35,line(march).map(n=>({...n,m:n.m-12})),16);
+      p('choir',0,.17,.7,'b4:10 | c5:10 | b4:10 | c5:10 | e5:10 | f5:10 | f#5:10 | d#5:10',16);
+      // both at once: the hymn over the marching brass, the organ beneath the voices
+      p('choir',-.15,.5,.6,hymn,24);p('choir',.15,.33,.6,under,24);p('organ',0,.24,.5,line(hymn).map(n=>({...n,m:n.m-12})),24);
+      p('brass',.1,.27,.4,each(bars(24,30),()=>[[0,12,1,3],[3,19,.7,3],[6,12,.9,4]]));
+      p('pulse',.1,.15,.35,each(bars(16,30),()=>[[0,12],[3,12,.7],[6,19,.8],[8,12,.7]]));
+      const strike=(name,pan,vol,send,m,a,b,at)=>p(name,pan,vol,send,Array.from({length:b-a},(_,i)=>at.map(([s,v])=>({at:(a+i)*10+s,len:1,m,v}))).flat());
+      strike('timpani',-.1,.4,.45,40,16,30,[[0,1],[3,.55],[6,.8],[8,.6]]);strike('timpani',-.1,.22,.6,40,8,16,[[0,1]]);strike('timpani',-.1,.26,.6,40,30,32,[[0,1]]);
+      strike('anvil',.35,.13,.5,74,16,30,[[3,.7],[6,1],[8,.6]]);
+      p('bell',.2,.26,.7,[[0,76],[8,64],[16,64],[24,76],[31,64]].map(([b,m])=>({at:b*10,len:1,m}))); // only over E minor, where its own minor third belongs
+    }};
+  const SCORES={town,wilds,cave,portal}; // the portal last: the noise is drawn in turn, so the other three come out exactly as they did
 
   // Play a score into a buffer, a few bars at a time (far quicker than all at once). What still rings after the last
   // bar is laid over the first, so the loop has no seam.
@@ -4302,13 +4652,13 @@ const MUSIC=(()=>{
       for(let c=0;c<2;c++){const a=raw.getChannelData(c),b=out.getChannelData(c);for(let i=0;i<a.length;i++)b[(from+i)%len]+=a[i]}
     }
     let sum=0,top=0;for(let c=0;c<2;c++)for(const v of out.getChannelData(c)){sum+=v*v;top=Math.max(top,Math.abs(v))}
-    const k=Math.min(.12/Math.sqrt(sum/len/2),.95/top); // all three equally loud
+    const k=Math.min(.12/Math.sqrt(sum/len/2),.95/top); // all equally loud
     for(let c=0;c<2;c++){const b=out.getChannelData(c);for(let i=0;i<len;i++)b[i]*=k}
     return out;
   }
   // ---- Where each is heard: the town's own reaches two squares beyond its outermost walls ----
   const edge=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...BUILDINGS.map(b=>b[i]))+(i<2?-2:2));
-  const zone=(x,y)=>y>=120?'cave':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
+  const zone=(x,y)=>y>=120?'cave':x>=SQUARE.x0&&x<=SQUARE.x1&&y>=SQUARE.y0&&y<=SQUARE.y1?'portal':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
   const FADE=2.5,GAP=1.5; // seconds: for one track to go, the silence after it, and FADE again for the next to come
   const HOME=.3; // coming in from the wilds is quick, with no silence: the town is playing by the time you reach its walls
   let quiet=GAP,outside=false; // how long it has been silent, and whether the player was last in the wilds
@@ -4340,7 +4690,7 @@ const MUSIC=(()=>{
     stop(){playing=false;settle()},
     toggle(){on=!on;remember('music',on);if(on)prepare();settle()},
     setVolume(v){volume=v;remember('volume',v);settle()},
-    follow(dt){ // town and wilds take turns: one fades right out, and after a silence the other comes in. Caves cut in and out at once
+    follow(dt){ // town, wilds and portal take turns: one fades right out, and after a silence the other comes in. Caves cut in and out at once
       const here=zone(player.x,player.y),names=Object.keys(tracks),cut=here==='cave'||tracks.cave?.level>0;
       if(here!=='town')outside=here==='wilds';
       const homeward=outside&&here==='town',fade=homeward?HOME:FADE,gap=homeward?0:GAP;
