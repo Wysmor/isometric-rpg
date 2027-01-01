@@ -3636,6 +3636,17 @@ const signAt=(mx,my)=>[...DECOR.values()].find(o=>{if(!o.sign||flat(o,player)>=2
   const [a,b]=iso(o.x,o.y),x=a-o.out*15.4,y=b+o.out*7.7-55; // the middle of the board
   return Math.abs(mx-x)<15&&Math.abs(my-y)<20||Math.abs(mx-a)<6&&my>b-86&&my<b-40}); // or the top of the post
 function readSign(o){SIGN_FOR[o.sign].forEach(k=>log(SHOPS[k].hello))}
+// a clump of flowers round the foot of a sign post
+function flowerBed(a,b){
+  const heads=['#d8483a','#e8c23c','#f0ece0','#9a62c8'];
+  g.lineCap='round';
+  [[-10,0],[-7,4],[-3,6],[4,6],[8,3],[11,-1],[-6,-2],[6,-2],[0,7]].forEach(([dx,dy],i)=>{
+    const x=a+dx,y=b+dy,h=5+i%3*1.5,sway=Math.sin(performance.now()/700+i)*.6;
+    g.strokeStyle='#3f6a2a';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+sway,y-h);g.moveTo(x,y-1);g.lineTo(x-2.5,y-3);g.moveTo(x,y-1);g.lineTo(x+2.5,y-2.5);g.stroke();
+    g.fillStyle=heads[i%4];g.beginPath();g.arc(x+sway,y-h,2,0,7);g.fill();
+    g.fillStyle='#6b4a12';g.fillRect(x+sway-.5,y-h-.5,1,1);
+  });
+}
 function hangingSign(o,a,b){
   const now=performance.now(),P=(u,h)=>[a-u*o.out*24,b+u*o.out*12-h], // u runs along the arm, straight out from the shop front, h is height
     beam=(p,q,w)=>{g.lineCap='butt';for(const [k,c] of [[w+1.6,'#1b120a'],[w,'#5a3d22'],[w*.35,'#77532f']]){g.strokeStyle=c;g.lineWidth=k;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}};
@@ -3678,7 +3689,7 @@ const onCoffin=(mx,my)=>{ // whether the pointer is on it, from the floor up to 
 function drawDecor(o){
   const [a,b]=iso(o.x,o.y);
   if(o.coffin){if(o.coffin==='foot')drawCoffin(a,b);return}
-  if(o.sign){hangingSign(o,a,b);return}
+  if(o.sign){hangingSign(o,a,b);if(o.sign==='anvil')flowerBed(a,b);return}
   if(o.ale){aleWork(o,a,b);return}
   if(o.bake){bakeWork(o,a,b);return}
   if(o.smith){smithWork(o,a,b);return}
