@@ -194,6 +194,7 @@ function fit(){
 }
 const WEAPONS={0:{name:'Fists',min:1,max:2,speed:1.3,cost:3,acc:75},1:{name:'Fast Dagger',min:3,max:6,speed:1.2,cost:4,acc:75},2:{name:'Heavy Broadsword',min:9,max:16,speed:2.4,cost:9,acc:70},3:{name:'Basic Sword',min:6,max:7,speed:1.3,cost:4,acc:75},4:{name:'Basic Bow',min:3,max:3,speed:1.8,cost:3,acc:80,bow:1},5:{name:'Tomb Blade',min:9,max:12,speed:1.3,cost:5,acc:78}}; // acc: chance to hit, in percent, before strength and dodging
 // World exported from the Goblin Field prototype: one letter per tile, run-length encoded
+const CELLAR=[11,149,27,162]; // the ale house cellar, walls and all, set apart in the rock: left, top, right, bottom
 const PAD=48,SRC=120,W=SRC+PAD,H=188,RLE='470w3g111w8g108w10g83w5g20w11g85w5g17w12g86w7g13w13g86w11g2w1g6w13g86w34g66w3g16w34g65w8g12w34g64w9g12w33g63w11g12w33g36w19g3w16g13w32g34w40g14w32g32w42g14w31g31w43g15w30g31w25g16W3g14w30g31w26g1W14b1W4g12w31g31w26g1W14b1W5g10w31g31w27g1W4b1W9b1W5g10w30g31w16g8W4g1W4b1W9b1W5g9w31g31w16g1W2S1H2S1C1W4g1W4b1W9b1W5g7w33g31w16g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W14b1W45g30w17g1W6b1W4g1W8b3W3b1W44g31w17g1W6b1W4g1W14b1W44g31w17g1W6b1W4g1W14b1W44g31w17g4W1D3W4g7W1D8W44g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d52g31w21g1d14g1d53g30w21g1d5g3p6g1d53g30w18g9d1p1O1p9d52g29w18g1d8g3p8g1d52g29w18g1d9g1d9g1d53g28w18g1d9g1d9g1d61g20w15g3W1D3W6g1d6g3W1D3W60g18w15g1W5b1W6g1d6g1W5b1W61g17w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5b1W6g1d6g1W5b1W62g16w15g1W5T1W3g3W1D3W3g1W5T1W63g15w15g1W5b1W3g1W5b1W3g1W5b1W64g14w15g7W3g1W5b1W3g7W64g14w25g1W5b1W25g2o49g12w25g1W5T1W78g10w25g1W5b1W79g9w25g7W79g9w86g2w24g8w87g1w24g8w67g2o18g1w24g8w87g1w24g8w87g2w23g8w79g2o7g1w23g8w88g1w23g9w63g10f14g1w23g9w62g2f8m3f6g2o4g1w23g9w60g3f6m2M2m3f11g2w22g9w60g2f2m8M2m2f13g2w20g9w59g2f3m9M2m2f13g1w20g10w57g2f2m13M1m3f11g2w18g11w56g3f1m14M3m2f11g1w18g11w55g3f2m15M3m1f11g1w18g11w55g2f2m16M3m2f10g2w17g11w54g3f1m18M2m2f4s7g1w18g10w49g2o3g2f2m19M1m5w3s5g1w18g10w54g1f3m19M2m1f3s2w1g4s1g2w17g10w53g2f2m21M1m2f1g3s4w3s1w16g11w53g2f2m21M1m2f3g4s5w2s13g11w53g3f2m21M1m2f7g3s2w5s10g11w53g3f1m22M1m1f1m9g2s3w1g4s7g12w48g2o3g3f1m21M2m1f1m1f1g2o6g4s3w1g2s4g14w54g2f1m21M2m3f12g3s3w2s17w54g2f2m20M4m1f14g3s20w53g3f2m20M4m1f2o14g5s16w53g4f2m19M2m2f21g2s15w54g3f2m19M2m2f22g2s14w50g2o3g3f2m17M3m1f24g2s13w57g3f1m16M2m2f26g12w59g3f1m14M2m2f28g11w60g3f1m12M3m1f1m1f27g11w61g3f3m6M1m3M4f1m27g11w60g5f9m1M1E1M1f1m2f29g10w59g1f1g1f1g5f3m6f1m2f31g9w64g12f2g1f33g8w63g4f6g2f37g8w64g1f48g8w112g8w111g9w111g9w109g11w109g11w108g12w108g13w99g5w1g17w92g41w78g47w26g22w24g50w18g32w18g57w8g40w11g2067w1763x2c2x2c96x2c15x3c2x2c95x3c15x7c94x4c13x9c90x8c13x9c91x6c17x3c1x2c95x2c17x3c1x2c92x5c17x3c1x2c92x5c17x6c92x2c20x6c92x2c20x6c92x2c20x6c92x2c18x8c89x5c18x8c89x5c18x8c89x2c21x8c89x2c9x20c89x4c7x20c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x4c8x6c5x2c2x4c89x2c10x2c1x2c6x2c2x4c89x17c4x10c89x31c101x2c2x9c4x2c101x2c7x4c3x3c101x4c5x4c3x3c84x3c14x4c5x4c3x3c84x3c14x4c5x4c3x3c81x24c4x11c81x23c5x11c82x4c4x10c1x2c6x7c1x3c82x4c4x3c5x5c6x7c1x2c83x4c4x3c5x5c6x10c83x4c4x4c4x5c6x10c68x52c68x52c73x4c7x11c6x7c3x5c77x4c7x11c6x7c3x5c96x1c119x1X1619x';
 const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const wrap=(n,p)=>((n%p)+p)%p;
@@ -288,11 +289,14 @@ const {MAP,CAPE,SQUARE,SMOOTH,NECK}=(()=>{
   for(let y=133;y<=143;y++)for(let x=44;x<=59;x++){
     const hall=x<=55&&Math.min(x-44,55-x)+Math.min(y-133,143-y)>=3,way=x>55&&Math.abs(y-138)<=1;
     if((hall||way)&&cells[y*W+x+PAD]==='x')cells[y*W+x+PAD]='p'}
+  // the cellar under the ale house: V its stone walls, L its floor, U the steps back up
+  {const [l,t,r,b]=CELLAR;for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)cells[y*W+x]=x===l||x===r||y===t||y===b?'V':'L';cells[(t+3)*W+l+1]='U'}
   return {MAP:cells.join(''),CAPE:cape,SQUARE:sq,
     NECK:{x0:sq.x1+1,x1:coast.x+3,row,wet:new Set(added.filter(([x])=>x>sq.x1).map(([x,y])=>x+','+y))},SMOOTH:(x,y)=>y<120&&x>sq.x1+2&&!neck(x,y)&&!channel(x,y)};
 })();
 const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H?MAP[y*W+x]:'x';
-const SOLID='wmMWTOHSCxGR';
+const SOLID='wmMWTOHSCxGRV';
+const inCellar=(x,y)=>x>=CELLAR[0]&&x<=CELLAR[2]&&y>=CELLAR[1]&&y<=CELLAR[3];
 const WINDOWS=new Set(["39,19", "44,19", "39,30", "44,30", "34,23", "34,26", "49,23", "49,26", "20,23", "22,23", "19,30", "23,30", "18,25", "18,28", "24,28", "31,55", "35,55", "31,62", "35,62", "29,57", "29,60", "37,57", "37,60", "21,40", "25,40", "21,46", "25,46", "20,42", "20,44", "26,42", "26,44", "31,44", "35,44", "31,50", "35,50", "30,46", "30,48", "36,46", "36,48", "41,40", "46,40", "49,40", "52,40", "41,51", "46,51", "49,51", "52,51", "40,42", "40,46", "40,49", "54,43", "54,46", "54,49"].map(k=>{const [x,y]=k.split(',').map(Number);return (x+PAD)+','+y}));
 const BUILDINGS=[[29, 55, 37, 62], [34, 19, 49, 30], [20, 40, 26, 46], [30, 44, 36, 50], [40, 40, 54, 51], [18, 23, 24, 30]].map(([l,t,r,b])=>[l+PAD,t,r+PAD,b]); // left, top, right, bottom
 // The blacksmith's, last in that list, and the part of its yard under the lean-to roof
@@ -1179,6 +1183,35 @@ const flat=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const dist=(a,b)=>(a.z|0)===(b.z|0)?flat(a,b):99; // nothing reaches between floors
 const STOREY=34;
 // Upstairs you can walk anywhere inside the walls of the building you climbed in
+// ---- The cellar under the ale house, reached by a trapdoor at the end of the bar ----
+const TRAP={x:ALEHOUSE[0]+1,y:ALEHOUSE[1]+3},STEPS={x:CELLAR[0]+1,y:CELLAR[1]+3};
+const CELLAR_FLAT=[]; // what lies on the cellar floor, and is walked over
+const CELLAR_TORCHES=[[11,154],[11,159],[14,149],[27,157]];
+{const put=(x,y,o)=>DECOR.set(x+','+y,Object.assign({x,y},o)),sacks=(x,y)=>put(x,y,{ale:'sacks',slots:4,name:'Sacks'});
+  for(let x=17;x<=26;x++)put(x,150,{ale:'winerack',first:x===17}); // two thirds of the back wall
+  for(const y of [154,156,158,160])put(12,y,{ale:'cask',s:1.85}); // the great casks
+  for(const x of [16,17,18,19])put(x,154,{ale:'cask',s:1.27,turn:1}); // a row of middling ones down the middle
+  for(const x of [16,17,18])put(x,158,{ale:'cask',s:1.27,turn:1});
+  for(const [x,y] of [[22,154],[23,154],[22,158],[23,158],[15,161],[17,161]])put(x,y,{ale:'firkins',turn:1}); // small ones, stacked
+  for(const y of [154,155])put(26,y,{ale:'cask',s:1.27});
+  for(const [x,y] of [[16,161],[18,161],[26,159]])put(x,y,{ale:'cask',s:.86,turn:x<26});
+  for(const [x,y] of [[12,150],[14,150],[20,158],[21,161],[22,161],[26,161]])sacks(x,y);
+  for(const [x,y,lean] of [[13,150,'n'],[26,152,'e'],[12,161,'w']])put(x,y,{ale:'brooms',lean});
+  for(const [x,y,lean,set] of [[15,150,'n',['shovel','fork']],[12,159,'w',['rake']],[26,157,'e',['axe','shovel']],[24,161,'s',['fork','rake']],[26,150,'e',[]]])if(set.length)put(x,y,{ale:'tools',lean,set});
+  put(16,150,{ale:'crate'});put(23,161,{ale:'crate'});put(25,161,{ale:'bucket'});
+  CELLAR_FLAT.push({x:14.2,y:156.1,k:'mallet'},{x:20.3,y:156.1,k:'broom'},{x:24.2,y:159.6,k:'shovel'},{x:19.9,y:152.2,k:'hoop'},{x:14.8,y:159.4,k:'rope'},{x:24.6,y:152.8,k:'mallet'},{x:13.9,y:154.9,k:'straw'},{x:20.8,y:160,k:'straw'});
+}
+const trapOpen=()=>openDoors.has(TRAP.x+','+TRAP.y),nearTrap=()=>!player.z&&Math.max(Math.abs(player.x-TRAP.x),Math.abs(player.y-TRAP.y))===1;
+function useTrap(){
+  if(!nearTrap()){log(player.x===TRAP.x&&player.y===TRAP.y?'Step off the trapdoor to open it.':'You need to stand beside the trapdoor.');return}
+  if(!trapOpen()){openDoor(TRAP.x,TRAP.y);log('You heave the trapdoor open. Steps lead down into the dark.')}
+  else{openDoors.delete(TRAP.x+','+TRAP.y);log('You let the trapdoor drop shut.')}
+}
+function cellarWay(down){ // through the trapdoor, either way; let go of the keys, or you would walk straight back
+  if(down)travel(STEPS.x+1,STEPS.y,'You climb down into the cellar.');
+  else{travel(TRAP.x+1,TRAP.y,'You climb back up into the ale house.');openDoor(TRAP.x,TRAP.y)}
+  held.clear();tap=null;
+}
 const interior=(x,y,b)=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3];
 // Doors stay shut until you walk into one or double-click it, and swing to once you move away
 const openDoors=new Set(),shutDoor=(x,y)=>at(x,y)==='D'&&!openDoors.has(x+','+y);
@@ -1499,6 +1532,8 @@ function update(dt){
     const here=at(player.x,player.y);
     if(here==='E')travel(EXIT.x,EXIT.y-1,'You step into the darkness of the cave.');
     else if(here==='X')travel(ENTRY.x,ENTRY.y+1,'You climb back into the daylight.');
+    else if(here==='U')cellarWay(false);
+    else if(!player.z&&player.x===TRAP.x&&player.y===TRAP.y&&trapOpen())cellarWay(true);
   }
   const t=target;
   // setting off lets the string down
@@ -2845,7 +2880,7 @@ function daylight(){
   g.globalCompositeOperation='lighter';g.fillStyle=r;g.fillRect(-70,-70,140,140);g.restore();
 }
 const stamp=(img,a,b,k=1)=>g.drawImage(img,a-img.width/4*k,b-(img.height/2-14)*k,img.width/2*k,img.height/2*k);
-const groundOf=t=>({o:'g',E:'f',X:'c',D:'b',W:'b',T:'b',H:'b',S:'b',C:'b',O:'p',m:'f',M:'f',x:'c',G:'k',R:'g',r:'g'})[t]||t;
+const groundOf=t=>({o:'g',E:'f',X:'c',D:'b',W:'b',T:'b',H:'b',S:'b',C:'b',O:'p',m:'f',M:'f',x:'c',G:'k',R:'g',r:'g',L:'p',V:'p',U:'p'})[t]||t;
 // ---- The ancestors' cyan floor: whole by the portal, failing toward the ruined walls ----
 const FLOOR=new Map();
 (function layFloor(){
@@ -3008,7 +3043,7 @@ function cover(x,y){
   const mouth=[ENTRY,EXIT].some(m=>{const u=(x-y)-(m.x-m.y),v=x+y-m.x-m.y;return v>0&&v<5&&Math.abs(u)<3});
   return {low,room,fade:!low&&!(player.z>1)&&(mouth||dy>0&&dy<10&&Math.abs(dx)<3)};
 }
-const TALL='WDomMTOHSCxGR';
+const TALL='WDomMTOHSCxGRVU';
 // The town well, modelled and lit per pixel like the characters
 function wellSprite(){
   const WD=160,HT=200,Z=new Float32Array(WD*HT).fill(-1e9),C=new Array(WD*HT);
@@ -3603,7 +3638,46 @@ function aleWork(o,a,b0){
     if(o.up&&!o.rise&&o.free)rail(-.5); // no wall on the far side
     for(let i=0;i<4;i++)box(-.5+i*.25,-.25+i*.25,-.44,.46,0,(o.k*4+i+1)/(4*(o.n||3))*STOREY,['#b58a56','#74502c','#573a1e']);
     if(o.up&&!o.rise)rail(.5);
+  if(kind==='cask'||kind==='firkins'){ // a cask on its side in a cradle, in three sizes; turn: lying along the other axis
+    const t=o.turn,Q=t?(u,v,h)=>P(v,u,h):P,B=t?(u0,u1,v0,v1,...rest)=>box(v0,v1,u0,u1,...rest):box,
+      cask=(s,dv,lift)=>{
+        const R=11*s,mid=lift+3+R,L=.31*Math.min(s,1.5);
+        if(!lift)for(const u of [-L*.75,L*.55])B(u-.06*s,u+.06*s,dv-.27*s,dv+.27*s,0,6*s,dark);
+        const p=Q(-L,dv,mid),q=Q(L,dv,mid),ang=Math.atan2(q[1]-p[1],q[0]-p[0]);g.lineCap='butt';
+        const ring=(c,rx,ry,fill,w)=>{g.beginPath();g.ellipse(c[0],c[1],rx,ry,t?-.12:.12,0,7);if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=edge;g.lineWidth=w;g.stroke()};
+        ring(p,R*.55,R,'#5f3f22',1.2);
+        for(const [w,c] of [[2*R+2,edge],[2*R,'#7d542c'],[R*.8,'#97693a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}
+        for(const u of [-L*.7,-L*.1,L*.62]){const [x,y]=Q(u,dv,mid);g.strokeStyle='#5d626b';g.lineWidth=1.2+s*.7;g.beginPath();g.ellipse(x,y,R*.5,R,t?-.12:.12,t?Math.PI/2:-Math.PI/2,t?Math.PI*1.5:Math.PI/2);g.stroke()}
+        ring(q,R*.55,R,'#a87a48',1.2);g.strokeStyle='rgba(60,36,16,.6)';g.lineWidth=.7;for(const d of [-.22,0,.22]){g.beginPath();g.moveTo(q[0]+d*R,q[1]-R*.8);g.lineTo(q[0]+d*R,q[1]+R*.8);g.stroke()}
+        const k=(t?-1:1),tx=q[0]+k,ty=q[1]+R*.45;line(edge,3.4*Math.min(s,1.2),[tx,ty],[tx+k*6*s,ty+3*s]);line('#c9a850',1.8*Math.min(s,1.2),[tx,ty],[tx+k*6*s,ty+3*s]);
+      };
+    g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(a,b+2,kind==='firkins'?24:13*o.s+5,kind==='firkins'?12:6*o.s+2.5,0,0,7);g.fill();
+    if(kind==='firkins'){cask(.8,-.28,0);cask(.8,.28,0);cask(.8,0,16.5)}else cask(o.s,0,0);
     return}
+  if(kind==='winerack'){ // a tall rack of pigeonholes against the back wall, fuller here than there
+    const wood=['#8d5f34','#6b4626','#4f3219'],v=-.14;
+    box(-.5,.5,-.5,v,0,52,wood);
+    poly([P(-.46,v,3),P(.46,v,3),P(.46,v,49),P(-.46,v,49)],'#21160c',edge,.7);
+    const full=[.9,.55,.75,.35,.95,.65,.45,.85,.6,.8][o.x%10];
+    for(let row=0;row<5;row++)for(let c=0;c<4;c++){
+      const k=hash(o.x*7+c,o.y+row*13,311),[x,y]=P(-.345+c*.23,v,8+row*9.2);
+      if(k>full){g.strokeStyle='#4f3219';g.lineWidth=.7;g.beginPath();g.ellipse(x,y,2.6,2.9,0,0,7);g.stroke();continue}
+      const col=['#3f7040','#7a2735','#a8772c','#2d4f58'][(k*97|0)%4];
+      g.fillStyle=col;g.strokeStyle='#0d0905';g.lineWidth=.8;g.beginPath();g.ellipse(x,y,2.9,3.2,0,0,7);g.fill();g.stroke();
+      g.fillStyle=(k*41|0)%2?'#c9a850':'#b03a32';g.beginPath();g.arc(x+.5,y+.4,1.2,0,7);g.fill();
+      g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-1.8,y-2,1.2,1.2)}
+    for(let row=1;row<5;row++)line('#7d5530',1.4,P(-.46,v,3.4+row*9.2),P(.46,v,3.4+row*9.2));
+    for(const u of [-.46,.46])line('#8d5f34',2,P(u,v,3),P(u,v,49));
+    return}
+  if(kind==='brooms'||kind==='tools'){ // leaning on whichever wall is to hand
+    const [du,dv]={n:[0,-1],s:[0,1],w:[-1,0],e:[1,0]}[o.lean],at_=(along,out,h)=>P(du*out+(dv?along:0),dv*out+(du?along:0),h);
+    const set=o.set||['broom','broom'];
+    set.forEach((k,i)=>{const s=(i-(set.length-1)/2)*.34,lean=i%2?.05:0;leanTool(k,at_(s,.12-lean,1),at_(s*.8,.43,40+(i%2)*4),line,edge)});
+    return}
+  if(kind==='crate'){box(-.34,.34,-.34,.34,0,15,oak);line(edge,1,P(-.34,.34,0),P(.34,.34,15));line(edge,1,P(.34,.34,0),P(.34,-.34,15));return}
+  if(kind==='sacks'){for(const [u,v,h] of [[-.16,-.14,15],[.17,.12,12]]){const [x,y]=P(u,v,0);g.fillStyle='#b59a6a';g.strokeStyle=edge;g.lineWidth=.8;
+      g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x-11,y-h,x-3,y-h-2);g.lineTo(x-4,y-h-6);g.lineTo(x+4,y-h-6);g.lineTo(x+3,y-h-2);g.quadraticCurveTo(x+11,y-h,x+9,y);g.quadraticCurveTo(x,y+4,x-9,y);g.fill();g.stroke();
+      line('#6b4626',1.6,[x-3.5,y-h-2],[x+3.5,y-h-2])}return}
   if(kind==='wall'){ // a timber partition, cut away at waist height as the near walls are, reaching to whatever wall stands beside it
     const joins=(i,j)=>wallish(o.x+i,o.y+j)||LEVELS[1].get((o.x+i)+','+(o.y+j))?.ale==='wall',c=['#6b4626','#cbbd98','#9d9072'],q=.09,H=17;
     if(joins(-1,0))box(-.5,-q,-q,q,0,H,c);if(joins(0,-1))box(-q,q,-.5,-q,0,H,c);box(-q,q,-q,q,0,H+1,oak);if(joins(1,0))box(q,.5,-q,q,0,H,c);if(joins(0,1))box(-q,q,q,.5,0,H,c);return}
@@ -3686,6 +3760,70 @@ const onCoffin=(mx,my)=>{ // whether the pointer is on it, from the floor up to 
   if(player.z||flat(player,COFFIN)>12)return false;
   const [a,b]=iso(COFFIN.x,COFFIN.y);
   return [0,6,12,18,23].some(h=>{const p=(mx-a)/24,q=(my+h-b)/12,u=(p+q)/2,v=(q-p)/2;return u>-1.5&&u<.5&&Math.abs(v)<.5})};
+// a long-handled thing, from its foot to where it rests against the wall
+function leanTool(kind,foot,top,line,edge){
+  const dx=top[0]-foot[0],dy=top[1]-foot[1],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,
+    P=(along,across)=>[foot[0]+ux*along-uy*across,foot[1]+uy*along+ux*across],
+    shape=(c,...pts)=>poly(pts.map(p=>P(...p)),c,edge,.9);
+  line(edge,3.6,foot,top);line('#a37a4a',1.9,foot,top);
+  if(kind==='broom'){shape('#c9a24e',[12,-2],[12,2],[-1,8],[-2,0],[-1,-8]);for(const k of [-5,-2,1,4])line('#7d5f26',.8,P(10,k*.25),P(-1,k));line('#6b3520',2.4,P(11,-2.6),P(11,2.6))}
+  else if(kind==='shovel'){shape('#8b9097',[11,-4.5],[11,4.5],[1,5],[-2,0],[1,-5]);line('#c3c8ce',1,P(9,-2),P(1,-2.4));line(edge,3,P(d,-3.5),P(d,3.5))}
+  else if(kind==='fork'){for(const k of [-5,0,5]){line(edge,2.6,P(d-1,k),P(d+10,k));line('#aab0b7',1.2,P(d-1,k),P(d+10,k))}line(edge,3,P(d-1,-5.6),P(d-1,5.6));line('#8b9097',1.4,P(d-1,-5.2),P(d-1,5.2))}
+  else if(kind==='rake'){line(edge,3.6,P(d,-8),P(d,8));line('#74502c',2,P(d,-8),P(d,8));for(let k=-7;k<=7;k+=3.5)line(edge,1.6,P(d,k),P(d+5,k))}
+  else if(kind==='axe'){shape('#9aa0a7',[d-7,1],[d-9,9],[d+1,9],[d-1,1]);shape('#5d626b',[d-7,-3],[d-1,-3],[d-1,1],[d-7,1])}
+}
+// and what has been left lying about the cellar floor
+function drawLying(o){
+  const [a,b]=iso(o.x,o.y),edge='#17110b',line=(c,w,p,q)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
+  if(o.k==='broom')leanTool('broom',[a-13,b+4],[a+16,b-6],line,edge);
+  else if(o.k==='shovel')leanTool('shovel',[a+12,b+5],[a-15,b-5],line,edge);
+  else if(o.k==='mallet'){line(edge,3.6,[a-9,b+3],[a+7,b-3]);line('#a37a4a',1.9,[a-9,b+3],[a+7,b-3]);line(edge,9,[a+6,b-7],[a+10,b+1]);line('#74502c',7,[a+6,b-7],[a+10,b+1])}
+  else if(o.k==='hoop'){for(const [w,c] of [[3.4,edge],[1.8,'#6b7079']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(a,b,13,6.5,0,0,7);g.stroke()}}
+  else if(o.k==='rope'){for(const [r,h] of [[9,0],[7.5,-1.6],[5,-2.6]])for(const [w,c] of [[3.6,edge],[2.2,'#b59a6a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(a,b+h,r,r/2,0,0,7);g.stroke()}line('#b59a6a',2,[a+8,b+1],[a+15,b+5])}
+  else for(let i=0;i<26;i++){const x=a+hash(i,o.x|0,312)*30-15,y=b+hash(i,o.y|0,313)*14-7;line(i%3?'#b8953f':'#d8bd6a',1,[x,y],[x+hash(i,3,314)*8-4,y+hash(i,4,315)*3-1.5])}
+}
+function drawTrap(){
+  const [a,b]=iso(TRAP.x,TRAP.y),P=(u,v,h=0)=>[a+(u-v)*24,b+(u+v)*12-h],edge='#17110b',q=.44,
+    line=(c,w,p,r)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...p);g.lineTo(...r);g.stroke()},
+    face=(c,pts,w=1)=>poly(pts,c,edge,w),sq=(c,k,w)=>face(c,[P(-k,-k),P(k,-k),P(k,k),P(-k,k)],w);
+  sq('#4a3119',.5,1);
+  if(!trapOpen()){
+    sq('#7d542c',q,1.4);
+    for(const v of [-.22,0,.22])line(edge,.8,P(-q,v),P(q,v));
+    for(const u of [-.28,.26]){line(edge,3.6,P(u,-q),P(u,q));line('#5d626b',2.2,P(u,-q),P(u,q));for(const v of [-.33,-.11,.11,.33]){const [x,y]=P(u,v);g.fillStyle='#b9bec6';g.fillRect(x-.6,y-.6,1.2,1.2)}}
+    const [x,y]=P(.1,0);for(const [w,c] of [[2.8,edge],[1.4,'#d8b45a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,4,2.4,0,0,7);g.stroke()}
+    return}
+  sq('#0c0805',q,1.4);
+  g.save();g.beginPath();[P(-q,-q),P(q,-q),P(q,q),P(-q,q)].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.clip();
+  [['#a37a4a',-.4,0],['#7d5530',-.18,6],['#583a1e',.04,12],['#3a2713',.26,18]].forEach(([c,u,d])=>{face(c,[P(u,-.36,-d),P(u+.17,-.36,-d),P(u+.17,.36,-d),P(u,.36,-d)],.8)}); // the steps going down
+  g.restore();
+  const H=34,lean=.12,L=(v,h)=>P(-q-lean*h/H,v,h); // the lid, thrown back on its hinges
+  face('#6b4626',[L(-q,0),L(q,0),L(q,H),L(-q,H)],1.4);
+  for(const v of [-.22,0,.22])line(edge,.8,L(v,0),L(v,H));
+  for(const h of [7,26]){line(edge,3.6,L(-q,h),L(q,h));line('#5d626b',2.2,L(-q,h),L(q,h))}
+  face('#4f3219',[L(-q,H),L(q,H),P(-q-lean-.07,q,H),P(-q-lean-.07,-q,H)],1);
+}
+// the way back up: a steep flight to the hatch
+function cellarSteps(a,b){
+  const P=(u,v,h)=>[a+(u-v)*24,b+(u+v)*12-h],edge='#17110b';
+  for(let i=4;i>=0;i--){const u1=.5-i*.19,u0=u1-.19,z=9*(i+1);
+    poly([P(u0,.38,0),P(u1,.38,0),P(u1,.38,z),P(u0,.38,z)],'#5f3e20',edge,.8);poly([P(u1,.38,0),P(u1,-.38,0),P(u1,-.38,z),P(u1,.38,z)],'#4a3018',edge,.8);
+    poly([P(u0,-.38,z),P(u1,-.38,z),P(u1,.38,z),P(u0,.38,z)],'#a37a4a',edge,.8)}
+  g.save();g.globalCompositeOperation='lighter';const [x,y]=P(-.4,0,52),r=g.createRadialGradient(x,y,2,x,y,34);r.addColorStop(0,'rgba(255,214,140,.5)');r.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=r;g.fillRect(x-34,y-34,68,68);g.restore();
+}
+function torch(x,y){
+  g.strokeStyle='#17110b';g.lineCap='round';g.lineWidth=4.6;g.beginPath();g.moveTo(x,y+10);g.lineTo(x,y-1);g.stroke();g.strokeStyle='#74502c';g.lineWidth=2.6;g.stroke();
+  const f=Math.sin(performance.now()/110+x)*1.4;
+  for(const [c,w,h] of [['#d8521c',4.6,13],['#ffa22a',3,9],['#ffe68a',1.6,5]]){g.fillStyle=c;g.beginPath();g.moveTo(x-w,y-2);g.quadraticCurveTo(x-w,y-h*.6,x+f*w/4,y-h);g.quadraticCurveTo(x+w,y-h*.6,x+w,y-2);g.quadraticCurveTo(x,y+2,x-w,y-2);g.fill()}
+}
+// dim down there, but for the torches
+function cellarLight(){
+  g.save();g.fillStyle='rgba(12,8,20,.16)';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='lighter';
+  for(const [x,y] of CELLAR_TORCHES){const [a,b]=iso(x===CELLAR[0]?x+.6:x===CELLAR[2]?x-.6:x,y===CELLAR[1]?y+.6:y),
+      R=110+Math.sin(performance.now()/160+x+y)*4,r=g.createRadialGradient(a,b-16,6,a,b-16,R);
+    r.addColorStop(0,'rgba(255,160,70,.26)');r.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=r;g.fillRect(a-R,b-16-R,R*2,R*2)}
+  g.restore();
+}
 function drawDecor(o){
   const [a,b]=iso(o.x,o.y);
   if(o.coffin){if(o.coffin==='foot')drawCoffin(a,b);return}
@@ -3967,6 +4105,7 @@ function openNearby(){ // Space: whatever can be opened beside you, or shut what
   if(b&&(!c||flat(player,b)<=flat(player,c)))showBody(b);
   else if(c)useChest(c);
   else if(useStove()){}
+  else if(nearTrap())useTrap();
   else if(nearSeller())talkTo(nearSeller());
   else{const d=player.z?null:DIRS.find(([i,j])=>at(player.x+i,player.y+j)==='D');
     if(d)useDoor(player.x+d[0],player.y+d[1]);else if(stairsHere()){const s=stairsHere();goClimb(s.up,s.spiral)}else log('There is nothing beside you to open.')}
@@ -4013,6 +4152,12 @@ function prop(x,y){
   const tower=!room&&(t==='W'||t==='D')&&towerAt(x,y),thin=tower&&tower.veil<1,faceL=!thin||y===tower.b[3],faceR=!thin||x===tower.b[2];
   if(!faceL&&!faceR)return;
   g.save();if(tower)g.globalAlpha=tower.veil;else if(fade)g.globalAlpha=.35;
+  if(t==='U'){cellarSteps(a,b);g.restore();return}
+  if(t==='V'){ // the near walls are cut low, to see in
+    const h=x===CELLAR[2]||y===CELLAR[3]?10:58,[l,r,cap]=wallOf(h)[n%4];
+    g.globalAlpha=1;g.drawImage(l,a-24,b-h,24.5,h+12);g.drawImage(r,a,b-h,24.5,h+12);g.drawImage(cap,a-24,b-h-12,48,24);
+    if(CELLAR_TORCHES.some(([i,j])=>i===x&&j===y)&&h>20)torch(x===CELLAR[0]?a+12:a-12,b+6-34);
+    g.restore();return}
   if(t==='W'){
     const h=wallHeight(low,room,x,y),[l,r,cap]=wallOf(h)[n%4];
     if(faceL)g.drawImage(l,a-24,b-h,24.5,h+12);if(faceR)g.drawImage(r,a,b-h,24.5,h+12);if(!thin)g.drawImage(cap,a-24,b-h-12,48,24);
@@ -4043,7 +4188,7 @@ function prop(x,y){
     stamp(CRAGS[t][n%8],a,b);
   }else if(t==='x'){
     // only cave rock that borders a tunnel is drawn
-    if(DIRS.some(([i,j])=>at(x+i,y+j)!=='x'))stamp(CRAGS.x[n%8],a,b,fade?.7:1);
+    if(DIRS.some(([i,j])=>!'xV'.includes(at(x+i,y+j))))stamp(CRAGS.x[n%8],a,b,fade?.7:1);
   }else if(t==='o'){
     stamp(CRAGS.o[n%8],a,b+2,.6);
   }else if(t==='T'){
@@ -4313,6 +4458,8 @@ function draw(){
   for(const d of DECOR.values())if(Math.abs(d.x-player.x)<20&&Math.abs(d.y-player.y)<20)items.push({fx:d.x,fy:d.y,decor:d});
   for(const m of [ENTRY,EXIT])if(Math.abs(m.x-player.x)<20&&Math.abs(m.y-player.y)<20)items.push({fx:m.x,fy:m.y,mouth:m});
   if(room===ALEHOUSE)items.push({fx:TURRET.x-1.3,fy:TURRET.y-1.3,z:player.z,arch:1}); // the way in to the turret stair
+  if(!player.z&&flat(player,TRAP)<20)items.push({fx:TRAP.x-.35,fy:TRAP.y-.35,trap:1}); // under whoever stands on it
+  if(inCellar(player.x,player.y))for(const o of CELLAR_FLAT)items.push({fx:o.x-.5,fy:o.y-.5,lying:o});
   // a mouth covers the rock beside it, but never whoever stands in front of it
   const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?e.below?.65:.6:0)-(e.hp<=0?.04:0)-(e.decor?.deep||0)+(climb&&e===player&&(player.z|0)===climb.low?.9:0); // the dead lie under anything on their tile
     const front=!e.tile&&[ENTRY,EXIT].find(m=>e.fy>m.y+.5&&Math.abs(e.fx-m.x)<3&&e.fy<m.y+3);return front?Math.max(d,front.x+front.y+1.06):d};
@@ -4331,7 +4478,7 @@ function draw(){
     const back=e=>{const [l,t,r,b]=e.roof?e.roof.b:[e.fx,e.fy,e.fx,e.fy];return r<room[0]-.5&&t<=room[3]+.5||b<room[1]-.5&&l<=room[2]+.5};
     order=[...order.filter(back),...(player.z===ATTIC&&room===ALEHOUSE?[{attic:1}]:[]),...order.filter(e=>!back(e))]}
   { // the turret: after the house it stands on, before whatever is in front of it; and round those who are up in it
-    const aloft=e=>e.z>ATTIC||e===player&&!!climb?.spiral||room===ALEHOUSE&&!e.tile&&!e.roof&&!e.upper&&!e.decor&&!e.arch&&!e.mouth // or stands on the stair landing, past the arch
+    const aloft=e=>upTurret(e)||e===player&&!!climb?.spiral||room===ALEHOUSE&&!e.tile&&!e.roof&&!e.upper&&!e.decor&&!e.arch&&!e.mouth // or stands on the stair landing, past the arch
         &&Math.abs(e.fx-SPIRAL.x)<.75&&Math.abs(e.fy-SPIRAL.y)<.75&&e.fx+e.fy>SPIRAL.x+SPIRAL.y-.6,ahead=e=>!e.roof&&!aloft(e)&&!(e.tile&&towerAt(e.fx,e.fy))&&(e.fx>TURRET.x+.5||e.fy>TURRET.y+.5)&&e.fx+e.fy>TURRET.x+TURRET.y;
     order=[...order.filter(e=>!aloft(e)&&!ahead(e)),{turret:'back'},...order.filter(aloft),...(player.z>ATTIC||room===ALEHOUSE?[{turret:'front'}]:[]),...order.filter(ahead)]}
   for(const e of order){
@@ -4342,6 +4489,8 @@ function draw(){
     if(e.tile){prop(e.fx,e.fy);continue}
     if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-floorAt(player.z-(e.below?1:0))-13,50,26);continue}
     if(e.decor){drawDecor(e.decor);continue}
+    if(e.trap){drawTrap();continue}
+    if(e.lying){drawLying(e.lying);continue}
     if(e.mouth){drawMouth(e.mouth);continue}
     if(e.litter){drawLitter(e.litter);continue}
     let [x,y]=iso(e.fx,e.fy);y-=liftOf(e);
@@ -4353,9 +4502,10 @@ function draw(){
     g.fillStyle='#000';g.fillRect(x-15,top,30,4);g.fillStyle='#c8382c';g.fillRect(x-15,top,30*e.hp/e.max,4);
     text(e.kind==='hostile'?`${e.name} (${e.level})`:e.name,x,top-4,e.kind==='player'?'#9cc8ff':e.kind==='neutral'?'#ffe05a':'#ff8a75',11);
   }
+  if(inCellar(player.x,player.y))cellarLight();
   const shade=g.createRadialGradient(VW/2,VH/2-8,150/ZOOM,VW/2,VH/2,Math.max(470/ZOOM,VW*.62));
   shade.addColorStop(0,'rgba(255,190,110,.05)');shade.addColorStop(1,'rgba(10,8,20,.45)');g.fillStyle=shade;g.fillRect(0,0,VW,VH);
-  if(player.y>=120){const [a,b]=iso(player.fx,player.fy),r=g.createRadialGradient(a,b-20,50,a,b-20,260);
+  if(player.y>=120&&!inCellar(player.x,player.y)){const [a,b]=iso(player.fx,player.fy),r=g.createRadialGradient(a,b-20,50,a,b-20,260);
     r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.94)');g.fillStyle=r;g.fillRect(0,0,VW,VH)}
   drawShots();
   for(const f of floats){let [x,y]=iso(f.x,f.y);y-=floorAt(player.z);text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
@@ -4369,7 +4519,7 @@ function draw(){
 }
 // Minimap, turned the same way as the main view so up is up on both
 const MINI={R:'#8b9488',r:'#6c7358',G:'#b04cff',k:'#5c9a9a',g:'#4f6a34',w:'#27486a',s:'#b3a06c',d:'#b08a56',p:'#c8c2ac',b:'#8a5a34',f:'#8a7f68',o:'#8f8b7e',m:'#77706a',M:'#cfd2d4',
-  W:'#e4ddc8',D:'#e0902c',c:'#8a7055',x:'#14100c',E:'#fff',X:'#fff'};
+  W:'#e4ddc8',D:'#e0902c',c:'#8a7055',L:'#8a7f68',V:'#e4ddc8',U:'#e0902c',x:'#14100c',E:'#fff',X:'#fff'};
 const miniMap=pixels(W,H,(x,y)=>{const n=parseInt((NECK.wet.has(x+','+y)?'#8d8874':FLOOR.has(x+','+y)&&at(x,y)==='g'?'#4d6b64':MINI[at(x,y)]||'#8a5a34').slice(1).replace(/^(.)(.)(.)$/,'$1$1$2$2$3$3'),16);return[n>>16,n>>8&255,n&255]});
 const mmg=$('mm').getContext('2d');mmg.scale(2,2);
 function minimap(){
@@ -4429,6 +4579,8 @@ cv.addEventListener('click',ev=>{
   const bodies=ents.filter(e=>e!==player&&e.hp<=0&&e.loot&&!roofed(e)).map(e=>{const [x,y]=iso(e.fx,e.fy);return{e,d:Math.hypot(mx-x,(my-y)*1.8)}}).filter(o=>o.d<30).sort((a,b)=>a.d-b.d);
   if(bodies.length&&!alive().some(e=>e!==player&&e.x===tx&&e.y===ty)){
     if(flat(player,bodies[0].e)<=1.5)showBody(bodies[0].e);else log('You need to stand beside the body to search it.');return}
+    const hit=stores(player.z|0).map(c=>{const [x,y]=iso(c.x,c.y-(c.long?.5:0));return{c,d:Math.hypot(mx-x,(my-(y-levelOf(c.z)-(c.long?28:9)))*(c.long?.7:1.3))}}).filter(o=>o.d<(o.c.long?30:20)).sort((a,b)=>a.d-b.d)[0];
+    if(hit){if(openBox!==hit.c)useChest(hit.c);return}}
   // the chest is picked by its picture
   const box=chests().filter(c=>{if(roofed(c)||player.z)return false;const [x,y]=iso(c.x,c.y);return Math.abs(mx-x)<(c.relic?22:18)&&my>y-(c.relic?32:24)&&my<y+10}).sort((a,b)=>(b.x+b.y)-(a.x+a.y))[0];
   if(box){if(openBox!==box)useChest(box);return} // the second click of a double-click must not shut it again
@@ -4669,7 +4821,7 @@ const MUSIC=(()=>{
   }
   // ---- Where each is heard: the town's own reaches two squares beyond its outermost walls ----
   const edge=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...BUILDINGS.map(b=>b[i]))+(i<2?-2:2));
-  const zone=(x,y)=>y>=120?'cave':x>=SQUARE.x0&&x<=SQUARE.x1&&y>=SQUARE.y0&&y<=SQUARE.y1?'portal':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
+  const zone=(x,y)=>inCellar(x,y)?'town':y>=120?'cave':x>=SQUARE.x0&&x<=SQUARE.x1&&y>=SQUARE.y0&&y<=SQUARE.y1?'portal':x>=edge[0]&&x<=edge[2]&&y>=edge[1]&&y<=edge[3]?'town':'wilds';
   const FADE=2.5,GAP=1.5; // seconds: for one track to go, the silence after it, and FADE again for the next to come
   const HOME=.3; // coming in from the wilds is quick, with no silence: the town is playing by the time you reach its walls
   let quiet=GAP,outside=false; // how long it has been silent, and whether the player was last in the wilds
