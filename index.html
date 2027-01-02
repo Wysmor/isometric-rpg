@@ -572,11 +572,13 @@ const ICONS={ // plain stand-ins, used only if itemPicture() fails: little item 
   spice:c=>`<path d="M11 12h10q8 7 6 14-2 4-11 4T5 26q-2-7 6-14z" fill="${c}" stroke="#111"/><path d="M10 6l3 6h6l3-6q-6 3-12 0z" fill="#b8482a" stroke="#111"/>`,
   coins:c=>`<ellipse cx="12" cy="21" rx="8" ry="5" fill="${c}" stroke="#111"/><ellipse cx="20" cy="18" rx="8" ry="5" fill="${c}" stroke="#111"/><ellipse cx="15" cy="13" rx="8" ry="5" fill="${c}" stroke="#111"/>`,
   robe:c=>`<path d="M11 3h10l6 11-4 2 4 13H5l4-13-4-2z" fill="${c}" stroke="#111"/><path d="M16 4v25M10 15h12" stroke="#c9a850" stroke-width="1.6"/>`,
+  envelope:c=>`<path d="M3 8h26v17H3z" fill="${c}" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 25l10-9M29 25l-10-9" fill="none" stroke="#8a7650" stroke-width="1.1"/><path d="M3 8l13 11L29 8" fill="#f1e6c6" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="18.5" r="3.8" fill="#a52a22" stroke="#4a0f0c"/><circle cx="16" cy="18.5" r="1.7" fill="none" stroke="#e08a7a" stroke-width=".8"/>`,
   weightstone:c=>`<path d="M8 12h16l4 16H4z" fill="${c}" stroke="#111"/><circle cx="16" cy="8" r="4" fill="none" stroke="${c}" stroke-width="2.5"/>`,
   shield:()=>`<circle cx="16" cy="16" r="13" fill="#a08a58" stroke="#111"/><path d="M16 3a13 13 0 010 26z" fill="#78261f"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8d929c" stroke-width="2.5"/><circle cx="16" cy="16" r="3.5" fill="#c3cbd4" stroke="#111"/>`};
 // ---- Items: anything that can be worn, carried or looted ----
 const item_=(name,slot,icon,col,armour=0,extra)=>Object.assign({name,slot,icon,col,armour},extra);
 const ITEMS={
+  envelope:item_('Sealed envelope',null,'envelope',[222,206,164],0,{note:'sealed with red wax; a quest item'}),
   dagger:item_('Fast Dagger','Main hand','dagger',[190,198,208],0,{wid:1}),
   sword:item_('Basic Sword','Main hand','sword',[176,184,194],0,{wid:3}),
   broad:item_('Heavy Broadsword','Main hand','broad',[190,198,208],0,{wid:2}),
@@ -629,7 +631,7 @@ const CHEER=5; // extra stamina while a drink lasts
 const aleNote=d=>`restores ${d.sta} stamina, +${CHEER} maximum stamina for ${d.secs/60} minutes`;
 for(const it of Object.values(ITEMS))if(it.ale)it.note=aleNote(it.ale)+'; double-click to drink';
 for(const it of Object.values(ITEMS))if(it.food)it.note=foodNote(it.food)+'; double-click to eat';
-const WEIGHT={tombblade:4,mask:5,amulet:.5,beer:.6,mead:.6,boiledleg:.4,roastleg:.4,seasoning:.1,loaf:.4,bun:.2,orchand:.5,poultry:.5,fat:.3,sinew:.1,healing:.5,greater:.8,vigour:.5,coins:0,weightstone:150,robe:3,dagger:2,sword:4,broad:9,bow:3,shield:8,cap:1,helm:5,hood:1,pauldrons:8,mail:16,jerkin:6,plate:26,cloak:2,gloves:1,belt:1,rope:1,bones:.5,copper:.1,silver:.1,arrows:.1,iron:.15};
+const WEIGHT={envelope:.1,tombblade:4,mask:5,amulet:.5,beer:.6,mead:.6,boiledleg:.4,roastleg:.4,seasoning:.1,loaf:.4,bun:.2,orchand:.5,poultry:.5,fat:.3,sinew:.1,healing:.5,greater:.8,vigour:.5,coins:0,weightstone:150,robe:3,dagger:2,sword:4,broad:9,bow:3,shield:8,cap:1,helm:5,hood:1,pauldrons:8,mail:16,jerkin:6,plate:26,cloak:2,gloves:1,belt:1,rope:1,bones:.5,copper:.1,silver:.1,arrows:.1,iron:.15};
 for(const k in ITEMS)ITEMS[k].wt=WEIGHT[k];
 // what the merchant pays for one of each; the alchemist pays more, but only for potions and reagents (see SHOPS)
 const WORTH={tombblade:80,mask:60,amulet:60,beer:1,mead:2,boiledleg:2,roastleg:3,seasoning:1,loaf:1,bun:2,orchand:1,poultry:1,fat:1,sinew:.5,dagger:3,sword:8,broad:12,bow:5,shield:5,cap:2,helm:8,hood:2,pauldrons:9,mail:14,jerkin:5,plate:30,robe:20,cloak:2,gloves:2,belt:2,rope:1,bones:3,copper:4,silver:10,arrows:.2,iron:.5,healing:3,greater:7,vigour:2,weightstone:0,coins:0};
@@ -710,6 +712,14 @@ function rollLoot(name){
 let pack=[],corpse=null;
 // what the chests start with
 const SPARE=['cap','rope','belt','gloves','arrows','hood','copper','jerkin','dagger','cloak','bow'];
+// The sealed envelope lies in one of the bedroom trunks, footlockers or drawer units, picked afresh every time the game starts.
+// TODO once the game is live: after it is taken, put it back two weeks of game time later, by calling this again
+function hideEnvelope(){
+  const spots=[...stores(1),...stores(2),...stores(ATTIC),...stores(LOFT).filter(d=>d.x<ALEHOUSE[0]+7)].filter(d=>d.ale!=='sacks'&&d.ale!=='cupboard'), // x under +7: the loft's bedroom, not its store
+    spot=spots[Math.random()*spots.length|0];
+  spot.items[Math.random()*spot.slots|0]=makeItem('envelope');
+  LITTER=LITTER.filter(d=>d.it.name!==ITEMS.envelope.name);keepLitter(); // one left lying about from last time is gone, so there is only ever one
+}
 function stockChests(){
   LEVELS.forEach((_,z)=>{for(const d of stores(z))d.items=Array(d.slots).fill(null)}); // all empty to begin with
   hideEnvelope();
@@ -949,6 +959,7 @@ const ITEM_VIEW={floor:([r,f,z])=>[(f-r)*.707,(f+r)*.354-z*.866,(f+r)*.612+z*.5]
 const PICTURES=new Map();
 function itemPicture(it,floor){ // floor: as it stands in the world, seen from above; the weightstone square to the tiles, headgear with its front to the player
   const id=chosen+'|'+it.name+(floor?'|floor':'');let url=PICTURES.get(id);if(url)return url;
+  if(it.icon==='envelope'){url='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="84" height="84">${ICONS.envelope(rgb(it.col))}</svg>`);PICTURES.set(id,url);return url} // flat paper: drawn, not modelled
   const arm=it.slot==='Main hand',part=it.slot==='Shirt'?'shirt':arm?'weapon':it.icon==='tunic'?'jerkin':it.icon,
     view=part==='coins'||floor&&['weightstone','potion','draught','mug'].includes(part)?ITEM_VIEW.floor:arm?ITEM_VIEW[it.icon==='bow'?'bow':'blade']:part==='shield'?ITEM_VIEW.shield:['gloves','arrows','ring','necklace','weightstone','potion','draught','leg','fat','sinew','hand','bread','spice','mug'].includes(part)?ITEM_VIEW.flat:null,
     look=lookIn({[it.slot]:it}),shot=f=>render(look,arm?it.icon:'~none',part==='cloak'?5:1,'idle',0,Object.assign({part,view,col:it.col,flip:arm&&it.icon!=='bow'},f));
