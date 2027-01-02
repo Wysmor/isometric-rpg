@@ -81,7 +81,7 @@ div.grip{background:#3a2a1a;color:#f0d78c;text-align:center;font-size:12px;lette
 #split button{margin:0 2px;padding:3px 9px;background:#e0d8c4;color:#2a1a0a;font-weight:bold;font-size:12px}
 #ghost{position:fixed;z-index:2000;width:38px;height:38px;pointer-events:none;filter:drop-shadow(0 3px 4px #000a)}#ghost svg{width:100%;height:100%}
 #chest{position:absolute;left:24px;top:34px;z-index:3;background:#3a2a1a;color:#f0d78c;border:3px ridge #c9a850;padding:5px 7px 7px;box-shadow:0 4px 14px #0009}
-#chest h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em;padding:0 16px}
+#chest h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em;padding:0 30px;white-space:nowrap}
 #chest-x{position:absolute;right:3px;top:2px;min-width:0;min-height:0;padding:0 5px;background:#e0d8c4;color:#2a1a0a;font-size:15px;line-height:17px;cursor:pointer}
 #shop{position:absolute;left:24px;top:34px;width:270px;z-index:3;background:#3a2a1a;color:#f0d78c;border:3px ridge #a884d8;padding:5px 7px 7px;box-shadow:0 4px 14px #0009}
 #shop h2{margin:0 0 5px;font-size:13px;text-align:center;letter-spacing:.04em;padding:0 16px}
@@ -129,7 +129,7 @@ legend{font-weight:bold;padding:0 4px}
 </div>
 <div class="win" id="w-log"><div class="grip"><button id="log-general" type="button" aria-pressed="true">General</button><button id="log-combat" type="button" aria-pressed="false">Combat</button></div><div id="log" role="log" data-ch="general"></div></div>
 <section class="win" id="pack" aria-label="Backpack" hidden><h2 class="grip">Backpack</h2><div id="cells"></div></section>
-<section class="win" id="chest" aria-label="Armoury chest" hidden><h2 class="grip" id="chest-t">Chest</h2><button id="chest-x" type="button" aria-label="Close chest">&times;</button><div id="loot"></div><button id="chest-all" class="takeall" type="button">Take all</button></section>
+<section class="win" id="chest" aria-label="Container" hidden><h2 class="grip" id="chest-t">Chest</h2><button id="chest-x" type="button" aria-label="Close chest">&times;</button><div id="loot"></div><button id="chest-all" class="takeall" type="button">Take all</button></section>
 <section class="win" id="corpse" aria-label="Body" hidden><h2 class="grip" id="corpse-t">Body</h2><button id="corpse-x" type="button" aria-label="Close">&times;</button><div id="body"></div><button id="corpse-all" class="takeall" type="button">Take all</button></section>
 <section class="win" id="shop" aria-label="Shop" hidden><h2 class="grip" id="shop-t">Alchemist's shop</h2><button id="shop-x" type="button" aria-label="Close shop">&times;</button><div id="wares"></div><div id="till">To sell, drag something here from your backpack</div><div id="purse"></div></section>
 <section id="talk" aria-label="Conversation" aria-live="polite" hidden><b id="talk-who"></b><p id="talk-says"></p><div id="talk-do"></div></section>
@@ -309,10 +309,18 @@ const BAKER_ROUND=[{x:33+PAD,y:60,dir:6,job:'knead',time:18},{x:31+PAD,y:60,dir:
 const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},ATTIC=6, // the floors: 0 the ground, 1 the bedrooms, 2 to 5 empty, 6 the attic
   FLIGHTS=[{foot:{x:49+PAD,y:41},head:{x:53+PAD,y:41}},{foot:{x:48+PAD,y:47},head:{x:52+PAD,y:47}}],
   flightUp=z=>z<ATTIC?FLIGHTS[z%2]:null,flightDown=z=>z>ATTIC?null:z>0?FLIGHTS[(z-1)%2]:null, // the stairs that lead up from a floor, and down from it
+const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},ATTIC=4, // the floors: 0 the ground, 1 the bedrooms, 2 and 3 empty, 4 the attic
+  LOFT=ATTIC+1,LOFT_FLIGHT={foot:{x:47+PAD,y:44},head:{x:51+PAD,y:44}}, // 5: a second floor up in the roof, over the attic, with its own stair
+  flightUp=z=>z===ATTIC?LOFT_FLIGHT:null,flightDown=z=>z===LOFT?LOFT_FLIGHT:null, // the wooden stair that leads up from a floor, and down from it
   stairwell=(x,y,z)=>{const f=flightDown(z);return !!f&&y===f.head.y&&x>f.foot.x&&x<f.head.x}; // the opening they come up through
 // RULE FOR EVERY BUILDING: the outside always shows the floors there are inside. When you give a building floors, list it here, by its place in BUILDINGS:
 // top is its highest floor (the ground is 0), attic:1 if that one lies under the roof. Walls, windows, roof and draw order all follow from it. Unlisted buildings stand two storeys high. (The turret has its own room, see TURRET)
 const FLOORS={4:{top:ATTIC,attic:1}};
+// The loft stops two tiles short of the walls, where the roof comes down too low to stand. It is level with the turret's room, so tile tells them apart
+const inLoft=(x,y)=>x>=ALEHOUSE[0]+2&&x<=ALEHOUSE[2]-2&&y>=ALEHOUSE[1]+2&&y<=ALEHOUSE[3]-2,upTurret=e=>e.z>ATTIC&&!inLoft(e.x,e.y),
+  // thatched eyebrow windows in the middle of each wall: where they stand along the long walls (x) and the ends (y)
+  DORMERS={x:[3,6.5,10].map(k=>ALEHOUSE[0]+k),y:[3,7].map(k=>ALEHOUSE[1]+k),half:1.6,lift:60};
+const dormerLift=(at_,list)=>list.reduce((m,c)=>{const q=Math.abs(at_-c)/DORMERS.half;return q<1?Math.max(m,DORMERS.lift*Math.cos(q*Math.PI/2)**1.2):m},0);
 // The round turret on the south-east corner: its middle, how far it reaches in tiles, and the one floor with a room in it, a storey above the attic
 const TURRET={x:ALEHOUSE[2],y:ALEHOUSE[3],r:1.9,z:ATTIC+1},
   // the stone stair inside it: one whole turn to a storey, 16 steps to a turn, sunwise as it climbs. On every floor you come and go by the same corner tile
@@ -350,27 +358,67 @@ const CHEST={x:42+PAD,y:24}; // the ornate chest in the middle
   put(25,26,{rack:'tools',wall:'west'});put(25,29,{rack:'making',wall:'west'});
   for(const [x,y,k] of [[26,25,'forge'],[25,25,'bellows'],[27,26,'anvil'],[27,25,'water'],[25,24,'coal'],[28,24,'lid'],[29,24,'post'],[29,26,'post'],
     [25,28,'table'],[29,28,'wheel'],[29,29,'ingots'],[29,30,'blades'],[25,30,'lid'],[28,30,'hafts']])put(x,y,{smith:k});
-  // the ale house: a hearth in the middle, long tables with their benches, kegs and mugs behind the counter, stairs in the corner
+  // the ale house: a hearth in the middle, long tables with their benches, kegs and mugs behind the counter
   for(const [y,x0,x1] of [[43,45,51],[45,51,53],[48,45,52],[50,45,51]])for(let x=x0;x<=x1;x++)put(x,y,{ale:'table',first:x===x0,last:x===x1});
   for(const [x,y] of [[47,45],[48,45],[47,46]])put(x,y,{ale:'part'});put(48,46,{ale:'hearth',deep:.5}); // deep: sorted a little further back, as it covers four tiles
   for(const y of [44,48])put(41,y,{ale:'keg'});for(const y of [41,42])put(41,y,{rack:'mugs',wall:'west'});put(41,50,{smith:'lid'});put(53,41,{smith:'lid'});
-  for(let k=0;k<3;k++)put(50+k,41,{ale:'stairs',k});
-  // upstairs, five rooms round a landing. # partition, B b bed, t table, k trunk, e bench, X chimney, s stairs
-  ['Bt..#t.B#sss.','b...#..b#....','##.###.##....','.............','e.....XX....e','e.....XX....e','.............','##.###.####.#','Bt..#t.B#Bt..','b..k#k.b#b.k.'].forEach((r,j)=>[...r].forEach((c,i)=>{
-    const x=41+i,y=41+j,kind={'#':'wall',B:'bed',b:'bedfoot',t:'stand',k:'trunk',e:'seat',X:'part',s:'stairs'}[c];
-    if(kind)LEVELS[1].set((x+PAD)+','+y,{x:x+PAD,y,ale:x===48&&y===46?'stack':kind,up:1,k:x-50,deep:x===48&&y===46?.5:0})}));
-  // the floors above are bare but for the stairs, and the chimney passing through on its way to the roof
-  for(let z=1;z<=ATTIC;z++){
-    const lay=(x,y,o)=>LEVELS[z].set(x+','+y,Object.assign({x,y,up:1},o)),steps=(f,o)=>{const n=f.head.x-f.foot.x-1;for(let k=0;k<n;k++)lay(f.foot.x+1+k,f.foot.y,Object.assign({ale:'stairs',k,n,free:f===FLIGHTS[1]},o))};
-    if(z>1){for(const [x,y] of [[47,45],[48,45],[47,46]])lay(x+PAD,y,{ale:'part'});lay(48+PAD,46,{ale:'stack',deep:.5,tall:z===ATTIC?108:0});steps(flightDown(z))}
+  // upstairs, five rooms round a landing. # partition, B b bed, t table, k trunk, e bench, X chimney
+  ['Bt..#t.B#....','b...#..b#....','##.###.##....','.............','e.....XX....e','e.....XX....e','.............','##.###.####.#','Bt..#t.B#Bt..','b..k#k.b#b.k.'].forEach((r,j)=>[...r].forEach((c,i)=>{
+    const x=41+i,y=41+j,kind={'#':'wall',B:'bed',b:'bedfoot',t:'stand',k:'trunk',e:'seat',X:'part'}[c];
+    if(kind)LEVELS[1].set((x+PAD)+','+y,{x:x+PAD,y,ale:x===48&&y===46?'stack':kind,up:1,deep:x===48&&y===46?.5:0})}));
+  // the floors above are bare but for the loft stair, and the chimney passing through on its way to the roof
+  for(let z=1;z<=LOFT;z++){
+    const lay=(x,y,o)=>LEVELS[z].set(x+','+y,Object.assign({x,y,up:1},o)),steps=(f,o)=>{const n=f.head.x-f.foot.x-1;for(let k=0;k<n;k++)lay(f.foot.x+1+k,f.foot.y,Object.assign({ale:'stairs',k,n,free:true,loft:true},o))};
+    if(z>1){for(const [x,y] of [[47,45],[48,45],[47,46]])lay(x+PAD,y,{ale:'part'});lay(48+PAD,46,{ale:'stack',deep:.5,tall:z===LOFT?68:z===ATTIC?82:0});if(flightDown(z))steps(flightDown(z))}
     if(flightUp(z))steps(flightUp(z),{rise:1})} // rise: these start from this floor; the others come up into it
+  // the loft: a bedroom the whole depth of the west end, a landing at the head of the stair, and a store, each room with its door onto the landing
+  const loft=(x,y,ale,more)=>LEVELS[LOFT].set(x+','+y,Object.assign({x,y,ale,up:1,lz:LOFT},more));
+  for(const x of [97,99,100])loft(x,46,'wall');
+  loft(98,46,'door',{deep:.05});
+  for(const y of [42,44,47,48,49])loft(95,y,'wall'); // the chimney fills the gap at 45 and 46
+  loft(95,43,'door',{deep:.05,turn:true}); // turn: hung in a wall that runs the other way
+  loft(91,45,'poster',{deep:.5}); // the four-poster: two tiles square, drawn from its nearest corner, and far enough in to clear the rafters
+  for(const [x,y] of [[90,44],[91,44],[90,45]])loft(x,y,'bedpart');
+  for(const [x,y,face] of [[92,43,'y'],[93,43,'y'],[90,47,'x'],[90,48,'x']])loft(x,y,'unit',{face}); // face: the way the drawers look out
+  for(const y of [44,45])loft(92,y,'trunk',{name:'Footlocker'});
+  for(const [x,y,k] of [[90,46,'stand'],[94,49,'trunk'],[94,47,'seat'],
+    [96,47,'sacks'],[96,48,'sacks'],[96,49,'trunk'],[99,49,'crate'],[100,49,'crate'],[100,48,'keg'],[100,47,'crate']])loft(x,y,k);
+  // the attic, the floor below: a latrine across the back, a bedroom to the west and another to the east, round a landing that the turret stair comes into
+  const attic=(x,y,ale,more)=>LEVELS[ATTIC].set(x+','+y,Object.assign({x,y,ale,up:1,lz:ATTIC},more)),door={deep:.05},turned={deep:.05,turn:true};
+  for(const x of [89,90,92,93,94,95,96,97,98])attic(x,43,'wall'); // the latrine
+  for(const y of [41,42,43])attic(99,y,'wall');
+  attic(91,43,'door',door);
+  for(const x of [89,90,91,92,93])attic(x,46,'wall'); // the west bedroom
+  for(const y of [47,49,50])attic(93,y,'wall');
+  attic(93,48,'door',turned);
+  for(const x of [96,97,99,100,101])attic(x,48,'wall'); // the east bedroom, which the loft stair climbs through
+  attic(96,47,'wall');attic(98,48,'door',door);
+  attic(89,41,'privy');attic(90,41,'bucket',{water:true});for(const x of [92,93])attic(x,41,'bucket');
+  for(const [x,y,k,more] of [[89,47,'bed'],[89,48,'bedfoot'],[90,47,'stand'],[91,47,'unit',{face:'y'}],[92,47,'unit',{face:'y'}],[89,49,'trunk',{name:'Footlocker'}],[89,50,'trunk'],
+    [101,41,'bed'],[101,42,'bedfoot'],[100,41,'stand'],[101,43,'trunk',{name:'Footlocker'}],[101,46,'trunk'],[97,45,'unit',{face:'y'}],[98,45,'unit',{face:'y'}],[101,44,'seat']])attic(x,y,k,more);
+  // the second floor: four bedrooms off a corridor along the front, which the turret stair comes into
+  const second=(x,y,ale,more)=>LEVELS[2].set(x+','+y,Object.assign({x,y,ale,up:1,lz:2},more));
+  for(let x=89;x<=101;x++)second(x,48,[91,95,98,101].includes(x)?'door':'wall',[91,95,98,101].includes(x)?door:undefined);
+  for(const [x,y] of [[91,41],[91,42],[91,43],[92,43],[92,44],[92,45],[92,46],[92,47], // between rooms 4 and 3
+    [96,41],[96,42],[96,43],[96,44],[96,47], // between room 3 and rooms 2 and 1; the chimney fills the gap
+    [97,43],[98,43],[99,43],[100,43],[100,44],[100,45],[100,46],[100,47]])second(x,y,'wall'); // between rooms 2 and 1
+  for(const [x,y,k,more] of [
+    [90,42,'poster',{deep:.5}],[89,41,'bedpart'],[90,41,'bedpart'],[89,42,'bedpart'],[89,43,'stand'],[89,44,'trunk',{name:'Footlocker'}],[89,45,'trunk',{name:'Footlocker'}],[89,46,'unit',{face:'x'}],[89,47,'unit',{face:'x'}],[91,46,'trunk'], // room 4, with the four-poster
+    [93,41,'bed'],[93,42,'bedfoot'],[94,41,'stand'],[95,41,'unit',{face:'y'}],[93,45,'unit',{face:'x'}],[93,43,'trunk',{name:'Footlocker'}],[93,46,'trunk'],[95,44,'seat'], // room 3
+    [97,41,'bed'],[97,42,'bedfoot'],[98,41,'stand'],[99,41,'unit',{face:'y'}],[100,41,'unit',{face:'y'}],[98,42,'trunk',{name:'Footlocker'}],[101,41,'trunk'], // room 2
+    [97,44,'bed'],[97,45,'bedfoot'],[98,44,'stand'],[99,44,'unit',{face:'y'}],[97,47,'unit',{face:'x'}],[97,46,'trunk',{name:'Footlocker'}],[99,47,'trunk'], // room 1
+    [89,49,'bedpart'],[89,50,'cupboard',{deep:.5,long:true}]])second(x,y,k,more); // long: it also fills the tile before it in y
   // a pub sign on a post by each shop door; where the door is on the far side of the house, far enough out to be seen over the roof
   for(const [x,y,mark,out] of [[23,31,'anvil',1],[24,38,'potion',-1],[34,42,'purse',-1],[34,52,'loaf',-1],[44,38,'mug',-1]])put(x,y,{sign:mark,out}); // out: which way along y the arm points, away from the door
   put(47,138,{coffin:'head'});put(48,138,{coffin:'foot',deep:.5});
   DECOR.set(CHEST.x+','+CHEST.y,{x:CHEST.x,y:CHEST.y,relic:1});
 }
+// trunks, drawer units and sacks, on any floor, can be put into: how many slots each has, and what it is called
+const HOLDS={trunk:[6,'Trunk'],unit:[4,'Chest of drawers'],sacks:[4,'Sacks'],cupboard:[12,'Storage cupboard']};
+LEVELS.forEach((floor,z)=>{for(const d of floor.values()){const h=HOLDS[d.ale];if(h){d.z=z;d.slots=h[0];d.name=d.name||h[1]}}});
+const stores=z=>[...LEVELS[z].values()].filter(d=>d.slots);
 let chestOpen=false,openBox=null,byChest=false;
-const chests=()=>[...DECOR.values()].filter(d=>d.box||d.relic);
+const chests=()=>[...DECOR.values()].filter(d=>d.box||d.relic||d.slots);
 const ENTRY={x:80+PAD,y:85},EXIT={x:60+PAD,y:174};
 let camX=0,camY=0;
 const CURSOR=c=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M3 3l20 9-9 2-3 9z' fill='${c}' stroke='black' stroke-width='2'/></svg>`)}") 3 3, crosshair`;
@@ -661,7 +709,10 @@ let pack=[],corpse=null;
 // what the chests start with
 const SPARE=['cap','rope','belt','gloves','arrows','hood','copper','jerkin','dagger','cloak','bow'];
 function stockChests(){
+  LEVELS.forEach((_,z)=>{for(const d of stores(z))d.items=Array(d.slots).fill(null)}); // all empty to begin with
+  hideEnvelope();
   for(const c of chests()){
+    if(c.slots){c.items=Array(c.slots).fill(null);continue} // the cellar sacks: empty
     const got=c.relic?['sword','bow','arrows','iron','silver','bones','helm','shield','plate']:SPARE.slice().sort(()=>Math.random()-.5).slice(0,1+(Math.random()*3|0));
     c.items=Array.from({length:20},(_,i)=>got[i]?makeItem(got[i],c.relic?50:0):null);
   }
@@ -699,7 +750,7 @@ function transfer(from,to){
   B[j]=it;A[from.i]=other;
   if(to.box==='gear')log(`You put on the ${it.name}.`);
   else if(from.box==='gear')log(`You take off the ${it.name}.`);
-  else if(from.box!==to.box)log(to.box==='pack'?`You take ${it.stack?countOf(it):'the '+it.name}.`:`You place ${it.stack?countOf(it):'the '+it.name} ${to.box==='stash'?'in the chest':'on the body'}.`);
+  else if(from.box!==to.box)log(to.box==='pack'?`You take ${it.stack?countOf(it):'the '+it.name}.`:`You place ${it.stack?countOf(it):'the '+it.name} ${to.box==='stash'?'in the '+(openBox.name||'chest').toLowerCase():'on the body'}.`);
   changed();
 }
 // ---- Food: raw meat is boiled in a pot, or seasoned and roasted on a spit. What you eat works slowly, and a roast also makes you hardier for a while ----
@@ -957,7 +1008,7 @@ function putPile(e){ // put down what is on the cursor
     if(!list||o===it){letGo();return}
     if(o&&o.name!==it.name){log('There is something in that slot already.');return}
     const pile=taken();if(o)o.qty+=n;else list[j]=pile;
-    if(worn_)log(`You ready ${what}.`);else if(list!==pack)log(`You place ${what} ${slot.dataset.box==='stash'?'in the chest':'on the body'}.`);
+    if(worn_)log(`You ready ${what}.`);else if(list!==pack)log(`You place ${what} ${slot.dataset.box==='stash'?'in the '+(openBox.name||'chest').toLowerCase():'on the body'}.`);
     letGo();changed();
   }else if(t===cv){
     const to=tileFor(e);if(!to)return; // says why, and you still hold it
@@ -1216,17 +1267,27 @@ const interior=(x,y,b)=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3];
 // Doors stay shut until you walk into one or double-click it, and swing to once you move away
 const openDoors=new Set(),shutDoor=(x,y)=>at(x,y)==='D'&&!openDoors.has(x+','+y);
 let doorPause=0;
-const besideDoor=(e,x,y)=>!e.z&&Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=1;
+const besideDoor=(e,x,y,z=0)=>(e.z|0)===z&&Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=1;
 function openDoor(x,y){openDoors.add(x+','+y);doorPause=performance.now()+180} // a beat while it swings
 function swingDoors(){
-  for(const k of openDoors){const [x,y]=k.split(',').map(Number);if(!alive().some(e=>besideDoor(e,x,y)))openDoors.delete(k)}
+  for(const k of openDoors){const [x,y,z=0]=k.split(',').map(Number);if(!alive().some(e=>besideDoor(e,x,y,z)))openDoors.delete(k)}
+}
+// the doors upstairs, in the loft and the attic, kept in openDoors by tile and floor
+const loftDoor=(x,y,z=LOFT)=>LEVELS[z].get(x+','+y)?.ale==='door',doorKey=(x,y,z=LOFT)=>x+','+y+','+z,shutInner=(x,y,z=LOFT)=>loftDoor(x,y,z)&&!openDoors.has(doorKey(x,y,z)),
+  loftShut=(x,y)=>LEVELS[LOFT].has(x+','+y)&&!(loftDoor(x,y)&&!shutInner(x,y)),inRooms=()=>player.z>1&&player.z<=ATTIC||player.z===LOFT&&inLoft(player.x,player.y);
+function openInner(x,y,z=player.z){openDoors.add(doorKey(x,y,z));doorPause=performance.now()+180}
+function useInner(x,y){
+  const z=player.z;
+  if(!besideDoor(player,x,y,z)){log('You need to stand beside the door.');return}
+  if(shutInner(x,y,z))openInner(x,y,z);
+  else if(!alive().some(e=>e.x===x&&e.y===y&&e.z===z))openDoors.delete(doorKey(x,y,z));
 }
 function useDoor(x,y){
   if(!besideDoor(player,x,y)){log('You need to stand beside the door.');return}
   if(shutDoor(x,y))openDoor(x,y);
   else if(!alive().some(e=>e.x===x&&e.y===y))openDoors.delete(x+','+y);
 }
-const blocked=(x,y,me)=>me.z>ATTIC?!turretRoom(x,y):me.z?LEVELS[me.z].has(x+','+y)||!BUILDINGS.some(b=>interior(me.x,me.y,b)&&interior(x,y,b)):solid(x,y)||shutDoor(x,y);
+const blocked=(x,y,me)=>me.z>ATTIC?(inLoft(me.x,me.y)?!inLoft(x,y)||loftShut(x,y):!turretRoom(x,y)):me.z?LEVELS[me.z].has(x+','+y)&&!(loftDoor(x,y,me.z)&&!shutInner(x,y,me.z))||!BUILDINGS.some(b=>interior(me.x,me.y,b)&&interior(x,y,b)):solid(x,y)||shutDoor(x,y);
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // Breadth-first search, 8 directions, no cutting past solid corners
 function findPath(me,done,limit=W*H){
@@ -1444,6 +1505,8 @@ function steer(){
   // pushing against a shut door opens it (straight on only: you cannot squeeze past the frame)
   const door=!player.z&&[doorStep(dx,dy)||[dx,dy],[dx,0],[0,dy]].find(([i,j])=>!i!==!j&&shutDoor(x+i,y+j));
   if(door){openDoor(x+door[0],y+door[1]);return}
+  const inner=inRooms()&&[[dx,dy],[dx,0],[0,dy]].find(([i,j])=>!i!==!j&&shutInner(x+i,y+j,player.z));
+  if(inner){openInner(x+inner[0],y+inner[1]);return}
   const clear=([i,j])=>(i||j)&&open(x+i,y+j,player)&&!(i&&j&&(blocked(x+i,y,player)||blocked(x,y+j,player)));
   const step=[doorStep(dx,dy),[dx,dy],[dx,0],[0,dy]].find(m=>m&&clear(m)); // doors first, then slide along walls
   if(step)player.path=[[x+step[0],y+step[1]]];
@@ -1451,8 +1514,11 @@ function steer(){
 // Stairs: walk at them from the foot or from the landing and you are taken up or down
 let climb=null; // while on them: up or down, the floor they start from, and which flight
 // Every floor is at its own height, so the town sinks away below as you climb
-const floorAt=z=>(z|0)*STOREY,riseAt=x=>Math.max(0,Math.min(1,(x-climb.flight.foot.x-.5)/(climb.flight.head.x-climb.flight.foot.x-1)))*STOREY,
-  liftOf=e=>climb&&e===player?floorAt(climb.low)+(climb.spiral?climb.t*STOREY:riseAt(e.fx)):floorAt(e.z); // how high above the ground someone is drawn
+const LOFT_RISE=48, // the loft is set this much higher than an ordinary storey, clear of the eyebrow windows below it
+  floorAt=z=>(z|0)*STOREY,levelOf=z=>floorAt(z)+((z|0)===LOFT&&inLoft(player.x,player.y)?LOFT_RISE:0), // the loft and the turret room are both floor 5, at different heights
+  riseAt=x=>Math.max(0,Math.min(1,(x-climb.flight.foot.x-.5)/(climb.flight.head.x-climb.flight.foot.x-1)))*flightRise(climb.flight),
+  flightRise=f=>STOREY+(f===LOFT_FLIGHT?LOFT_RISE:0),
+  liftOf=e=>climb&&e===player?floorAt(climb.low)+(climb.spiral?climb.t*STOREY:riseAt(e.fx)):levelOf(e.z); // how high above the ground someone is drawn
 const HEIGHTS=BUILDINGS.map((b,i)=>FLOORS[i]?floorAt(FLOORS[i].top)+(FLOORS[i].attic?14:STOREY):2*STOREY),TALLEST=Math.max(...HEIGHTS), // how high the walls of each building stand, seen from outside
   TOWERS=BUILDINGS.map((b,i)=>({b,i,h:HEIGHTS[i],veil:1})).filter(o=>o.h>2*STOREY).sort((p,q)=>p.b[2]+p.b[3]-q.b[2]-q.b[3]),towerAt=(x,y)=>TOWERS.find(o=>within({x,y},o.b)); // veil: how solid it looks
 const stairsHere=()=>{ // the stairs beside you, if any, and which way they go
@@ -1496,11 +1562,11 @@ function update(dt){
     return;
   }
   steer();comeBack(dt);heft();digest(dt);cookOn(dt);
-  if(openBox&&(player.z||flat(player,openBox)>1.5))showChest(null);
+  if(openBox&&((player.z|0)!==(openBox.z|0)||flat(player,openBox)>1.5))showChest(null);
   if(corpse&&(player.z||flat(player,corpse)>1.5))showBody(null);
   if(trading&&nearSeller()!==trading)showShop(null);
   if(talking&&nearSeller()!==talking)talkTo(null);
-  if(nearChest()!==byChest){byChest=nearChest();if(byChest)log(`You are beside ${byChest.relic?'the ornate':'a'} chest. Press Space or double-click it to open it.`)}
+  if(nearChest()!==byChest){byChest=nearChest();if(byChest)log(`You are beside ${byChest.name?'the '+byChest.name.toLowerCase():byChest.relic?'the ornate chest':'a chest'}. Press Space or double-click to open.`)}
   for(const e of alive()){
     e.cd=Math.max(0,e.cd-dt);
     e.hp=Math.min(e.max,e.hp+e.con*.03*dt);
@@ -3033,7 +3099,7 @@ function block(a,b,h,top,left,right){
   poly(dia(a,b-h),top,'#1a1712',.6);
 }
 const wallish=(x,y)=>'WD'.includes(at(x,y));
-const inside=b=>!(player.z>ATTIC)&&player.x>=b[0]&&player.x<=b[2]&&player.y>=b[1]&&player.y<=b[3];
+const inside=b=>!upTurret(player)&&player.x>=b[0]&&player.x<=b[2]&&player.y>=b[1]&&player.y<=b[3];
 // Near walls are cut low when you are indoors, and fade when they would hide you
 function cover(x,y){
   const b=BUILDINGS.find(inside),room=!!b&&within({x,y},b);
@@ -3103,7 +3169,7 @@ function wellSprite(){
 }
 const WELL=wellSprite();
 // Indoors the building is cut away around the floor you are standing on
-const wallHeight=(front,room,x,y)=>room?floorAt(player.z)+(front?8:player.z===ATTIC?14:STOREY):towerAt(x,y)?.h||2*STOREY;
+const wallHeight=(front,room,x,y)=>room?(player.z>ATTIC?HEIGHTS[4]:levelOf(player.z)+(front?8:player.z===ATTIC?14:STOREY)):towerAt(x,y)?.h||2*STOREY;
 // The ancient portal: a carved stone arch, painted flat and then stood up across the two squares
 // Flat coordinates: s across the arch, z up from the ground
 const inDoor=(s,z)=>Math.abs(s)<11&&(z<50||Math.hypot(s,z-50)<11);
@@ -3571,19 +3637,65 @@ function mugAt(x,y,k=1,empty){ // a hooped wooden mug, its foot at x,y
 }
 // The attic: the two far slopes of the roof seen from inside over low walls, the same shape as it has outside; the near slopes are left off
 function atticRoof(){
-  const [l,t,r,b]=ALEHOUSE,half=(b-t)/2,mid=t+half,P=(x,y,k)=>{const [u,v]=iso(x,y);return[u,v-HEIGHTS[4]-66*k/half]}, // k: how far in from the eave, in tiles
+  const [l,t,r,b]=ALEHOUSE,half=(b-t)/2,mid=t+half,hip=half*THATCH.hip,P=(x,y,k)=>{const [u,v]=iso(x,y);return[u,v-HEIGHTS[4]-(THATCH.rise-8)*k/half]}, // k: how far in from the eave, in tiles
     beam=(p,q,w)=>{g.lineCap='butt';for(const [e,c] of [[w+1.8,'#17110b'],[w,'#6b4626']]){g.strokeStyle=c;g.lineWidth=e;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}},
     seam=(p,q)=>{g.strokeStyle='rgba(18,10,5,.55)';g.lineWidth=1;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
-  poly([P(l,t,0),P(l+half,mid,half),P(l,b,0)],'#50361f','#17110b',1);
-  poly([P(l,t,0),P(r,t,0),P(r-half,mid,half),P(l+half,mid,half)],'#3b2717','#17110b',1);
-  for(let i=1;i<9;i++){const k=half*i/9;seam(P(l+k,t+k,k),P(l+k,b-k,k));seam(P(l+k,t+k,k),P(r-k,t+k,k))}
-  for(let x=l+2;x<r;x+=2){const k=Math.min(x-l,r-x,half);beam(P(x,t,0),P(x,t+k,k),3.4)}
-  for(let y=t+2;y<b;y+=2){const k=Math.min(y-t,b-y);beam(P(l,y,0),P(l+k,y,k),3.4)}
-  beam(P(l,t,0),P(l+half,mid,half),4);beam(P(l,b,0),P(l+half,mid,half),4);beam(P(r,t,0),P(r-half,mid,half),4);beam(P(l+half,mid,half),P(r-half,mid,half),4.6);
+  poly([P(l,t,0),P(l+hip,mid,half),P(l,b,0)],'#50361f','#17110b',1);
+  poly([P(l,t,0),P(r,t,0),P(r-hip,mid,half),P(l+hip,mid,half)],'#3b2717','#17110b',1);
+  for(let i=1;i<9;i++){const k=half*i/9;const e=k*THATCH.hip;seam(P(l+e,t+k,k),P(l+e,b-k,k));seam(P(l+e,t+k,k),P(r-e,t+k,k))}
+  for(let x=l+2;x<r;x+=2){const k=Math.min((x-l)/THATCH.hip,(r-x)/THATCH.hip,half);beam(P(x,t,0),P(x,t+k,k),3.4)}
+  for(let y=t+2;y<b;y+=2){const k=Math.min(y-t,b-y);beam(P(l,y,0),P(l+k*THATCH.hip,y,k),3.4)}
+  beam(P(l,t,0),P(l+hip,mid,half),4);
+  if(player.z===LOFT)SKYLIGHTS.forEach(skylight);beam(P(l,b,0),P(l+hip,mid,half),4);beam(P(r,t,0),P(r-hip,mid,half),4);beam(P(l+hip,mid,half),P(r-hip,mid,half),4.6);
+}
+// Seen from inside: each eyebrow window stands in a notch cut out of the far wall, so that all of it shows. Drawn after that wall
+function atticDormers(){
+  const [l,t]=ALEHOUSE,up_=(x,y,h)=>{const [u,v]=iso(x,y);return[u,v-HEIGHTS[4]-h]},W_=1.05,SILL=-9; // W_: half the notch, in tiles. SILL: how far down the wall it is cut
+  const notch=(c,Q)=>{ // Q(at, height): a point on the inner face of that wall
+    const top=[],N=14;for(let i=0;i<=N;i++){const q=i/N*2-1;top.push(Q(c+q*W_,24+24*Math.cos(q*Math.PI/2)**.8))}
+    const shape=[Q(c-W_,SILL),...top,Q(c+W_,SILL)];
+    poly(shape,'#cbbd98','#17110b',1.4);
+    g.lineJoin='round';g.lineCap='round';g.strokeStyle='#8a7550';g.lineWidth=5;g.beginPath();top.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+    leadedWindow((u,z)=>Q(c+(u-.5)*1.7,z-3),0,c|0,'A');
+    for(const [w,col] of [[5.5,'#17110b'],[3.6,'#6b4626']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(...Q(c-W_,SILL+1));g.lineTo(...Q(c+W_,SILL+1));g.moveTo(...Q(c-W_,SILL));g.lineTo(...Q(c-W_,24));g.moveTo(...Q(c+W_,SILL));g.lineTo(...Q(c+W_,24));g.stroke()}}; // sill and jambs
+  for(const c of DORMERS.x)notch(c,(a_,h)=>up_(a_,t+.5,h));
+  for(const c of DORMERS.y)notch(c,(a_,h)=>up_(l+.5,a_,h));
+}
+// The loft's two little round roof windows, side by side in the end slope that can be seen from inside, both lighting the bedroom.
+// a: where along that wall; k: how far in from the eave, in tiles; r: radius of the glass; floor: the middle of the patch of daylight it throws
+const SKYLIGHTS=[{a:44.75,k:3.75,r:9,floor:[91.4,44]},{a:46.25,k:3.75,r:9,floor:[91.7,47.5]}];
+const slopeAt=(a,k)=>{const [l,t,,b]=ALEHOUSE,[u,v]=iso(l+k*THATCH.hip,a);return[u,v-HEIGHTS[4]-(THATCH.rise-8)*k*2/(b-t)]}; // a point under the west end of the roof
+function skylight({a,k,r}){
+  const [cx,cy]=slopeAt(a,k),x=0,y=0,at_=(q,d)=>[x+Math.cos(q)*d,y+Math.sin(q)*d],
+    up=q=>Math.max(0,-Math.sin(q)), // the thatch swells over the top of the window
+    ring=(d,swell,wobble=0)=>Array.from({length:48},(_,i)=>at_(i/48*Math.PI*2,r+d+swell*up(i/48*Math.PI*2)+(i%2?wobble:0))),
+    line=(col,w,...pts)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()},
+    disc=(d,col,edge,w)=>{g.beginPath();g.arc(x,y,d,0,7);if(col){g.fillStyle=col;g.fill()}if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}};
+  g.save();g.translate(cx,cy);g.transform(1,-.5,-.4,1,0,0); // lay it flat in the slope: across runs along the wall, up runs up the roof
+  poly(ring(6,4,1.4),'#8d7a52','#17110b',1.2); // the thatch, swept round the opening
+  for(let i=0;i<44;i++){const q=i/44*Math.PI*2;line(['#b9a06c','#665433','#a48d5e'][i%3],1,at_(q,r+2),at_(q+.09,r+5.6+4*up(q)))} // straw, combed outward
+  const arc=(d,swell)=>Array.from({length:13},(_,i)=>{const q=Math.PI*(1+i/12);return at_(q,r+d+swell*up(q))}),ridge=arc(5,3),under=arc(3.2,1.2);
+  line('#e2d6ba',.9,...ridge);line('#e2d6ba',.9,...under);
+  for(let i=1;i<12;i+=2)line('#e2d6ba',.7,under[i-1],ridge[i],under[i+1]); // pale spars laced over the top, as on the roof outside
+  disc(r+2.2,'#3a2a18'); // the reveal
+  disc(r,'#c4e2f0','#17110b',1);
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(x,y,r-3,3.4,4.5);g.stroke(); // a gleam on the glass
+  line('#5a3c24',1.4,[x-r,y],[x+r,y]);line('#5a3c24',1.4,[x,y-r],[x,y+r]);
+  disc(r+.6,null,'#8a5f36',2.2);
+  g.restore();
+}
+function daybeam(o){ // the shaft of light from the glass, and where it lands on the boards
+  const [gx,gy]=slopeAt(o.a,o.k),[fx,fy]=o.floor,at_=(u,v)=>{const [x,y]=iso(fx+u,fy+v);return[x,y-levelOf(LOFT)]},
+    patch=[at_(-.75,-.7),at_(.75,-.7),at_(.75,.75),at_(-.75,.75)];
+  g.save();g.globalCompositeOperation='lighter';
+  poly([[gx-o.r,gy+o.r/2],[gx+o.r,gy-o.r/2],patch[1],patch[2],patch[3]],'rgba(255,236,180,.055)');
+  poly(patch,'rgba(255,224,150,.12)');
+  const [x,y]=at_(0,0),r=g.createRadialGradient(x,y,4,x,y,58);r.addColorStop(0,'rgba(255,220,150,.15)');r.addColorStop(1,'rgba(255,220,150,0)');
+  g.fillStyle=r;g.beginPath();g.ellipse(x,y,58,29,0,0,7);g.fill();g.restore();
 }
 function aleWork(o,a,b0){
   const kind=o.ale;if(kind==='part')return;
-  const b=o.up?b0-floorAt(player.z-(kind==='stairs'&&!o.rise?1:0)):b0,now=performance.now(),n=noise(o.x,o.y),oak=['#a37a4a','#74502c','#573a1e'],dark=['#7d5530','#583a1e','#402913'],
+  const b=o.up?b0-levelOf(player.z-(kind==='stairs'&&!o.rise?1:0)):b0,now=performance.now(),n=noise(o.x,o.y),oak=['#a37a4a','#74502c','#573a1e'],dark=['#7d5530','#583a1e','#402913'],
     P=(u,v,h)=>[a+(u-v)*24,b+(u+v)*12-h],edge='#17110b',
     line=(c,w,...pts)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()},
     box=(u0,u1,v0,v1,z0,z1,[top,left,right],lw=.7)=>{
@@ -3632,12 +3744,26 @@ function aleWork(o,a,b0){
     const c=-.5,q=.74,brick=['#2c2622','#94715f','#6e5247'],top=o.tall||STOREY+4;g.save();g.globalAlpha=see();
     box(c-q-.08,c+q+.08,c-q-.08,c+q+.08,0,3,['#a29a8a','#827a6d','#645d52']);box(c-q,c+q,c-q,c+q,3,top,brick);courses(c-q,c+q,c-q,c+q,3,top,4,'rgba(40,24,18,.5)');g.restore();return}
   if(kind==='stairs'){ // four steps to a tile, rising to the right
+    const up_=o.loft?STOREY+LOFT_RISE:STOREY;
     const rail=v=>{ // round the opening they come up through
-      for(const u of o.k?[.5]:[-.5,.5])line('#17110b',3.6,P(u,v,STOREY),P(u,v,STOREY+15)),line('#74502c',2.2,P(u,v,STOREY),P(u,v,STOREY+15));
-      line('#17110b',4,P(-.5,v,STOREY+15),P(.5,v,STOREY+15));line('#a37a4a',2.4,P(-.5,v,STOREY+15),P(.5,v,STOREY+15));line('#74502c',1.4,P(-.5,v,STOREY+8),P(.5,v,STOREY+8))};
+      for(const u of o.k?[.5]:[-.5,.5])line('#17110b',3.6,P(u,v,up_),P(u,v,up_+15)),line('#74502c',2.2,P(u,v,up_),P(u,v,up_+15));
+      line('#17110b',4,P(-.5,v,up_+15),P(.5,v,up_+15));line('#a37a4a',2.4,P(-.5,v,up_+15),P(.5,v,up_+15));line('#74502c',1.4,P(-.5,v,up_+8),P(.5,v,up_+8))};
+    g.save();
+    if(o.up&&!o.rise){ // seen from above, nothing under the boards shows except through the opening
+      const u0=-.5-o.k,u1=u0+o.n,[lx,ly]=P(u0,.5,up_),[mx_,my_]=P(u1,.5,up_),[rx,ry]=P(u1,-.5,up_);
+      g.beginPath();for(const p of [[lx-4,ly+2],[mx_,my_+2],[rx+4,ry+2],[rx+4,ry-90],[lx-4,ly-90]])g.lineTo(...p);g.clip()}
     if(o.up&&!o.rise&&o.free)rail(-.5); // no wall on the far side
-    for(let i=0;i<4;i++)box(-.5+i*.25,-.25+i*.25,-.44,.46,0,(o.k*4+i+1)/(4*(o.n||3))*STOREY,['#b58a56','#74502c','#573a1e']);
+    for(let i=0;i<4;i++)box(-.5+i*.25,-.25+i*.25,-.44,.46,0,(o.k*4+i+1)/(4*(o.n||3))*up_,['#b58a56','#74502c','#573a1e']);
     if(o.up&&!o.rise)rail(.5);
+    g.restore();return}
+  if(kind==='door'){ // a plank door between two posts, swung into the room when open
+    const open=openDoors.has(doorKey(o.x,o.y,o.lz)),t=o.turn,B=t?(u0,u1,v0,v1,...rest)=>box(v0,v1,u0,u1,...rest):box,Q=t?(u,v,h)=>P(v,u,h):P,into=t?-1:1, // into: the side the room is on
+      post=u=>B(u-.06,u+.06,-.09,.09,0,31,oak);
+    post(-.46);
+    if(open){B(-.45,-.35,Math.min(.06*into,.86*into),Math.max(.06*into,.86*into),0,29,oak);for(const v of [.33,.6])line(edge,.7,Q(-.35,v*into,0),Q(-.35,v*into,29))}
+    else{B(-.4,.4,-.05,.05,0,29,oak);for(const u of [-.2,0,.2])line(edge,.7,Q(u,.05,0),Q(u,.05,29));
+      for(const h of [6,23])line('#33363c',2.2,Q(-.4,.05,h),Q(.22,.05,h));const [x,y]=Q(.28,.05,14);g.fillStyle='#c9a850';g.beginPath();g.arc(x,y,1.7,0,7);g.fill()}
+    post(.46);return}
   if(kind==='cask'||kind==='firkins'){ // a cask on its side in a cradle, in three sizes; turn: lying along the other axis
     const t=o.turn,Q=t?(u,v,h)=>P(v,u,h):P,B=t?(u0,u1,v0,v1,...rest)=>box(v0,v1,u0,u1,...rest):box,
       cask=(s,dv,lift)=>{
@@ -3679,8 +3805,9 @@ function aleWork(o,a,b0){
       g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x-11,y-h,x-3,y-h-2);g.lineTo(x-4,y-h-6);g.lineTo(x+4,y-h-6);g.lineTo(x+3,y-h-2);g.quadraticCurveTo(x+11,y-h,x+9,y);g.quadraticCurveTo(x,y+4,x-9,y);g.fill();g.stroke();
       line('#6b4626',1.6,[x-3.5,y-h-2],[x+3.5,y-h-2])}return}
   if(kind==='wall'){ // a timber partition, cut away at waist height as the near walls are, reaching to whatever wall stands beside it
-    const joins=(i,j)=>wallish(o.x+i,o.y+j)||LEVELS[1].get((o.x+i)+','+(o.y+j))?.ale==='wall',c=['#6b4626','#cbbd98','#9d9072'],q=.09,H=17;
-    if(joins(-1,0))box(-.5,-q,-q,q,0,H,c);if(joins(0,-1))box(-q,q,-.5,-q,0,H,c);box(-q,q,-q,q,0,H+1,oak);if(joins(1,0))box(q,.5,-q,q,0,H,c);if(joins(0,1))box(-q,q,q,.5,0,H,c);return}
+    const near=(i,j)=>LEVELS[o.lz||1].get((o.x+i)+','+(o.y+j))?.ale,joins=(i,j)=>wallish(o.x+i,o.y+j)||['wall','door','part','stack'].includes(near(i,j)),
+      far=(i,j)=>['part','stack'].includes(near(i,j))?.8:.5, /* up to the chimney's brickwork */c=['#6b4626','#cbbd98','#9d9072'],q=.09,H=17;
+    if(joins(-1,0))box(-far(-1,0),-q,-q,q,0,H,c);if(joins(0,-1))box(-q,q,-far(0,-1),-q,0,H,c);box(-q,q,-q,q,0,H+1,oak);if(joins(1,0))box(q,.5,-q,q,0,H,c);if(joins(0,1))box(-q,q,q,.5,0,H,c);return}
   if(kind==='bed'||kind==='bedfoot'){ // a bed over two tiles, its head to the wall
     const head=kind==='bed',wool=[['#7a3a34','#5c2a26','#471f1c'],['#48603f','#36492f','#293824'],['#46566e','#354256','#283241']][(o.x>>2)%3],v0=head?-.44:-.5,v1=head?.5:.42;
     g.fillStyle='rgba(0,0,0,.22)';poly([P(-.44,v0,0),P(.44,v0,0),P(.44,v1,0),P(-.44,v1,0)],'rgba(0,0,0,.22)');
@@ -3689,6 +3816,56 @@ function aleWork(o,a,b0){
     if(head){poly([P(-.38,.02,12.6),P(.38,.02,12.6),P(.38,.5,12.6),P(-.38,.5,12.6)],wool[0]);poly([P(.38,.5,12.6),P(.38,.02,12.6),P(.38,.02,6),P(.38,.5,6)],wool[2]);poly([P(-.38,.02,12.8),P(.38,.02,12.8),P(.38,.12,12.8),P(-.38,.12,12.8)],'#efe8d2','#a89f86',.6);
       const [x,y]=P(0,-.2,14);g.fillStyle='#f0eada';g.strokeStyle='#8f866e';g.lineWidth=.8;g.beginPath();g.ellipse(x,y,9.5,4.2,.4636,0,7);g.fill();g.stroke()}
     else{box(-.38,.38,-.5,.36,6,12.6,wool,.01);line(wool[2],1,P(-.1,-.5,12.6),P(-.14,.3,12.6));line(wool[2],1,P(.16,-.5,12.6),P(.12,.3,12.6));box(-.42,.42,.36,.44,0,14,oak)}
+    return}
+  if(kind==='unit'){ // a low chest of drawers, its back to the wall
+    const x=o.face==='x',B=(u0,u1,v0,v1,z0,z1,c)=>x?box(v0,v1,u0,u1,z0,z1,c):box(u0,u1,v0,v1,z0,z1,c),Q=x?(u,v,h)=>P(v,u,h):P;
+    B(-.43,.43,-.4,.12,0,18,['#8d5f34','#6b4626','#4f3219']);B(-.46,.46,-.43,.16,18,20.5,oak);
+    for(const h of [6,12])line(edge,.9,Q(-.43,.12,h),Q(.43,.12,h));
+    for(const h of [3,9,15])for(const u of [-.18,.18]){const [a_,b_]=Q(u,.12,h);g.fillStyle='#c9a850';g.beginPath();g.arc(a_,b_,1.3,0,7);g.fill()}
+    return}
+  if(kind==='poster'){ // a double four-poster, two tiles by two, its head to the west
+    const wool=['#7a3a34','#5c2a26','#471f1c'],linen=['#e2dac2','#bdb498','#9a917a'],drape=['#8c2f2f','#6d2226','#501a1d'],
+      post=(u,v)=>{box(u-.07,u+.07,v-.07,v+.07,0,38,dark);const [a_,b_]=P(u,v,40);g.fillStyle='#a37a4a';g.strokeStyle=edge;g.lineWidth=.8;g.beginPath();g.arc(a_,b_,2.4,0,7);g.fill();g.stroke()},
+      rail=(p,q)=>{line('#17110b',4.4,p,q);line('#74502c',2.6,p,q)};
+    g.fillStyle='rgba(0,0,0,.22)';poly([P(-1.46,-1.46,0),P(.5,-1.46,0),P(.5,.5,0),P(-1.46,.5,0)],'rgba(0,0,0,.22)');
+    post(-1.4,-1.4);
+    box(-1.44,-1.3,-1.36,.36,0,27,oak); // headboard
+    post(.4,-1.4);
+    box(-1.34,.4,-1.36,.36,3,9,oak);box(-1.3,.36,-1.32,.32,9,13,linen); // frame and mattress
+    for(const v of [-.9,-.1]){const [a_,b_]=P(-1.04,v,14.5);g.fillStyle='#f0eada';g.strokeStyle='#8f866e';g.lineWidth=.8;g.beginPath();g.ellipse(a_,b_,10,4.6,-.4636,0,7);g.fill();g.stroke()}
+    box(-.66,.38,-1.34,.34,11,14.5,wool);poly([P(-.66,-1.34,14.7),P(-.46,-1.34,14.7),P(-.46,.34,14.7),P(-.66,.34,14.7)],'#efe8d2','#a89f86',.6);
+    box(.4,.48,-1.36,.36,0,13,oak); // footboard
+    post(-1.4,.4);post(.4,.4);
+    for(const v of [-1.28,.28])poly([P(-1.36,v,37),P(-1.36,v+.01,14),P(-1.14,v,12),P(-1.24,v,26),P(-1.0,v,37)],drape[v<0?2:1],edge,1); // curtains, tied back at the head
+    poly([P(-1.4,-1.4,38),P(-1.4,.4,38),P(-1.4,.4,32),P(-1.4,-1.4,32)],drape[1],edge,1); // valance along the head
+    poly([P(-1.4,-1.4,38),P(.4,-1.4,38),P(.4,-1.4,33),P(-1.4,-1.4,33)],drape[2],edge,1);
+    rail(P(-1.4,-1.4,38),P(.4,-1.4,38));rail(P(-1.4,-1.4,38),P(-1.4,.4,38));rail(P(.4,-1.4,38),P(.4,.4,38));rail(P(-1.4,.4,38),P(.4,.4,38));
+    return}
+  if(kind==='privy'){ // a boarded bench over the drop, its lid leaning back against the wall
+    g.fillStyle='rgba(0,0,0,.25)';poly([P(-.46,-.4,0),P(.46,-.4,0),P(.46,.3,0),P(-.46,.3,0)],'rgba(0,0,0,.25)');
+    box(-.46,.46,-.5,-.38,0,27,dark); // backboard
+    box(-.4,.4,-.38,.2,0,13,['#8d5f34','#6b4626','#4f3219']);box(-.44,.44,-.38,.24,13,16,oak);
+    for(const u of [-.2,0,.2])line(edge,.7,P(u,.2,0),P(u,.2,13));
+    const [x,y]=P(0,-.06,16.2);g.fillStyle='#17100a';g.strokeStyle='#c59a68';g.lineWidth=1.6;g.beginPath();g.ellipse(x,y,9,4.6,0,0,7);g.fill();g.stroke();
+    const [lx,ly]=P(0,-.37,25);g.fillStyle='#a37a4a';g.strokeStyle=edge;g.lineWidth=1;g.beginPath();g.ellipse(lx,ly,8.5,9,.35,0,7);g.fill();g.stroke();
+    return}
+  if(kind==='bucket'){ // staves and two iron hoops, with water in it or not
+    const [x,y]=P(0,0,0),oval=(cy,rx,ry,from=0,to=7)=>{g.beginPath();g.ellipse(x,cy,rx,ry,0,from,to)};
+    g.fillStyle='rgba(0,0,0,.25)';oval(y+1,10,4.5);g.fill();
+    g.fillStyle='#8d5f34';g.strokeStyle=edge;g.lineWidth=1;g.beginPath();g.moveTo(x-9,y-13);g.lineTo(x-7,y);g.ellipse(x,y,7,3.2,0,Math.PI,0,true);g.lineTo(x+9,y-13);g.fill();g.stroke();
+    for(const d of [-3.5,0,3.5])line('#5a381d',.7,[x+d*1.15,y-10],[x+d,y+2]);
+    g.strokeStyle='#5d626b';g.lineWidth=1.6;for(const [h,r] of [[3,7.6],[10,8.6]]){oval(y-h,r,3.4,0,Math.PI);g.stroke()}
+    oval(y-13,9,4.2);g.fillStyle='#a1713f';g.fill();g.strokeStyle=edge;g.lineWidth=1;g.stroke();
+    oval(y-13,7,3.1);g.fillStyle='#2a1a0e';g.fill();
+    if(o.water){oval(y-12.6,6.6,2.7);g.fillStyle='#4f8fb8';g.fill();line('#cfeaf6',1.1,[x-3.5,y-13],[x+.5,y-13.6])}
+    g.strokeStyle='#5d626b';g.lineWidth=1.3;oval(y-13,9,9,Math.PI,2*Math.PI);g.stroke(); // handle
+    return}
+  if(kind==='cupboard'){ // a tall oak cupboard two tiles long, its back to the west wall, with two pairs of doors
+    g.fillStyle='rgba(0,0,0,.25)';poly([P(-.46,-1.42,0),P(.2,-1.42,0),P(.2,.48,0),P(-.46,.48,0)],'rgba(0,0,0,.25)');
+    box(-.46,.14,-1.4,.44,0,5,dark);box(-.44,.1,-1.38,.42,5,58,['#8d5f34','#6b4626','#4f3219']);box(-.47,.17,-1.43,.47,58,64,oak);
+    for(const v of [-.93,-.48,-.03])line(edge,1.2,P(.1,v,5),P(.1,v,58));
+    for(const [v0,v1] of [[-1.32,-.99],[-.87,-.54],[-.42,-.09],[.03,.36]])for(const [h0,h1] of [[10,27],[33,53]])poly([P(.1,v0,h0),P(.1,v1,h0),P(.1,v1,h1),P(.1,v0,h1)],'#7d5530','#3a2614',1); // panels
+    for(const v of [-.98,-.88,-.08,.02]){const [x,y]=P(.1,v,31);g.fillStyle='#c9a850';g.beginPath();g.arc(x,y,1.6,0,7);g.fill()}
     return}
   if(kind==='stand'){for(const [u,v] of [[-.22,.22],[.22,.22],[.22,-.22]])box(u-.04,u+.04,v-.04,v+.04,0,12,dark);box(-.28,.28,-.28,.28,12,14.5,oak);const [x,y]=P(-.05,-.05,14.5);candle(x,y);return}
   if(kind==='trunk'){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(a,b+2,17,8,0,0,7);g.fill();box(-.26,.26,-.36,.36,0,11,['#8d5f34','#6b4626','#4f3219']);line('#5d626b',2,P(.26,.2,0),P(.26,.2,11),P(-.26,.2,11));line('#5d626b',2,P(.26,-.2,0),P(.26,-.2,11),P(-.26,-.2,11));const [x,y]=P(.26,0,7);g.fillStyle='#c9a850';g.fillRect(x-1.6,y-2,3.2,4);return}
@@ -3984,7 +4161,7 @@ function layDown(it,x,y,z,pile){ // pile: heaped on what was a body, instead of 
 }
 const pileOf=d=>LITTER.filter(o=>o.x===d.x&&o.y===d.y&&o.z===d.z&&!o.pile===!d.pile); // the last is on top
 function tileFor(ev){ // the tile under the cursor, if something can be put down there; otherwise says why not
-  const [mx,my]=pointed(ev),z=player.z|0,u=(mx-VW/2+camX)/(TW/2),v=(my+floorAt(z)-VH/2+camY)/(TH/2),spot=v=>({x:Math.round((u+v)/2),y:Math.round((v-u)/2),z}),
+  const [mx,my]=pointed(ev),z=player.z|0,u=(mx-VW/2+camX)/(TW/2),v=(my+levelOf(z)-VH/2+camY)/(TH/2),spot=v=>({x:Math.round((u+v)/2),y:Math.round((v-u)/2),z}),
     top=spot(v+13/(TH/2)),{x,y}=smithTop(top)?top:spot(v); // the top of the counter stands 13 above the floor, so aim there first
   if(flat(player,{x,y})>1){log('You can only put things down within one step of you.');return}
   if(!smithTop({x,y,z})&&blocked(x,y,player)){log('You cannot put that there.');return}
@@ -4034,10 +4211,10 @@ function foldedArt(art){ // the lower half turned up behind the upper, its edges
       x.globalCompositeOperation='source-atop';const s=x.createLinearGradient(0,half-9,0,half+8);s.addColorStop(0,'rgba(0,0,0,0)');s.addColorStop(.45,'rgba(255,255,255,.16)');s.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=s;x.fillRect(0,0,n,H)});
   return art.folded=canvas(n,H,x=>{x.drawImage(under,0,0);x.drawImage(over,0,0)});
 }
-const litterSpot=d=>{const at_=pileOf(d).indexOf(d),n=at_%4,[a,b0]=iso(d.x,d.y),b=b0-(onCounter(d)?13:0);if(d.pile)return[a+(at_&1),b-2-Math.min(at_,7)*1.6];return[a+[0,-9,9,0][n],b-floorAt(d.z)+[0,1,1,6][n]]}; // several on one tile spread out
+const litterSpot=d=>{const at_=pileOf(d).indexOf(d),n=at_%4,[a,b0]=iso(d.x,d.y),b=b0-(onCounter(d)?13:0);if(d.pile)return[a+(at_&1),b-2-Math.min(at_,7)*1.6];return[a+[0,-9,9,0][n],b-levelOf(d.z)+[0,1,1,6][n]]}; // several on one tile spread out
 // the thing on the ground under a point in the view, unless a creature is in the way
 function litterAt(mx,my){
-  if(alive().some(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-floorAt(e.z);return e!==player&&Math.abs(mx-x)<13&&my>y-56&&my<y+6}))return;
+  if(alive().some(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-levelOf(e.z);return e!==player&&Math.abs(mx-x)<13&&my>y-56&&my<y+6}))return;
   const hit=LITTER.filter(d=>d.z===(player.z|0)&&flat(player,d)<22&&!roofed(d)).map(d=>{const [x,y]=litterSpot(d),up=upright(d);return{d,off:Math.hypot(mx-x,(my-y+(up?6:0))*(up?1.1:1.5))/(isGarment(d.it)?1.35:1)}}).filter(o=>o.off<11).sort((a,b)=>a.off-b.off)[0]?.d;
   return hit&&hit.pile?pileOf(hit).pop():hit; // from a pile, always the top one
 }
@@ -4084,16 +4261,19 @@ function nameLitter(){
   const [x,y]=litterSpot(d),under=d.pile?pileOf(d).length-1:0;text((d.it.stack?`${d.it.name} x${d.it.qty}`:d.it.name)+(under?`, ${under} more beneath`:''),x,y-(upright(d)?17:isGarment(d.it)?12:9),nameColour(d.it),9);
 }
 // Chests open when you stand beside them, and shut when you walk off
-const nearChest=()=>player.z?undefined:chests().filter(c=>flat(player,c)<=1.5).sort((a,b)=>flat(player,a)-flat(player,b))[0];
+const nearChest=()=>(player.z?stores(player.z|0):chests()).filter(c=>flat(player,c)<=1.5).sort((a,b)=>flat(player,a)-flat(player,b))[0];
 function showChest(c){
   openBox=c||null;chestOpen=!!openBox;const el=$('chest');el.hidden=!openBox;
-  if(openBox){$('chest-t').textContent=openBox.relic?'Ornate chest':'Chest';if(corpse)showBody(null);if(floating)raise(el)}
+  if(openBox){$('chest-t').textContent=openBox.name||(openBox.relic?'Ornate chest':'Chest');
+    const n=openBox.items.length;$('loot').style.gridTemplateColumns=`repeat(${Math.min(n,n%3?2:3)},36px)`;$('loot').style.gridTemplateRows=n===20?'':'none';$('loot').style.justifyContent='center';$('loot').style.gridAutoRows='36px';
+    if(n===20)$('loot').style.gridTemplateColumns='repeat(5,36px)';
+    [...$('loot').children].forEach((d,i)=>d.style.display=i<n?'':'none');if(corpse)showBody(null);if(floating)raise(el)}
   fill();
 }
 function useChest(c=nearChest()){
   if(openBox&&openBox===c){showChest(null);return}
-  if(!c||player.z||flat(player,c)>1.5){log('You need to stand beside the chest to open it.');return}
-  showChest(c);openPack();log(c.relic?'You open the ornate chest.':'You open the chest.');
+  if(!c||(player.z|0)!==(c.z|0)||flat(player,c)>1.5){log('You need to stand beside it to open it.');return}
+  showChest(c);openPack();log(`You open the ${c.name?c.name.toLowerCase():c.relic?'ornate chest':'chest'}.`);
 }
 function openNearby(){ // Space: whatever can be opened beside you, or shut what is open
   if(player.hp<=0)return;
@@ -4103,11 +4283,12 @@ function openNearby(){ // Space: whatever can be opened beside you, or shut what
   if(talking){talkTo(null);return}
   const b=nearBody(),c=nearChest();
   if(b&&(!c||flat(player,b)<=flat(player,c)))showBody(b);
-  else if(c)useChest(c);
+  else if(c&&!(inRooms()&&DIRS.some(([i,j])=>!i!==!j&&loftDoor(player.x+i,player.y+j,player.z)&&flat(player,{x:player.x+i,y:player.y+j})<=flat(player,c))))useChest(c);
   else if(useStove()){}
   else if(nearTrap())useTrap();
   else if(nearSeller())talkTo(nearSeller());
-  else{const d=player.z?null:DIRS.find(([i,j])=>at(player.x+i,player.y+j)==='D');
+  else{const u=inRooms()&&DIRS.find(([i,j])=>loftDoor(player.x+i,player.y+j,player.z));if(u){useInner(player.x+u[0],player.y+u[1]);return}
+    const d=player.z?null:DIRS.find(([i,j])=>at(player.x+i,player.y+j)==='D');
     if(d)useDoor(player.x+d[0],player.y+d[1]);else if(stairsHere()){const s=stairsHere();goClimb(s.up,s.spiral)}else log('There is nothing beside you to open.')}
 }
 function takeAll(box){
@@ -4146,6 +4327,29 @@ function aleWindow(x,y,floor){
   const [l,t,r,b]=ALEHOUSE,c=y===t?ALE_WINDOWS.back[floor-1]?.[x-l-1]:y===b?ALE_WINDOWS.front[floor-1]?.[x-l-1]:x===l?ALE_WINDOWS.left[floor-1]?.[y-t-1]:ALE_WINDOWS.right[floor-1]?.[y-t-1];
   return c&&c!=='.'?c:null;
 }
+// The ale house: a late medieval timber frame. Dark oak posts, rails and braces, limewashed daub between, on a stone footing.
+// base: how high above the ground this piece of wall starts, so that the rails stay level with the floors
+function timberFace(right,h,v,base){
+  return pixels(48,(h+12)*2,(i,j)=>{
+    const u=i/48,top=right?(1-u)*24:u*24,y=j-top;if(y<0||y>h*2)return null;
+    const z=h*2-y+base*2,s=STOREY*2,f=z%s,storey=z/s|0,r=hash(i,j,520+v),n=vnoise(i/7,j/7,64,530+v),shade=(right?.72:.95)*(.9+r*.2);
+    if(z<18){ // fieldstone footing
+      const row=z/9|0,a=u*3+(row&1)*.5,id=hash(row,a|0,540+v);
+      return lit(z%9<1.5||a%1<.08?[54,48,40]:mix([104,98,86],[152,142,122],id),shade)}
+    const run=right?1-u:u; // braces lean the same way along both faces
+    const brace=(v+storey)%4,d=brace===1?run:brace===2?1-run:null;
+    const beam=u<.09||u>.91||f<8||f>s-5||z<24||(d!==null&&Math.abs(f/s-(.1+d*.8))<.065)||(brace===3&&Math.abs(u-.5)<.05);
+    if(beam){const grain=vnoise(i/3,j/11,64,550+v);let c=mix([58,36,20],[104,70,40],grain);if(f>=6&&f<8)c=lit(c,1.25);return lit(c,shade)}
+    let c=mix([196,180,142],[226,214,178],n);
+    if(f<12||f>s-9||u<.13)c=lit(c,.86); // shadow beside the oak
+    c=mix(c,[150,128,92],(vnoise(i/13,j/9,64,560+v)-.62)*2.2); // weathering
+    return lit(c,shade);
+  });
+}
+const oakCap=pixels(96,48,(i,j)=>{const X=(i-47.5)/48,Y=(j-23.5)/24,m=Math.abs(X)+Math.abs(Y);if(m>1)return null;
+  let c=mix([92,62,36],[132,94,56],vnoise(i/14,j/4,64,570));if(m>.86)c=lit(c,Y<0?1.15:.65);return lit(c,.9+hash(i,j,571)*.2)});
+const TIMBER=new Map();
+function timberOf(h,v,base=0){const k=h+','+v+','+base;let t=TIMBER.get(k);if(!t)TIMBER.set(k,t=[timberFace(false,h,v,base),timberFace(true,h,v,base),oakCap]);return t}
 function prop(x,y){
   const t=at(x,y),[a,b]=iso(x,y),n=noise(x,y),{low,fade,room}=cover(x,y);
   // a tall building from outside: while it is see-through only its near faces are drawn, so that no wall shows through another
@@ -4159,11 +4363,11 @@ function prop(x,y){
     if(CELLAR_TORCHES.some(([i,j])=>i===x&&j===y)&&h>20)torch(x===CELLAR[0]?a+12:a-12,b+6-34);
     g.restore();return}
   if(t==='W'){
-    const h=wallHeight(low,room,x,y),[l,r,cap]=wallOf(h)[n%4];
+    const h=wallHeight(low,room,x,y),ale=within({x,y},ALEHOUSE),[l,r,cap]=ale?timberOf(h,n%4):wallOf(h)[n%4];
     if(faceL)g.drawImage(l,a-24,b-h,24.5,h+12);if(faceR)g.drawImage(r,a,b-h,24.5,h+12);if(!thin)g.drawImage(cap,a-24,b-h-12,48,24);
     const s=wallish(x-1,y)||wallish(x+1,y)?-1:1; // which face looks outward
     const P=(u,z)=>[a+s*24*u,b+12*(1-u)-z];
-    if(!room)for(let z=STOREY-2;z+5<h;z+=STOREY)poly([P(0,z),P(1,z),P(1,z+5),P(0,z+5)],'#5a3c24','#241509',1); // a timber line at every floor
+    if(!room&&!ale)for(let z=STOREY-2;z+5<h;z+=STOREY)poly([P(0,z),P(1,z),P(1,z+5),P(0,z+5)],'#5a3c24','#241509',1); // a timber line at every floor
     if(within({x,y},ALEHOUSE))for(let f=0;(f+1)*STOREY<=h;f++){const kind=aleWindow(x,y,f);if(kind)leadedWindow(P,f*STOREY,n+f*5,kind)}
     else if(WINDOWS.has(x+','+y))for(let z=0;z+STOREY<=h;z+=STOREY){
       poly([P(.25,z+12),P(.75,z+12),P(.75,z+27),P(.25,z+27)],'#1c1a18','#c9c2a8',1.5);
@@ -4175,9 +4379,9 @@ function prop(x,y){
     const q=RUINS.get(x+','+y);if(q)g.drawImage(q,a-25,b-q.height/2+14,50,q.height/2);
   }else if(t==='D'){
     const along=wallish(x-1,y)||wallish(x+1,y),s=along?1:-1,h=low&&!player.z?8:30,top=wallHeight(low,room,x,y);
-    if(top>STOREY){const [wl,wr,cap]=wallOf(top-STOREY)[n%4],u=top-STOREY; // wall above the doorway
+    if(top>STOREY){const ale=within({x,y},ALEHOUSE),[wl,wr,cap]=ale?timberOf(top-STOREY,n%4,STOREY):wallOf(top-STOREY)[n%4],u=top-STOREY; // wall above the doorway
       if(faceL)g.drawImage(wl,a-24,b-STOREY-u,24.5,u+12);if(faceR)g.drawImage(wr,a,b-STOREY-u,24.5,u+12);if(!thin)g.drawImage(cap,a-24,b-top-12,48,24);
-      if(tower)for(let z=2*STOREY-2;z+5<top;z+=STOREY)poly([[a-s*24,b-z],[a,b+12-z],[a,b+7-z],[a-s*24,b-5-z]],'#5a3c24','#241509',1)}
+      if(tower&&!ale)for(let z=2*STOREY-2;z+5<top;z+=STOREY)poly([[a-s*24,b-z],[a,b+12-z],[a,b+7-z],[a-s*24,b-5-z]],'#5a3c24','#241509',1)}
     const p=[a-s*24*.5,b-6],q=[a+s*24*.5,b+6]; // the line of the wall
     const ajar=openDoors.has(x+','+y);
     const end=ajar?[p[0]+s*4,p[1]+11]:q;
@@ -4223,11 +4427,14 @@ function prop(x,y){
 }
 function text(t,x,y,c,size=12){g.font=`bold ${size}px Georgia,serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
 // ---- Roofs: painted once per building, shown until you step inside ----
+// The ale house is thatched: a steep coat of straw. rise: ridge above eaves, in pixels. hip: how far the ridge ends stand in, as a share of the half width
+const THATCH={rise:196,hip:.48,straw:[[92,78,56],[164,144,108]],ridge:[[112,96,68],[184,164,124]]};
 const within=(e,b)=>e.x>=b[0]&&e.x<=b[2]&&e.y>=b[1]&&e.y<=b[3];
 function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the wall to its left
-  const EAVE=(shed?2*STOREY:HEIGHTS[n])-1,o=.72,x0=l-(shed?.5:o),x1=r+o,y0=t-o,y1=b+o,w=x1-x0,d=y1-y0,half=Math.min(w,d)/2,top=EAVE+10+half*9;
+  const EAVE=(shed?2*STOREY:HEIGHTS[n])-1,o=.72,x0=l-(shed?.5:o),x1=r+o,y0=t-o,y1=b+o,w=x1-x0,d=y1-y0,half=Math.min(w,d)/2,thatched=n===4&&!shed,top=EAVE+(thatched?THATCH.rise:10+half*9),
+    hip=thatched?half*THATCH.hip:half; // a ridge set wide makes the ends stand up steeply
   const scr=([x,y,z])=>[(x-y)*24,(x+y)*12-z];
-  const left=scr([x0,y1,0])[0]-4,right=scr([x1,y0,0])[0]+4,up=scr([x0,y0,top+22])[1]-4,down=scr([x1,y1,EAVE-(shed?20:8)])[1]+4;
+  const left=scr([x0,y1,0])[0]-4,right=scr([x1,y0,0])[0]+4,up=scr([x0,y0,top+(thatched?60:22)])[1]-4,down=scr([x1,y1,EAVE-(shed?20:8)])[1]+4;
   const WD=Math.ceil((right-left)*2),HT=Math.ceil((down-up)*2),Z=new Float32Array(WD*HT).fill(-1e9),C=new Array(WD*HT),stack=new Uint8Array(WD*HT); // stack: which pixels are chimney
   let laying=0;
   const tri=(P,UV,mat,light)=>{
@@ -4247,15 +4454,42 @@ function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the w
     let c=mix(BASE[0],BASE[1],id*.8+vnoise(x/17,y/17,64,72)*.5-.15);
     if(fv<.2||a-Math.floor(a)<.08)c=lit(c,.48);else c=lit(c,.82+fv*.36);
     return mix(c,[72,86,46],(vnoise(x/23,y/15,64,73)-.66)*2.4)}; // patches of moss
+  // thatch: straw combed straight down the slope, a block-cut ridge with a scalloped edge, and hazel spars laced across it and above the eaves
+  let crest=half; // how far up the slope being painted reaches, in tiles
+  const thatch=(u,v,x,y)=>{
+    const col=u*13+vnoise(u*3,v*1.3,64,81)*1.6,id=hash(Math.floor(col),Math.floor(v*.9+hash(Math.floor(col),0,82)*3),83),
+      clump=vnoise(u*4.5,v*.55,64,84),edge=crest*.8+Math.sin(u*1.7)*.11,cap=v>edge,pal=cap?THATCH.ridge:THATCH.straw;
+    let c=mix(pal[0],pal[1],id*.45+clump*.85-.18);
+    if(col-Math.floor(col)<.22)c=lit(c,.78); // the shadow between one straw and the next
+    c=lit(c,(.82+Math.min(1,v/crest)*.26)*(cap?1:.86+vnoise(u*2.4,v*.12,64,88)*.3));
+    if(v>edge-.22&&!cap)c=lit(c,.6); // the ridge coat stands proud
+    const wave=Math.sin(u*1.7)*.11,lo=cap?edge+.08:.55+wave,hi=cap?edge+.72:1.2+wave, // two bands of pale crisscross spars, one along the ridge and one above the eaves
+      rim=Math.abs(v-lo)<.05||Math.abs(v-hi)<.05,a=u*1.15+(v-lo)*1.5,b=u*1.15-(v-lo)*1.5,lace=v>lo&&v<hi&&(Math.abs(a-Math.floor(a)-.5)<.06||Math.abs(b-Math.floor(b)-.5)<.06);
+    if(rim||lace)c=mix(c,[226,214,186],.48);
+    return mix(c,[86,94,50],(vnoise(x/29,y/21,64,85)-.76)*2)}; // a little moss
+  // a thatched coat is one soft surface: domed over the ridge, its corners rounded off as they climb
+  const domed=()=>{
+    const climbTo=(x,y)=>{const a=Math.min(y-y0,y1-y)/half,b=Math.min(x-x0,x1-x)/hip,k=Math.min(.55,a+b),q=k>0?Math.max(k-Math.abs(a-b),0)/k:0;
+        return{t:Math.max(0,Math.min(1,Math.min(a,b)-q*q*k/4)),end:b<a}},
+      eyebrow=(x,y)=>[[y1-y,x,DORMERS.x],[y-y0,x,DORMERS.x],[x1-x,y,DORMERS.y],[x-x0,y,DORMERS.y]].reduce((m,[k,a,list])=>k<3?Math.max(m,dormerLift(a,list)*(1-k/3)**1.6):m,0),
+      zAt=(x,y)=>{const {t}=climbTo(x,y);return EAVE+THATCH.rise*(.5*t+.5*(1-(1-t)**2.3))+eyebrow(x,y)},
+      nx=Math.ceil(w*3.5),ny=Math.ceil(d*3.5),pt3=(i,j)=>{const x=x0+w*i/nx,y=y0+d*j/ny;return[x,y,zAt(x,y)]};
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const A=pt3(i,j),B=pt3(i+1,j),Q=pt3(i+1,j+1),D=pt3(i,j+1);
+      for(const T of (i<nx/2)===(j<ny/2)?[[A,B,Q],[A,Q,D]]:[[A,B,D],[B,Q,D]]){
+        const cx=(T[0][0]+T[1][0]+T[2][0])/3,cy=(T[0][1]+T[1][1]+T[2][1])/3,{end}=climbTo(cx,cy),
+          gx=(zAt(cx+.35,cy)-zAt(cx-.35,cy))/.7,gy=(zAt(cx,cy+.35)-zAt(cx,cy-.35))/.7,g2=Math.hypot(gx,gy)||1,fx=-gx/g2,fy=-gy/g2,steep=Math.min(1,g2/30);
+        tri(T,T.map(p=>[end?p[1]:p[0],climbTo(p[0],p[1]).t*half]),thatch,1.02*(1-steep)+steep*(fx*fx*(fx>0?.7:.96)+fy*fy*(fy>0?1.1:.76)))}}
+  };
   const alongX=w>=d;
-  const R1=alongX?[x0+half,(y0+y1)/2,top]:[(x0+x1)/2,y0+half,top],R2=alongX?[x1-half,(y0+y1)/2,top]:[(x0+x1)/2,y1-half,top];
+  const R1=alongX?[x0+hip,(y0+y1)/2,top]:[(x0+x1)/2,y0+half,top],R2=alongX?[x1-hip,(y0+y1)/2,top]:[(x0+x1)/2,y1-half,top];
   const inner=shed?64:EAVE,outer=shed?57:EAVE,A=[x0,y0,inner],B=[x1,y0,outer],Cn=[x1,y1,outer],D=[x0,y1,inner];
   const slope=(pts,len,light)=>{ // pts: eave start, eave end, then ridge points
     const uv=p=>{const horiz=pts.axis?p[1]:p[0],run=pts.axis?Math.abs(p[0]-pts[0][0]):Math.abs(p[1]-pts[0][1]);return[horiz,run]};
     for(let i=1;i<pts.length-1;i++)tri([pts[0],pts[i],pts[i+1]],[uv(pts[0]),uv(pts[i]),uv(pts[i+1])],shingle,light);
   };
   const face=(axis,...p)=>{p.axis=axis;return p};
-  if(shed)slope(face(true,B,Cn,D,A),0,1.02);
+  if(thatched){crest=half;domed()}
+  else if(shed)slope(face(true,B,Cn,D,A),0,1.02);
   else if(alongX){
     slope(face(false,A,B,R2,R1),0,.72);slope(face(false,D,Cn,R2,R1),0,1.12); // back, front
     slope(face(true,A,D,R1),0,.95);slope(face(true,B,Cn,R2),0,.68);
@@ -4267,17 +4501,49 @@ function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the w
   const beam=(p,q,light)=>{const lo=z=>[z[0],z[1],z[2]-5],wood=(u,v)=>mix([58,38,22],[112,78,46],vnoise(u*5,v*3,64,74));
     const lift=z=>[z[0]+.02,z[1]+.02,z[2]];
     tri([lift(p),lift(q),lift(lo(q))],[[0,0],[9,0],[9,1]],wood,light);tri([lift(p),lift(lo(q)),lift(lo(p))],[[0,0],[9,1],[0,1]],wood,light)};
-  beam(D,Cn,.95);beam(B,Cn,.7);
+  const fringe=(p,q,light)=>{ // the thick cut edge of the thatch, ragged along the bottom
+    const cut=(u,v)=>{const col=u*9,id=hash(Math.floor(col),Math.floor(v*3),86);let c=mix(THATCH.straw[0],THATCH.straw[1],id);return lit(c,(col-Math.floor(col)<.25?.6:1)*(1.05-v*.55))};
+    const L=Math.hypot(q[0]-p[0],q[1]-p[1]),N=Math.ceil(L*4),at_=(k,z)=>{const x=p[0]+(q[0]-p[0])*k/N,y=p[1]+(q[1]-p[1])*k/N,along=p[1]===q[1];return[x+.04,y+.04,p[2]+dormerLift(along?x:y,along?DORMERS.x:DORMERS.y)-z]};
+    for(let k=0;k<N;k++){const u0=L*k/N,u1=L*(k+1)/N,d0=10+hash(k,n,87)*4,d1=10+hash(k+1,n,87)*4;
+      tri([at_(k,0),at_(k+1,0),at_(k+1,d1)],[[u0,0],[u1,0],[u1,1]],cut,light);tri([at_(k,0),at_(k+1,d1),at_(k,d0)],[[u0,0],[u1,1],[u0,1]],cut,light)}};
+  if(thatched){ // under each eyebrow, a little gable of plaster and timber with a casement in it
+    const casement=(s_,z)=>{const q=Math.abs(s_),h=z-EAVE;
+        if(q<.72&&h>-11&&h<25){const u=(q+.36)%.36;return q>.62||h<-7||h>21||u<.06||u>.3||Math.abs(h-7)<2?[232,226,210]:hash(Math.floor(s_*14),Math.floor(h/6),91)>.6?[206,150,70]:[112,78,44]}
+        return q>DORMERS.half-.45||q>.72&&q<.88||Math.abs(h+14)<2.5?[84,56,34]:[214,200,168]};
+    for(const [list,P3,light] of [[DORMERS.x,(a,z)=>[a,b+.52,z],1.02],[DORMERS.y,(a,z)=>[r+.52,a,z],.8]])for(const c of list){
+      const N=16,W_=DORMERS.half;for(let k=0;k<N;k++){const s0=-W_+2*W_*k/N,s1=s0+2*W_/N,h0=EAVE+dormerLift(c+s0,[c])-3,h1=EAVE+dormerLift(c+s1,[c])-3,lo=EAVE-16;
+        tri([P3(c+s0,lo),P3(c+s1,lo),P3(c+s1,h1)],[[s0,lo],[s1,lo],[s1,h1]],casement,light);tri([P3(c+s0,lo),P3(c+s1,h1),P3(c+s0,h0)],[[s0,lo],[s1,h1],[s0,h0]],casement,light)}}
+    fringe(D,Cn,.98);fringe(B,Cn,.72)}else{beam(D,Cn,.95);beam(B,Cn,.7)}
   // chimneys, only where there is a fire below: a big one over each of the baker's ovens and the alchemist's cauldron, and the forge's own
   const brick=(u,v)=>{const row=Math.floor(v/4),a=u*3+(row&1)*.5;return v/4-row<.22||a-Math.floor(a)<.1?[60,50,44]:mix([124,96,82],[164,134,112],hash(Math.floor(a),row,75))},soot=()=>[44,38,34];
-  const shaft=(cx,cy,q,lo,hi,top_)=>{ // the two faces that can be seen, and the top
+  const shaft=(cx,cy,q,lo,hi,top_,face_=brick)=>{ // the two faces that can be seen, and the top
     const U=q/.28,V=shed?33:hi-lo,wall=(p,q2,light)=>{const P0=[...p,lo],P1=[...q2,lo],P2=[...q2,hi],P3=[...p,hi];
-      tri([P0,P1,P2],[[0,0],[U,0],[U,V]],brick,light);tri([P0,P2,P3],[[0,0],[U,V],[0,V]],brick,light)};
+      tri([P0,P1,P2],[[0,0],[U,0],[U,V]],face_,light);tri([P0,P2,P3],[[0,0],[U,V],[0,V]],face_,light)};
     wall([cx-q,cy+q],[cx+q,cy+q],.95);wall([cx+q,cy-q],[cx+q,cy+q],.66);lid(cx,cy,q,hi,top_)};
   const lid=(cx,cy,q,h,mat)=>{const c=[[cx-q,cy-q,h],[cx+q,cy-q,h],[cx+q,cy+q,h],[cx-q,cy+q,h]];tri([c[0],c[1],c[2]],[[0,0],[1,0],[1,1]],mat,1);tri([c[0],c[2],c[3]],[[0,0],[1,1],[0,1]],mat,1)};
   laying=1;
   if(shed)shaft(l+1,t+.75,.28,48,100,soot);
-  else for(const [x,y,q=.38,lo=76,up=10] of {0:[[l+1,t+5],[l+1,t+6]],2:[[l+5,t+1]],4:[[l+7.5,t+5.5,.7,top-14,22]]}[n]||[]){ // by building: the tiles of the two ovens, of the cauldron, and of the ale house hearth. q: half its width, lo: where it starts, up: how far it tops the ridge
+  else if(thatched){ // cottage stacks: red brick flues side by side, corbelled caps and clay pots, bedded in a collar of pale mortar
+    const red=(u,v)=>{const row=Math.floor(v/4),a=u*3+(row&1)*.5;return v/4-row<.2||a-Math.floor(a)<.09?[150,112,92]:mix([184,54,30],[232,94,54],hash(Math.floor(a),row,89))},
+      flat_=c=>()=>c,mortar=flat_([196,178,142]),
+      pot=(cx,cy,r,z0,z1,c)=>{const N=12,at_=(k,rr,z)=>[cx+Math.cos(k/N*6.2832)*rr,cy+Math.sin(k/N*6.2832)*rr,z],
+        band=(ra,za,rb,zb,col)=>{for(let k=0;k<N;k++){const m=(k+.5)/N*6.2832,li=.62+.26*Math.max(0,Math.sin(m))+.22*Math.max(0,Math.sin(m+.8));
+          tri([at_(k,ra,za),at_(k+1,ra,za),at_(k+1,rb,zb)],[[0,0],[1,0],[1,1]],flat_(col),li);tri([at_(k,ra,za),at_(k+1,rb,zb),at_(k,rb,zb)],[[0,0],[1,1],[0,1]],flat_(col),li)}},
+        disc=(rr,z,col)=>{for(let k=0;k<N;k++)tri([[cx,cy,z],at_(k,rr,z),at_(k+1,rr,z)],[[0,0],[1,0],[1,1]],flat_(col),1)};
+        band(r*1.15,z0,r*.9,z1,c);
+        for(const z of [z1-9,z1-2]){band(r*1.28,z,r*1.28,z+3,c);disc(r*1.28,z+3,c)}
+        disc(r*.9,z1+2,c);band(r*.9,z1,r*.9,z1+2,c);disc(r*.55,z1+2.4,[40,30,26])},
+      stacks=(cx,cy,pots)=>{const n=pots.length,gap=.68,half_=gap*(n-1)/2+.38;
+        for(let i=0;i<5;i++){const x=cx-half_+half_*2*i/5,x2=cx-half_+half_*2*(i+1)/5,z=top+1,P=[[x,cy-.42,z],[x2,cy-.42,z],[x2,cy+.42,z],[x,cy+.42,z]],uv=[[0,0],[1,0],[1,1],[0,1]];
+          tri([P[0],P[1],P[2]],uv,mortar,1.05);tri([P[0],P[2],P[3]],uv,mortar,1.05);
+          tri([[x,cy+.42,top-34],[x2,cy+.42,top-34],[x2,cy+.42,z]],uv,mortar,.88);tri([[x,cy+.42,top-34],[x2,cy+.42,z],[x,cy+.42,z]],uv,mortar,.88)}
+        tri([[cx+half_,cy-.42,top-34],[cx+half_,cy+.42,top-34],[cx+half_,cy+.42,top+1]],[[0,0],[1,0],[1,1]],mortar,.66);tri([[cx+half_,cy-.42,top-34],[cx+half_,cy+.42,top+1],[cx+half_,cy-.42,top+1]],[[0,0],[1,1],[0,1]],mortar,.66);
+        pots.forEach((c,i)=>{const x=cx+(i-(n-1)/2)*gap;shaft(x,cy,.28,top-30,top+40,red,red);
+          shaft(x,cy,.34,top+40,top+47,red,red);shaft(x,cy,.3,top+47,top+50,mortar);pot(x,cy,.17,top+50,top+78,c)})};
+    stacks(l+7.5,(y0+y1)/2,[[214,168,104],[170,62,44],[226,214,186]]);
+    stacks(x1-hip-1,(y0+y1)/2,[[208,160,100],[208,160,100]]);
+  }
+  else for(const [x,y,q=.38,lo=76,up=10] of {0:[[l+1,t+5],[l+1,t+6]],2:[[l+5,t+1]],}[n]||[]){ // by building: the tiles of the two ovens, of the cauldron, and of the ale house hearth. q: half its width, lo: where it starts, up: how far it tops the ridge
     shaft(x,y,q,lo,top+up,brick);shaft(x,y,q+.07,top+up,top+up+6,()=>[150,124,106]);lid(x,y,q-.1,top+up+6.3,soot)} // a wider course round the mouth
   laying=0;
   const img=pixels(WD,HT,(x,y)=>{const i=y*WD+x;
@@ -4288,15 +4554,16 @@ function roofSprite([l,t,r,b],n,shed){ // shed: a single slope, leaning on the w
   c.lineCap='round';
   const line=(p,q2)=>{for(const [wid,col] of [[7,'#2a1a14'],[3.5,'#a89070']]){c.strokeStyle=col;c.lineWidth=wid;c.beginPath();c.moveTo(...pt(p));c.lineTo(...pt(q2));c.stroke()}};
   c.globalCompositeOperation='source-atop';
-  if(shed)line(A,D);else{line(R1,R2);line(D,alongX?R1:R2);line(Cn,R2);line(B,alongX?R2:R1)}
+  if(thatched){} // no lead lines on straw
+  else if(shed)line(A,D);else{line(R1,R2);line(D,alongX?R1:R2);line(Cn,R2);line(B,alongX?R2:R1)}
   c.globalCompositeOperation='source-over';c.drawImage(pixels(WD,HT,(x,y)=>{const i=y*WD+x; // brick stands in front of the ridge lines, with a dark edge against the shingles
     return stack[i]?C[i]:stack[i-1]||stack[i+1]||stack[i-WD]||stack[i+WD]?[16,11,9,190]:null}),0,0);
   return {img,left,up,w:WD/2,h:HT/2,solid:(sx,sy)=>{const i=Math.round((sx-left)*2),j=Math.round((sy-up)*2);return i>=0&&i<WD&&j>=0&&j<HT&&!!C[j*WD+i]}};
 }
 const ROOFS=BUILDINGS.map((b,i)=>({b,...roofSprite(b,i)})).concat({b:SHED,shed:1,...roofSprite(SHED,5,1)});
 const atForge=()=>within(player,[SMITHY[0],SMITHY[1],SHED[2]+1,SMITHY[3]+1]); // in the shop or the yard: the lean-to is lifted off, so as not to hide the work
-const housed=b=>within(player,b)&&!(player.z>ATTIC); // up in the turret you are above the house, not in it
-const roofed=e=>!(e.z>ATTIC)&&BUILDINGS.some(b=>within(e,b)&&!housed(b));
+const housed=b=>within(player,b)&&!upTurret(player); // up in the turret you are above the house, not in it
+const roofed=e=>!upTurret(e)&&BUILDINGS.some(b=>within(e,b)&&!housed(b));
 // Draw order: each roof goes after everything behind or beneath it
 function addRoofs(items){
   for(const roof of ROOFS.filter(o=>!housed(o.b)&&!(o.shed&&atForge())).sort((p,q)=>p.b[2]+p.b[3]-q.b[2]-q.b[3])){
@@ -4313,7 +4580,7 @@ function addRoofs(items){
 function veilTowers(){
   for(const o of TOWERS){
     const [l,t,r,b]=o.b,{fx,fy}=player,c=fx-fy,feet=(fx+fy)*12-liftOf(player),foot=(c<r-b?c+2*b:2*r-c)*12; // foot: where its near wall meets the ground, straight below you on the screen
-    const hidden=!(player.z>ATTIC)&&!within(player,o.b)&&!(fx>r+.5||fy>b+.5)&&(c>l-b-1.5&&c<r-t+1.5&&feet>foot-o.h||[0,-20,-42,-60].some(h=>ROOFS[o.i].solid(c*24,feet+h)));
+    const hidden=!upTurret(player)&&!within(player,o.b)&&!(fx>r+.5||fy>b+.5)&&(c>l-b-1.5&&c<r-t+1.5&&feet>foot-o.h||[0,-20,-42,-60].some(h=>ROOFS[o.i].solid(c*24,feet+h)));
     o.veil+=((hidden?.25:1)-o.veil)*.15;if(!hidden&&o.veil>.98)o.veil=1;
   }
 }
@@ -4329,7 +4596,31 @@ DRUM.img=pixels(Math.ceil(DRUM.rx)*4,Math.ceil(DRUM.top+DRUM.ry)*2,(i,j)=>{
   const band=(z-32)%STOREY;if(z>32&&band<4)c=lit(mix([150,146,134],[170,166,152],n),band<.8?.45:band>3.2?1.12:1); // a course of dressed stone at every floor
   if(z>DRUM.top-13&&Math.floor(a*2.5)%2)c=lit(c,z<DRUM.top-11?.4:.62); // corbels under the eaves
   if(z<12)c=mix(c,[64,76,40],(n-.4)*2.2);
+  const jetty=3*STOREY; // the top three floors are timber-framed, like the house
+  if(z>=jetty){
+    const f=(z-jetty)%STOREY,storey=(z-jetty)/STOREY|0,w=Math.asin(s)*TURRET.r*1.4+20,u=w%1,brace=(storey+(w|0))%3,d=brace===1?u:brace===2?1-u:null;
+    const beam=u<.09||u>.91||f<4||f>STOREY-2.5||(d!==null&&Math.abs(f/STOREY-(.1+d*.8))<.065);
+    c=beam?lit(mix([58,36,20],[104,70,40],vnoise(i/3,j/11,64,614)),f>=3&&f<4?1.25:1)
+      :mix(mix([196,180,142],[226,214,178],n),[150,128,92],(vnoise(i/13,j/9,64,615)-.62)*2.2);
+    if(z<jetty+4)c=lit([104,70,40],z<jetty+1.2?.55:1); // the heavy sill beam that sits on the stone
+  }
   return lit(c,(.94-.17*(s+1))*(.55+.45*Math.sqrt(1-s*s*.96))*(.88+r*.24)*(.8+.2*Math.min(1,z/15)))});
+// The battered plinth: the foot of the drum, sloping out to meet the ground
+const PLINTH={h:30,rx:DRUM.rx*1.15,at:z=>DRUM.rx*(1.15-.15*Math.min(1,z/30))};
+PLINTH.img=pixels(Math.ceil(PLINTH.rx)*4,Math.ceil(PLINTH.h+PLINTH.rx/2)*2,(i,j)=>{
+  const X=(i+.5)/2-Math.ceil(PLINTH.rx),Y=j/2-PLINTH.h,
+    down=z=>{const r=PLINTH.at(z);return r/2*Math.sqrt(Math.max(0,1-(X/r)**2))-z}; // where the near side shows at height z
+  if(Math.abs(X)>=PLINTH.rx||Y>down(0))return null;
+  let lo=0,hi=PLINTH.h;while(hi>0&&Math.abs(X)>=PLINTH.at(hi))hi-=.5;
+  const flank=Y<down(hi);if(flank&&!(Y<=0&&Math.abs(X)<PLINTH.at(-Y)))return null; // flank: the sides, right out to the outline
+  for(let n=0;n<12;n++){const m=(lo+hi)/2;if(down(m)>Y)lo=m;else hi=m}
+  const z=flank?Math.min(PLINTH.h,-Y):(lo+hi)/2,s=Math.max(-1,Math.min(1,X/PLINTH.at(z))),row=z/7.5|0,a=Math.asin(s)*TURRET.r*1.8+40+(row%2)*.5,fx=a%1,fz=z/7.5-row,
+    id=hash(row,a|0,631),n=vnoise(i/6,j/6,64,632),r=hash(i,j,633);
+  let c=mix([92,90,84],[140,136,124],id*.75+n*.45-.1);
+  if(fz<.13||fx<.05)c=[46,45,42];else if(fz>.85)c=lit(c,1.2);
+  if(z>PLINTH.h-3.5)c=lit([172,168,154],z>PLINTH.h-1.5?1.1:.8); // the dressed course where the slope ends
+  if(z<12)c=mix(c,[64,76,40],(n-.4)*2.2);
+  return lit(c,(1.02-.2*(s+1))*(.55+.45*Math.sqrt(1-s*s*.96))*(.88+r*.24))});
 const CONE={rx:DRUM.rx*1.17,foot:DRUM.top-4,h:112};CONE.ry=CONE.rx/2;
 CONE.img=pixels(Math.ceil(CONE.rx)*4,Math.ceil(CONE.h+CONE.ry)*2,(i,j)=>{
   const X=Math.abs((i+.5)/2-Math.ceil(CONE.rx))/CONE.rx,Y=j/2-CONE.h;if(X>=1)return null;
@@ -4343,7 +4634,7 @@ CONE.img=pixels(Math.ceil(CONE.rx)*4,Math.ceil(CONE.h+CONE.ry)*2,(i,j)=>{
   return lit(c,(1.06-.24*(s+1))*(.6+.4*Math.sqrt(1-s*s*.96))*(.9+hash(i,j,624)*.2))});
 // The stone archway between a floor of the ale house and the turret stair
 function stairArch(){
-  const [a,b0]=iso(TURRET.x-1.3,TURRET.y-1.3),b=b0-floorAt(player.z),w=33,pts=[[a-w,b]];
+  const [a,b0]=iso(TURRET.x-1.3,TURRET.y-1.3),b=b0-levelOf(player.z),w=33,pts=[[a-w,b]];
   for(let i=0;i<=8;i++){const k=i/8;pts.push([a-w*(1-k**1.8),b-30-24*k**.8])}for(let i=7;i>=0;i--){const k=i/8;pts.push([a+w*(1-k**1.8),b-30-24*k**.8])}pts.push([a+w,b]);
   g.lineJoin='round';g.lineCap='butt';for(const [lw,c] of [[9,'#17130d'],[6.6,'#a29c8b'],[2.2,'#bdb7a4']]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
   g.strokeStyle='rgba(40,36,28,.75)';g.lineWidth=.9;const cut=(x,y,u,v)=>{g.beginPath();g.moveTo(x-u*3.3,y-v*3.3);g.lineTo(x+u*3.3,y+v*3.3);g.stroke()};
@@ -4374,19 +4665,23 @@ function drawSpiral(a,b,hp,part){
 }
 function drawTurret(part){
   const [a,b]=iso(TURRET.x,TURRET.y);if(Math.abs(a-VW/2)>VW||b<-60||b-DRUM.top-CONE.h>VH+60)return;
-  const {rx,ry,top}=DRUM,ink='#17130d',ri=rx*.89,base=floorAt(TURRET.z),up=player.z>ATTIC,cut=inside(ALEHOUSE),
+  const {rx,ry,top}=DRUM,ink='#17130d',ri=rx*.89,base=floorAt(TURRET.z),up=upTurret(player),cut=inside(ALEHOUSE),
     curve=(r,h,from,to,back)=>g.ellipse(a,b-h,r,r/2,0,from,to,back),
     drum=(h,wins)=>{ // the near face, from the ground up to h
       g.save();g.beginPath();curve(rx,h,Math.PI,0,true);g.lineTo(a+rx,b+ry+2);g.lineTo(a-rx,b+ry+2);g.closePath();g.clip();
       g.drawImage(DRUM.img,a-Math.ceil(rx),b-top,DRUM.img.width/2,DRUM.img.height/2);g.restore();
-      g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(a-rx,b-h);g.lineTo(a-rx,b);curve(rx,0,Math.PI,0,true);g.lineTo(a+rx,b-h);g.stroke();
+      g.strokeStyle=ink;g.lineWidth=.6;g.beginPath();g.moveTo(a-rx,b-h);g.lineTo(a-rx,b);curve(rx,0,Math.PI,0,true);g.lineTo(a+rx,b-h);g.stroke();
+      {const ph=Math.min(h,PLINTH.h),pr=PLINTH.at(ph),R=PLINTH.rx; // cut down with the wall when you are inside
+        g.save();g.beginPath();curve(pr,ph,Math.PI,0,true);g.lineTo(a+R,b);g.lineTo(a+R,b+R/2+2);g.lineTo(a-R,b+R/2+2);g.lineTo(a-R,b);g.closePath();g.clip(); // down the flanks exactly as the outline runs
+        g.drawImage(PLINTH.img,a-Math.ceil(R),b-PLINTH.h,PLINTH.img.width/2,PLINTH.img.height/2);g.restore();
+        g.strokeStyle=ink;g.lineWidth=.6;g.beginPath();g.moveTo(a-pr,b-ph);g.lineTo(a-R,b);curve(R,0,Math.PI,0,true);g.lineTo(a+pr,b-ph);g.stroke()}
       for(const [at_,f,kind] of wins)if((f+1)*STOREY<=h+2)leadedWindow((u,z)=>{const q=at_+(u-.5)*.46;return[a+rx*Math.sin(q),b+ry*Math.cos(q)-z]},f*STOREY,f*2+Math.round(at_*3)+6,kind)},
     ring=(h,from,to)=>{g.fillStyle='#a8a290';g.strokeStyle=ink;g.lineWidth=1;g.beginPath();curve(rx,h,from,to);curve(ri,h,to,from,true);g.closePath();g.fill();g.stroke()},
     WINS=[[-.8,1,'l'],[.45,2,'l'],[-.35,3,'l'],[.8,4,'l'],[-.7,5,'l'],[.2,6,'l'],[-.85,7,'A'],[0,7,'A'],[.85,7,'A']];
   g.save();g.globalAlpha=towerAt(TURRET.x,TURRET.y)?.veil??1;
   if(up&&part==='front'){drum(base+8,WINS);ring(base+8,0,Math.PI);g.restore();return}
   if(cut){ // from inside the house: cut away a little above your feet, open to the room at the corner, with the stair going up on the right and down on the left
-    const hp=liftOf(climb?.spiral||!climb?player:{z:player.z}),lip=hp+8,foot=Math.max(0,hp-18),R=TURRET.r,Q=R*.89,D=Math.PI/180,S=(q,r,h)=>[a+(Math.cos(q)-Math.sin(q))*r*24,b+(Math.cos(q)+Math.sin(q))*r*12-h],
+    const hp=Math.min(floorAt(TURRET.z),liftOf(climb?.spiral||!climb?player:{z:player.z})),lip=hp+8,foot=Math.max(0,hp-18),R=TURRET.r,Q=R*.89,D=Math.PI/180,S=(q,r,h)=>[a+(Math.cos(q)-Math.sin(q))*r*24,b+(Math.cos(q)+Math.sin(q))*r*12-h],
       arc=(r,h,p,q)=>Array.from({length:19},(_,i)=>S((p+(q-p)*i/18)*D,r,h)),band=(p,q)=>poly([...arc(R,lip,p,q),...arc(Q,lip,q,p)],'#a8a290',ink,1),
       well=draw=>{g.save();g.beginPath();g.moveTo(a-ri,b-lip-400);g.lineTo(a-ri,b-lip);curve(ri,lip,Math.PI,0,true);g.lineTo(a+ri,b-lip-400);g.closePath();g.clip();draw();g.restore()}; // nothing inside shows through the near wall
     if(part==='back'){
@@ -4400,7 +4695,7 @@ function drawTurret(part){
   if(!up){ // from outside: whole
     drum(top,WINS);const y=b-CONE.foot;
     g.drawImage(CONE.img,a-Math.ceil(CONE.rx),y-CONE.h,CONE.img.width/2,CONE.img.height/2);
-    g.strokeStyle=ink;g.lineWidth=1.4;g.beginPath();g.moveTo(a,y-CONE.h);g.lineTo(a-CONE.rx*.99,y-2);g.ellipse(a,y,CONE.rx,CONE.ry,0,Math.PI,0,true);g.lineTo(a,y-CONE.h);g.stroke();
+    g.strokeStyle=ink;g.lineWidth=.6;g.beginPath();g.moveTo(a,y-CONE.h);g.lineTo(a-CONE.rx*.99,y-2);g.ellipse(a,y,CONE.rx,CONE.ry,0,Math.PI,0,true);g.lineTo(a,y-CONE.h);g.stroke();
     for(const [w,c] of [[3.6,ink],[1.8,'#7d828a']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a,y-CONE.h+3);g.lineTo(a,y-CONE.h-13);g.stroke()}
     g.fillStyle='#7d828a';g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.arc(a,y-CONE.h-4,2.6,0,7);g.fill();g.stroke();g.restore();return}
   // up in its room: the roof is lifted off, and the far wall stands behind you
@@ -4451,15 +4746,17 @@ function draw(){
     .concat(ents.filter(e=>flat(e,player)<22));
   const room=BUILDINGS.find(inside);
   if(player.z&&room)for(const [x,y] of view)if(interior(x,y,room)&&!stairwell(x,y,player.z))items.push({fx:x,fy:y,upper:1});
-  if(player.z>1&&room){const {foot,head}=flightDown(player.z); // what can be seen of the floor below, through the opening
+  if(flightDown(player.z)&&room){const {foot,head}=flightDown(player.z); // what can be seen of the floor below, through the opening
     for(let y=head.y-3;y<=head.y;y++)for(let x=foot.x-3;x<=head.x;x++)if(interior(x,y,room)&&!stairwell(x,y,player.z-1))items.push({fx:x,fy:y,upper:1,below:1})}
+  if(player.z===LOFT&&room===ALEHOUSE)for(const [x,y] of view)if(interior(x,y,room))items.push({fx:x,fy:y,upper:1,below:1}); // the whole attic floor, seen past and under the edge of the loft
+  if(player.z===LOFT&&room===ALEHOUSE)for(const o of SKYLIGHTS)items.push({fx:o.floor[0]+1.6,fy:o.floor[1]+1.6,beam:o,upper:true}); // after the boards it falls on, and whatever stands in it
   if(player.z)for(const d of LEVELS[player.z].values())items.push({fx:d.x,fy:d.y,decor:d});
   LITTER.forEach((d,i)=>{if(flat(d,player)<22)items.push({fx:d.x+(onCounter(d)?.02:-.02)+Math.min(i,900)*1e-5,fy:d.y,z:d.z,litter:d})}); // later ones on top; // just behind whoever stands on it
   for(const d of DECOR.values())if(Math.abs(d.x-player.x)<20&&Math.abs(d.y-player.y)<20)items.push({fx:d.x,fy:d.y,decor:d});
   for(const m of [ENTRY,EXIT])if(Math.abs(m.x-player.x)<20&&Math.abs(m.y-player.y)<20)items.push({fx:m.x,fy:m.y,mouth:m});
-  if(room===ALEHOUSE)items.push({fx:TURRET.x-1.3,fy:TURRET.y-1.3,z:player.z,arch:1}); // the way in to the turret stair
   if(!player.z&&flat(player,TRAP)<20)items.push({fx:TRAP.x-.35,fy:TRAP.y-.35,trap:1}); // under whoever stands on it
   if(inCellar(player.x,player.y))for(const o of CELLAR_FLAT)items.push({fx:o.x-.5,fy:o.y-.5,lying:o});
+  if(room===ALEHOUSE&&player.z<=ATTIC)items.push({fx:TURRET.x-1.3,fy:TURRET.y-1.3,z:player.z,arch:1}); // the way in to the turret stair
   // a mouth covers the rock beside it, but never whoever stands in front of it
   const depth=e=>{if(e.mouth)return e.fx+e.fy+1.05;const d=e.fx+e.fy-(e.upper?e.below?.65:.6:0)-(e.hp<=0?.04:0)-(e.decor?.deep||0)+(climb&&e===player&&(player.z|0)===climb.low?.9:0); // the dead lie under anything on their tile
     const front=!e.tile&&[ENTRY,EXIT].find(m=>e.fy>m.y+.5&&Math.abs(e.fx-m.x)<3&&e.fy<m.y+3);return front?Math.max(d,front.x+front.y+1.06):d};
@@ -4476,18 +4773,27 @@ function draw(){
   let order=addRoofs(shown);veilTowers();
   for(const {b:room} of TOWERS){ // a tall building stands up in front of all that lies behind it, other roofs and trees included
     const back=e=>{const [l,t,r,b]=e.roof?e.roof.b:[e.fx,e.fy,e.fx,e.fy];return r<room[0]-.5&&t<=room[3]+.5||b<room[1]-.5&&l<=room[2]+.5};
-    order=[...order.filter(back),...(player.z===ATTIC&&room===ALEHOUSE?[{attic:1}]:[]),...order.filter(e=>!back(e))]}
+    order=[...order.filter(back),...(player.z>=ATTIC&&room===ALEHOUSE?[{attic:1}]:[]),...order.filter(e=>!back(e))]}
+  if(player.z>=ATTIC&&!upTurret(player)&&room===ALEHOUSE){ // in the roof: its far walls, the windows cut into them, and from the loft the whole floor below, before all else
+    const far=e=>e.tile&&within({x:e.fx,y:e.fy},room)&&(e.fx===room[0]||e.fy===room[1]),below=e=>player.z===LOFT&&e.below,
+      under=[...order.filter(far),{dormers:1},...order.filter(below)];
+    order=order.filter(e=>!far(e)&&!below(e));order.splice(order.findIndex(e=>e.attic)+1,0,...under)}
   { // the turret: after the house it stands on, before whatever is in front of it; and round those who are up in it
     const aloft=e=>upTurret(e)||e===player&&!!climb?.spiral||room===ALEHOUSE&&!e.tile&&!e.roof&&!e.upper&&!e.decor&&!e.arch&&!e.mouth // or stands on the stair landing, past the arch
         &&Math.abs(e.fx-SPIRAL.x)<.75&&Math.abs(e.fy-SPIRAL.y)<.75&&e.fx+e.fy>SPIRAL.x+SPIRAL.y-.6,ahead=e=>!e.roof&&!aloft(e)&&!(e.tile&&towerAt(e.fx,e.fy))&&(e.fx>TURRET.x+.5||e.fy>TURRET.y+.5)&&e.fx+e.fy>TURRET.x+TURRET.y;
-    order=[...order.filter(e=>!aloft(e)&&!ahead(e)),{turret:'back'},...order.filter(aloft),...(player.z>ATTIC||room===ALEHOUSE?[{turret:'front'}]:[]),...order.filter(ahead)]}
+    order=[...order.filter(e=>!aloft(e)&&!ahead(e)),{turret:'back'},...order.filter(aloft),...(upTurret(player)||room===ALEHOUSE?[{turret:'front'}]:[]),...order.filter(ahead)]}
   for(const e of order){
     if(e.turret){drawTurret(e.turret);continue}
     if(e.arch){stairArch();continue}
     if(e.attic){atticRoof();continue}
+    if(e.dormers){atticDormers();continue}
+    if(e.beam){daybeam(e.beam);continue}
     if(e.roof){drawRoof(e.roof);continue}
     if(e.tile){prop(e.fx,e.fy);continue}
-    if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-floorAt(player.z-(e.below?1:0))-13,50,26);continue}
+    if(e.upper){const [a,b]=iso(e.fx,e.fy);g.drawImage(TILES.b[wrap(e.fy,P)*P+wrap(e.fx,P)],a-25,b-levelOf(player.z-(e.below?1:0))-13,50,26);
+      if(player.z===LOFT&&!e.below&&room===ALEHOUSE){const h=b-levelOf(LOFT),face=(p,q,c)=>poly([p,q,[q[0],q[1]+8],[p[0],p[1]+8]],c,'#17110b',.8); // the joists, along the near edges
+        if(!inLoft(e.fx,e.fy+1))face([a-24,h],[a,h+12],'#6b4626');if(!inLoft(e.fx+1,e.fy))face([a,h+12],[a+24,h],'#4f3219')}
+      continue}
     if(e.decor){drawDecor(e.decor);continue}
     if(e.trap){drawTrap();continue}
     if(e.lying){drawLying(e.lying);continue}
@@ -4508,7 +4814,7 @@ function draw(){
   if(player.y>=120&&!inCellar(player.x,player.y)){const [a,b]=iso(player.fx,player.fy),r=g.createRadialGradient(a,b-20,50,a,b-20,260);
     r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,.94)');g.fillStyle=r;g.fillRect(0,0,VW,VH)}
   drawShots();
-  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=floorAt(player.z);text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
+  for(const f of floats){let [x,y]=iso(f.x,f.y);y-=levelOf(player.z);text(f.t,x,y-68-(1-f.life)*25,f.c,'CL'.includes(f.t[0])?19:16)}
   nameLitter();
   minimap();
   if(player.hp<=0){
@@ -4556,8 +4862,9 @@ function hud(){
 }
 
 cv.addEventListener('dblclick',ev=>{
-  if(player.hp<=0||player.z)return;
+  if(player.hp<=0||player.z&&!inRooms())return;
   const r=cv.getBoundingClientRect(),mx=(ev.clientX-r.left-cv.clientLeft)*VW/cv.clientWidth,my=(ev.clientY-r.top-cv.clientTop)*VH/cv.clientHeight;
+  if(player.z){for(const d of LEVELS[player.z].values())if(d.ale==='door'){const [a,b]=iso(d.x,d.y),y=b-levelOf(player.z);if(Math.abs(mx-a)<18&&my>y-38&&my<y+12){useInner(d.x,d.y);return}}return}
   const sign=signAt(mx,my);if(sign){readSign(sign);return}
   let best=null,d=1e9;
   for(let y=player.y-6;y<=player.y+6;y++)for(let x=player.x-6;x<=player.x+6;x++){
@@ -4579,12 +4886,16 @@ cv.addEventListener('click',ev=>{
   const bodies=ents.filter(e=>e!==player&&e.hp<=0&&e.loot&&!roofed(e)).map(e=>{const [x,y]=iso(e.fx,e.fy);return{e,d:Math.hypot(mx-x,(my-y)*1.8)}}).filter(o=>o.d<30).sort((a,b)=>a.d-b.d);
   if(bodies.length&&!alive().some(e=>e!==player&&e.x===tx&&e.y===ty)){
     if(flat(player,bodies[0].e)<=1.5)showBody(bodies[0].e);else log('You need to stand beside the body to search it.');return}
+  if(player.z){ // upstairs, a trunk, drawer unit or sacks is picked by its picture
     const hit=stores(player.z|0).map(c=>{const [x,y]=iso(c.x,c.y-(c.long?.5:0));return{c,d:Math.hypot(mx-x,(my-(y-levelOf(c.z)-(c.long?28:9)))*(c.long?.7:1.3))}}).filter(o=>o.d<(o.c.long?30:20)).sort((a,b)=>a.d-b.d)[0];
     if(hit){if(openBox!==hit.c)useChest(hit.c);return}}
+  // the trapdoor: its boards, or the lid standing open
+  if(!player.z&&!roofed(TRAP)){const [x,y]=iso(TRAP.x,TRAP.y);
+    if(tx===TRAP.x&&ty===TRAP.y||trapOpen()&&mx>x-30&&mx<x+4&&my>y-38&&my<y+4){if(ev.detail<2)useTrap();return}}
   // the chest is picked by its picture
   const box=chests().filter(c=>{if(roofed(c)||player.z)return false;const [x,y]=iso(c.x,c.y);return Math.abs(mx-x)<(c.relic?22:18)&&my>y-(c.relic?32:24)&&my<y+10}).sort((a,b)=>(b.x+b.y)-(a.x+a.y))[0];
   if(box){if(openBox!==box)useChest(box);return} // the second click of a double-click must not shut it again
-  const hit=alive().filter(e=>e!==player&&dist(e,player)<22&&!roofed(e)).find(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-floorAt(e.z);return Math.abs(mx-x)<13&&my>y-56&&my<y+6||e.x===tx&&e.y===ty});
+  const hit=alive().filter(e=>e!==player&&dist(e,player)<22&&!roofed(e)).find(e=>{const [x,y0]=iso(e.fx,e.fy),y=y0-levelOf(e.z);return Math.abs(mx-x)<13&&my>y-56&&my<y+6||e.x===tx&&e.y===ty});
   if(hit){
     if(!attack&&hit===nearSeller()){if(trading!==hit&&talking!==hit)talkTo(hit);return}
     target=hit;fray(`You target ${hit.name}.`);
