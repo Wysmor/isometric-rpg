@@ -305,10 +305,9 @@ const SMITHY=BUILDINGS[5],SHED=[25+PAD,24,29+PAD,26],YARD=[25+PAD,23,30+PAD,31];
 const BAKERY=BUILDINGS[0],KITCHEN=[38+PAD,54,44+PAD,62];
 const BAKER_ROUND=[{x:33+PAD,y:60,dir:6,job:'knead',time:18},{x:31+PAD,y:60,dir:4,job:'peel',time:9},{x:33+PAD,y:60,dir:6,job:'knead',time:14},{x:31+PAD,y:61,dir:4,job:'peel',time:9}], // where each works, which way he faces, at what, and for how many seconds
   COOK_ROUND=[{x:38+PAD,y:58,dir:0,job:'crank',time:20},{x:41+PAD,y:58,dir:0,stir:1,time:13}];
-// The ale house: where its keeper stands, and its stairs. The flights take turns: one along the back wall, the next across the open floor
-const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},ATTIC=6, // the floors: 0 the ground, 1 the bedrooms, 2 to 5 empty, 6 the attic
-  FLIGHTS=[{foot:{x:49+PAD,y:41},head:{x:53+PAD,y:41}},{foot:{x:48+PAD,y:47},head:{x:52+PAD,y:47}}],
-  flightUp=z=>z<ATTIC?FLIGHTS[z%2]:null,flightDown=z=>z>ATTIC?null:z>0?FLIGHTS[(z-1)%2]:null, // the stairs that lead up from a floor, and down from it
+// The ale house: where its keeper stands. The floors up to the attic are reached by the stone stair in the turret; only the loft has a wooden flight of its own
+// The town guard's beat: from the ale house door, up the road to the main street, along it and north to the armoury door, then back
+const GUARD_ROUND=[[91,39,6,5],[91,36,6,0],[89,36,6,0],[89,31,2,5],[89,36,2,0],[91,36,2,0]].map(([x,y,dir,time])=>({x,y,dir,time}));
 const ALEHOUSE=BUILDINGS[4],ALEWIFE={x:41+PAD,y:46},ATTIC=4, // the floors: 0 the ground, 1 the bedrooms, 2 and 3 empty, 4 the attic
   LOFT=ATTIC+1,LOFT_FLIGHT={foot:{x:47+PAD,y:44},head:{x:51+PAD,y:44}}, // 5: a second floor up in the roof, over the attic, with its own stair
   flightUp=z=>z===ATTIC?LOFT_FLIGHT:null,flightDown=z=>z===LOFT?LOFT_FLIGHT:null, // the wooden stair that leads up from a floor, and down from it
@@ -430,13 +429,13 @@ let ents,player,target,attack,protect,weapon,floats,goal,last=0;
 // DEX: chance to avoid attacks, and 1 armour class for every 2 points
 // INT: stamina; later, how often spells succeed and how hard they hit
 // CON: 7 health a point, health regeneration, stamina
-const BODY={You:12,Merchant:22,Alchemist:20,Baker:24,Cook:24,Alewife:22,Blacksmith:34,'Blacksmith\'s Apprentice':20,Goblin:26,'Goblin Scout':30,'Orc Brute':16,Skeleton:24,'Skeleton Archer':20,Mummy:180}; // health before constitution
+const BODY={'Town Guard':40,You:12,Merchant:22,Alchemist:20,Baker:24,Cook:24,Alewife:22,Blacksmith:34,'Blacksmith\'s Apprentice':20,Goblin:26,'Goblin Scout':30,'Orc Brute':16,Skeleton:24,'Skeleton Archer':20,Mummy:180}; // health before constitution
 const CRIT_CHANCE=8;
 const might=e=>Math.floor((e.str-10)/2); // damage added to every blow and arrow
 const hitChance=(a,d,acc)=>acc+(a.str-d.dex)*2;
 const capacity=()=>40+player.str*6;
 // ---- Levels: kills give experience; each level heals you and gives points to spend on stats ----
-const KIND={'Goblin Scout':{level:1,xp:20},Goblin:{level:2,xp:25},Skeleton:{level:3,xp:35},'Skeleton Archer':{level:3,xp:40},'Orc Brute':{level:5,xp:80},Mummy:{level:10,xp:350}},
+const KIND={'Town Guard':{level:15,xp:500},'Goblin Scout':{level:1,xp:20},Goblin:{level:2,xp:25},Skeleton:{level:3,xp:35},'Skeleton Archer':{level:3,xp:40},'Orc Brute':{level:5,xp:80},Mummy:{level:10,xp:350}},
   NEXT_LEVEL=[100,130,170,220,290,380,490,640,830], // experience needed to leave level 1, 2, 3 ... 9
   TOP_LEVEL=NEXT_LEVEL.length+1,POINTS=2,RETURNS=180; // RETURNS: seconds before a slain foe is back at its post
 // tougher foes are worth 10% more a level; those more than one level beneath you lose 8% a level, down to 30%
@@ -472,7 +471,7 @@ function comeBack(dt){
   for(const q of waiting){ // they return to where they first stood, never within sight of you
     const [x,y]=q.foe.home;q.t+=dt;
     if(q.t<(q.foe.rest||RETURNS)||flat(player,{x,y})<20||occupied(x,y,q.foe))continue;
-    q.back=true;ents.push(Object.assign(q.foe,{x,y,fx:x,fy:y,hp:q.foe.max,sta:q.foe.sm,cd:0,atk:0,hurt:0,flash:0,path:[],strike:null,loot:null,alert:false,shot:false,angry:false,close:false},q.foe.arrows==null?null:{arrows:QUIVER}));
+    q.back=true;ents.push(Object.assign(q.foe,{x,y,fx:x,fy:y,hp:q.foe.max,sta:q.foe.sm,cd:0,atk:0,hurt:0,flash:0,path:[],strike:null,loot:null,alert:false,shot:false,angry:false,close:false,foe:null,quarry:null,marked:null,called:false,running:false,alarm:0,noway:0,dealt:0},q.foe.arrows==null?null:{arrows:QUIVER}));
   }
   waiting=waiting.filter(q=>!q.back);
   for(const e of ents){
@@ -501,7 +500,8 @@ function reset(){
     make('Cook',COOK_ROUND[0].x,COOK_ROUND[0].y,'neutral',11,11,10,10,'#e0c136',{dir:0,face:0,home:[COOK_ROUND[0].x,COOK_ROUND[0].y],w:{min:2,max:5,speed:2,cost:3,acc:62}}),
     make('Alewife',ALEWIFE.x,ALEWIFE.y,'neutral',10,11,11,10,'#e0c136',{dir:0,face:0,home:[ALEWIFE.x,ALEWIFE.y],w:{min:2,max:4,speed:2,cost:3,acc:62}}),
     make('Blacksmith',SMITH.x,SMITH.y,'neutral',17,9,10,15,'#e0c136',{dir:0,face:0,home:[SMITH.x,SMITH.y],w:{min:5,max:10,speed:2.4,cost:5,acc:66}}),
-    make('Blacksmith\'s Apprentice',APPRENTICE.x,APPRENTICE.y,'neutral',11,11,9,9,'#e0c136',{dir:2,face:2,home:[APPRENTICE.x,APPRENTICE.y],w:{min:2,max:4,speed:2,cost:3,acc:62}})]; // face: the way he looks when nobody needs him
+    make('Blacksmith\'s Apprentice',APPRENTICE.x,APPRENTICE.y,'neutral',11,11,9,9,'#e0c136',{dir:2,face:2,home:[APPRENTICE.x,APPRENTICE.y],w:{min:2,max:4,speed:2,cost:3,acc:62}}),
+    make('Town Guard',GUARD_ROUND[0].x,GUARD_ROUND[0].y,'neutral',22,18,14,24,'#e0c136',{dir:6,home:[GUARD_ROUND[0].x,GUARD_ROUND[0].y],w:{min:9,max:14,speed:2,cost:4,acc:78}})]; // face: the way he looks when nobody needs him
   let seed=7;const r=n=>(seed=(seed*48271)%2147483647)%n;
   const foes=(n,name,str,dex,int,con,w,ok)=>{for(let i=0,t=0;i<n&&t<20000;t++){const x=r(SRC)+PAD,y=r(H); // foes keep to the mainland
     if(!ok(x,y)||ents.some(e=>Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<5))continue;
@@ -517,6 +517,8 @@ function reset(){
   });
   foes(10,'Orc Brute',15,8,5,12,{min:6,max:11,speed:2.8,cost:7,acc:52},(x,y)=>wild(x,y)&&Math.hypot(x-74-PAD,y-73)<28&&
     !ents.some(e=>e.name==='Orc Brute'&&Math.hypot(e.x-x,e.y-y)<8)); // far enough apart to fight one at a time
+  { // the one that would start within the guard's alarm zone, south of the ale house, is moved farther out
+    const o=ents.find(e=>e.name==='Orc Brute'&&e.x===52+PAD&&e.y===62);if(o){Object.assign(o,{x:46+PAD,y:71,fx:46+PAD,fy:71});if(o.home)o.home=[o.x,o.y]} }
   foes(9,'Skeleton',12,10,6,8,{min:3,max:8,speed:2,cost:4,acc:64},(x,y)=>at(x,y)==='c'&&Math.hypot(x-EXIT.x,y-EXIT.y)>9);
   foes(1,'Skeleton Archer',12,12,6,7,{min:2,max:5,speed:1.8,cost:4,acc:62},(x,y)=>at(x,y)==='c'&&Math.abs(Math.hypot(x-EXIT.x,y-EXIT.y)-20)<8); // w: the dagger he draws when you are too close to shoot
   for(const e of ents)if(e.name==='Skeleton Archer')e.arrows=QUIVER;
@@ -1334,13 +1336,13 @@ function tend(e,dt){
 }
 // ---- The baker's and the cook's day: from one task to the next, walking between them ----
 const JOB_FRAMES=16,jobFrame=()=>(performance.now()/2000%1)*JOB_FRAMES|0;
-function dayRound(e,dt,stops){
+function dayRound(e,dt,stops,reach=2500){ // reach: how far afield a way back is looked for
   if(trading===e||talking===e){e.path=[];if(!moving(e)){e.stirring=false;e.job=null;turn(e,player.x-e.x,player.y-e.y)}return}
   if(moving(e)||e.path.length)return;
   const s=stops[e.stop=(e.stop||0)%stops.length];
   if(e.x!==s.x||e.y!==s.y){
     e.stirring=false;e.job=null;if((e.wait=(e.wait||0)-dt)>0)return;
-    const p=findPath(e,(x,y)=>x===s.x&&y===s.y,2500);if(p)e.path=p;else{e.wait=1.5;e.stop++} // someone is in the way: on to the next thing
+    const p=findPath(e,(x,y)=>x===s.x&&y===s.y,reach);if(p)e.path=p;else{e.wait=1.5;e.stop++} // someone is in the way: on to the next thing
     return}
   e.dir=s.dir;e.job=s.job||null;e.stirring=!!s.stir;
   if((e.left=(e.left??s.time)-dt)<=0){e.stop++;e.left=undefined}
@@ -1355,11 +1357,46 @@ function ply(e,dt){
 const moving=e=>e.fx!==e.x||e.fy!==e.y;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
+// ---- The guard goes for any hostile within GUARD_SIGHT tiles of him, and whoever he engages turns to fight him ----
+const GUARD_SIGHT=15;
+function chase(e,o,limit){ // close on o, or strike if beside it; false if there is no way to it
+  if(flat(e,o)>1){const p=findPath(e,(x,y)=>flat({x,y},o)===1,limit);e.path=p?p.slice(0,1):[];return !!p}
+  e.path=[];if(!e.cd&&!moving(o))swing(e,o,e.w);return true;
+}
+// He keeps within LEASH tiles of the settlement. Only a foe he has already struck can draw him further, and only until it is dead
+const LEASH=15,TOWN=[...BUILDINGS,YARD,KITCHEN].reduce(([l,t,r,b],[x0,y0,x1,y1])=>[Math.min(l,x0),Math.min(t,y0),Math.max(r,x1),Math.max(b,y1)],[Infinity,Infinity,-Infinity,-Infinity]), // its rough boundary
+  fromTown=e=>Math.hypot(Math.max(TOWN[0]-e.x,0,e.x-TOWN[2]),Math.max(TOWN[1]-e.y,0,e.y-TOWN[3])),nearTown=e=>fromTown(e)<=LEASH,
+  onYou=o=>o.alert&&player.hp>0&&flat(o,player)<=(o.arrows?RANGE.max:1); // it is fighting you: beside you, or shooting
+// The alarm: a foe within ALARM.zone tiles of the settlement is his business. Within ALARM.near of him he goes at once;
+// farther off, word reaches him after ALARM.delay seconds, unless it has drawn off again by then
+const ALARM={zone:5,near:20,delay:15};
+function watch(g,dt){
+  for(const o of ents){
+    if(o.kind!=='hostile')continue;
+    if(o.noway>0)o.noway-=dt; // no way to it just now: he tries again shortly
+    if(o.hp<=0||!nearTown(o))o.called=false;
+    if(o.hp<=0||fromTown(o)>ALARM.zone){o.alarm=0;continue}
+    if(dist(g,o)<=ALARM.near||(o.alarm=(o.alarm||0)+dt)>=ALARM.delay)o.called=true;
+  }
+}
+function guardDuty(e){ // true while he is busy with a foe, and so not walking his beat. He runs to a foe and walks everywhere else
+  if(moving(e))return !!e.quarry;
+  if(e.marked&&e.marked.hp<=0)e.marked=null;
+  const inTown=nearTown(e),near=ents.filter(o=>o.kind==='hostile'&&o.hp>0&&o!==e.marked&&!(o.noway>0)&&(inTown?o.called||dist(e,o)<=GUARD_SIGHT&&nearTown(o):dist(e,o)<=GUARD_SIGHT&&onYou(o))).sort((a,b)=>flat(e,a)-flat(e,b));
+  for(const o of e.marked?[e.marked,...near]:near){ // the one he has struck comes first, wherever it goes
+    if(chase(e,o,20000)){e.running=e.path.length>0;e.quarry=o;e.alert=true;e.job=null;e.stirring=false;if(flat(e,o)<=1)o.foe=e;return true}
+    o.noway=3;if(o===e.marked)e.marked=null;
+  }
+  e.running=false;
+  if(e.quarry){e.quarry=null;e.alert=false;e.path=[];e.left=e.wait=undefined}
+  return false;
+}
 function swing(a,d,w){
   if(tooWinded(a,w.cost))return; // too winded: wait for stamina
   const S=FIGHT[styleOf(a.look||a.name,weaponOf(a))];
   a.sta=Math.max(0,a.sta-w.cost);a.cd=w.speed;a.atk=a.atkDur=S.dur;turn(a,d.x-a.x,d.y-a.y);
-  if(d.kind==='neutral'&&!d.angry){d.angry=true;fray(`The ${d.name} turns on you!`)}
+  if(a===player&&d.kind==='neutral'&&!d.angry){d.angry=true;fray(`The ${d.name} turns on you!`)}
+  if(a.name==='Town Guard'&&d.kind==='hostile'){d.foe=a;a.marked=d}
   d.alert=true;
   a.strike={at:S.dur*(1-S.hit),run:()=>land(a,d,w)};
 }
@@ -1440,7 +1477,9 @@ function land(a,d,w){
 function wound(a,d,n,crit){
   const you=a===player,who=you?'You':a.name,whom=d===player?'you':d.name;
   const put=(t,c)=>floats.push({x:d.fx,y:d.fy,t,c,life:1});
+  if(you)d.foe=null; // your blow draws it off the guard
   const full=n;if(d===player)n=Math.max(1,Math.floor(n*(1-softened())+Math.random())); // rounded up or down by chance, so every point of armour class counts
+  if(you)d.dealt=(d.dealt||0)+Math.min(n,d.hp); // how much of its health you have taken yourself
   d.hp=Math.max(0,d.hp-n);d.flash=.12;d.hurt=HURT_TIME;d.shove=[Math.sign(d.x-a.x),Math.sign(d.y-a.y)];
   if(!moving(d)&&!(d.atk>0)){const f=d===player&&attack&&target?.hp>0?target:a;turn(d,f.x-d.x,f.y-d.y)} // you keep facing the one you are fighting, whoever else hits you
   put(crit?'CRIT '+n:''+n,crit?'#ffd23e':d===player?'#ff6a5a':'#fff');
@@ -1450,6 +1489,7 @@ function wound(a,d,n,crit){
     if(d===target)target=null;
     if(d!==player){d.gone=0;if(d.home)waiting.push({foe:{...d},t:0});d.loot=rollLoot(d.name);log(!d.loot.some(Boolean)?'There is nothing on the body.':'Stand beside the body and press Space, or double-click it, to search it.')}
     if(you&&d!==player)gainXp(xpFor(d));
+    else if(a.name==='Town Guard'&&d.dealt>=d.max/2)gainXp(Math.round(xpFor(d)*.2)); // your share of the guard's kill
   }
 }
 function travel(x,y,msg){
@@ -1538,13 +1578,13 @@ function climbOn(dt){
   if(!climb)return;const p=player,{up,low,flight}=climb,to=up?flight.head:flight.foot,s=STROLL.speed*.7*dt,d=to.x-p.fx;
   p.dir=up?0:4;p.walked=(p.walked||0)+Math.min(s,Math.abs(d));p.coast=.1;
   const done=Math.abs(d)<=s;p.fx=done?to.x:p.fx+Math.sign(d)*s;
-  p.z=riseAt(p.fx)>STOREY/2?low+1:low; // half way, one floor gives way to the other
+  p.z=riseAt(p.fx)>flightRise(climb.flight)/2?low+1:low; // half way, one floor gives way to the other
   if(done)climb=null;
 }
 const RESPAWN=3.5;let deadFor=0;
 function respawn(){
   Object.assign(player,{hp:player.max,sta:player.sm,cd:0,atk:0,flash:0,dir:WAKE.dir,hurt:0,strike:null});
-  for(const e of ents){e.angry=false;e.cd=0;
+  for(const e of ents){e.angry=false;e.cd=0;e.marked=null;e.called=e.running=false;e.alarm=e.noway=0;
     if(e.kind==='neutral'&&e.hp>0){e.dir=e.face??TO_DOOR;if(e.home){[e.x,e.y]=[e.fx,e.fy]=e.home;e.brewing=e.stirring=e.forging=false;e.job=null;e.stop=0;e.left=undefined}} // the vendors are back at their desks
     // anything standing on the square is moved off it
     if(e!==player&&e.hp>0&&e.x===WAKE.x&&e.y===WAKE.y){e.x=e.fx=WAKE.x+2;e.y=e.fy=WAKE.y}}
@@ -1571,8 +1611,8 @@ function update(dt){
     e.cd=Math.max(0,e.cd-dt);
     e.hp=Math.min(e.max,e.hp+e.con*.03*dt);
     e.sta=laden&&e===player?0:Math.min(e.sm,e.sta+(1.5+e.con*.06)*dt);
-    if(e!==player&&dist(e,player)>(e.shot?23:20))continue;
-    let pace=e===player?STROLL.speed:1.8;
+    if(e!==player&&e.name!=='Town Guard'&&!e.foe&&dist(e,player)>(e.shot?23:20))continue; // the guard keeps watch however far off you are
+    let pace=e===player?STROLL.speed:e.running?SPRINT.speed:1.8;
     if(e===player&&wantsSprint()&&moving(e)){
       pace=SPRINT.speed;e.sta=Math.max(0,e.sta-(SPRINT.drain+1.5+e.con*.06)*dt); // the net loss is the drain
       if(e.sta<=0){spent=true;sprintOn=false}
@@ -1581,6 +1621,11 @@ function update(dt){
     if(e===player||player.hp<=0)continue;
     if(e.name==='Alchemist'&&!e.angry){tend(e,dt);continue}
     if(e.name==='Blacksmith'&&!e.angry){ply(e,dt);continue}
+    if(e.name==='Town Guard')watch(e,dt);
+    if(e.name==='Town Guard'&&!e.angry){if(!guardDuty(e))dayRound(e,dt,GUARD_ROUND,20000);continue}
+    if(e.foe){ // fighting the guard
+      if(e.foe.hp<=0||dist(e,e.foe)>8)e.foe=null;
+      else{if(!moving(e))chase(e,e.foe,500);continue}}
     if((e.name==='Baker'||e.name==='Cook')&&!e.angry){dayRound(e,dt,e.name==='Baker'?BAKER_ROUND:COOK_ROUND);continue}
     if((e.name==='Merchant'||e.name==='Alewife'||e.name==='Blacksmith\'s Apprentice')&&!e.angry){if(trading===e||talking===e)turn(e,player.x-e.x,player.y-e.y);else e.dir=e.face??TO_DOOR;continue}
     if(dist(e,player)>(e.shot?22:12)){e.alert=e.shot=false;continue}
@@ -1590,8 +1635,8 @@ function update(dt){
     if(moving(e)||archer&&bowman(e))continue;
     if(dist(e,player)>1){
       const p=findPath(e,(x,y)=>dist({x,y},player)===1,e.shot?2500:500);
-      e.path=p?p.slice(0,1):[];
-    }else{e.path=[];if(!e.cd&&!moving(player))swing(e,player,e.w)}
+      e.path=p?p.slice(0,1):[];if(e.name==='Town Guard')e.running=!!p; // roused against you, he runs you down
+    }else{e.path=[];e.running=false;if(!e.cd&&!moving(player))swing(e,player,e.w)}
   }
   // Cave mouth and the way back out
   if(!moving(player)){
@@ -1673,6 +1718,11 @@ function style(dur,hit,ready,moves,extra){
   return Object.assign({dur,hit,keys:[R,...moves.map(m=>key(R,m)),key(R,{t:1})]},extra);
 }
 const FIGHT={
+  // spear and shield: drawn back level at the hip, then driven straight in
+  thrust:style(.7,.55,{drop:1.6,lf:4.4,rf:-3.8,rh:[4.6,1,-8],lh:[-3,7,-4],tilt:.12},[
+    {t:.34,tw:-.7,push:-2,drop:2,rh:[5,-4.5,-6.5],tilt:.08},
+    {t:.55,tw:.55,push:4.2,lean:3.6,drop:2.4,lf:6.5,rh:[1.6,11.5,-5],tilt:.02},
+    {t:.72,tw:.4,push:3,lean:2.8,lf:6,rh:[2,9.5,-5.5],tilt:.05}]),
   punch:style(.6,.52,{rh:[2.3,5.3,1.5],lh:[-2,8.8,1.2]},[
     {t:.3,tw:-.85,push:-2,lean:-.4,drop:2.2,rh:[6.6,-3.8,-1.5],lh:[-1.4,8.4,1.6]},
     {t:.52,tw:.65,push:4.2,lean:3.6,drop:2.4,lf:6.5,rf:-4.5,rh:[-.3,13,.6],lh:[-4,2.5,-.5]},
@@ -1803,7 +1853,7 @@ Object.assign(FIGHT,{
     {t:.5,drop:2.8,push:7,lean:7.6,tw:.7,lf:7.5,rf:-4,rh:[-.4,12.8,0],lh:[-2.4,3,-6]},
     {t:.66,drop:4.6,push:3,lean:5.6,tw:-.55,lf:6,rh:[1.6,6,-5],lh:[-.6,11.6,-2]}],{knees:1.6,jerk:9},.55,.5)});
 const TEMPER={ember:'rage',orc:'brute',lizard:'rept'}; // races with fighting moves of their own
-const styleOf=(name,weap)=>({Goblin:'stab','Goblin Scout':'jab','Orc Brute':'overhead',Mummy:'overhead',Skeleton:'sweep'})[name]||(weap==='bow'?'bow':name==='Skeleton Archer'?'sweep':weap==='none'&&FIGHT['u_'+name.split('-')[0]]?'u_'+name.split('-')[0]:(TEMPER[name.split('-')[0]]||'')+(weap==='none'?'punch':weap==='broad'?'heavy':'slash'));
+const styleOf=(name,weap)=>({'Town Guard':'thrust',Goblin:'stab','Goblin Scout':'jab','Orc Brute':'overhead',Mummy:'overhead',Skeleton:'sweep'})[name]||(weap==='bow'?'bow':name==='Skeleton Archer'?'sweep':weap==='none'&&FIGHT['u_'+name.split('-')[0]]?'u_'+name.split('-')[0]:(TEMPER[name.split('-')[0]]||'')+(weap==='none'?'punch':weap==='broad'?'heavy':'slash'));
 // how each body takes a blow: thrown back, lean, twist, crouch, head snap, limbs flung wide, rattle
 const HURT={
   person:{push:-3,lean:-3.6,tw:.45,drop:1.6,head:-1.6,fling:1,rattle:0},
@@ -1921,6 +1971,11 @@ LOOKS['Skeleton Archer']=Object.assign({},LOOKS.Skeleton,{hood:[74,58,50]});HURT
   const smith=LOOKS.Blacksmith=Object.assign({},LOOKS['human-m'],{hair:[40,34,32],skin:[178,120,90],s:1.05,hunch:.8,wide:1.12,muscle:1.14,brawn:.75,hero:.12,barrel:.17,jaw:1.16,beard:1,
     torso:[112,100,88],arms:[112,100,88],trim:[88,58,36],legs:[62,54,50],boots:[44,34,28],garb:'merchant'});
   delete smith.stubble;delete smith.bootTrim;
+  // the town guard: navy gambeson over mail, an open steel helmet with a nose bar, a mail coif, and a navy shield
+  const NAVY=[30,42,86],watch=LOOKS['Town Guard']=Object.assign({},LOOKS['human-m'],{s:1.08,wide:1.1,brawn:.65,
+    torso:NAVY,arms:NAVY,trim:[62,74,120],legs:[34,38,56],boots:[44,32,24],garb:'guard',helm:[168,176,188],coif:[128,134,144],
+    gloves:[72,48,30],shield:1,shieldCols:[NAVY,[46,62,116]]});
+  for(const k of ['bootTrim','longHair','mane'])delete watch[k];
   // his apprentice: young, lean and clean-shaven, in a newer apron
   const lad=LOOKS['Blacksmith\'s Apprentice']=Object.assign({},LOOKS['human-m'],{hair:[168,112,58],skin:[214,166,134],s:.97,brawn:.25,hero:.03,barrel:.07,jaw:.98,
     torso:[166,152,124],arms:[166,152,124],trim:[136,92,54],legs:[78,70,60],boots:[70,50,34],garb:'merchant'});
@@ -2270,6 +2325,12 @@ function render(name,weap,dir,pose,frame,fit){
             return v>0||z>39.5?null:v>-.12?K:z<30.3?sash:fem&&Math.abs(cs)>.8&&z<32.4?null:weave(z,k)},
           skirt:(z,cs,sn,k,e)=>z>28.8?sash:Math.abs(cs)>.93&&e<(fem?4.2:1.8)?null:e<.5?K:e>1&&e<1.5?sh(T,.72):weave(z,k),
           extras(){cap(at(29.5,Math.PI*.36,.3),add(at(29.5,Math.PI*.36,.5),[0,.2,-3.4]),.42,.3,sash,0,2)}}}
+      ,guard(){ // a deep navy gambeson, quilted in upright rows, over a mail shirt that shows at neck, wrists and below the hem
+        const mail=[138,144,154],ring=(z,k)=>sh(mail,odd(k,z)?1.12:.72),belt=[62,42,28],quilt=(k,z)=>sh(T,k%4===0?.62:rough(k,z));
+        return{hem:18.5,flare:.5,sleeve:'long',cuff:mail,bracer:mail,
+          cloth:(z,cs,sn,k)=>z>38.6?ring(z,k):z<30.4&&z>29?belt:quilt(k,z),
+          skirt:(z,cs,sn,k,e)=>e<2.6?ring(z,k):e<3.1?sh(T,.55):z>29&&z<30.4?belt:quilt(k,z),
+          extras(){ball(at(29.6,Math.PI/2,.25),.62,[190,194,202],140)}}}
     })[L.garb]();
     let TR=null; // the garment's outline, bottom to top; at(height, angle, how far off the cloth) finds a point on it
     const at=(z,a,o=0)=>{let i=0;while(i<TR.length-2&&z>TR[i+1][0])i++;const p=TR[i],q=TR[i+1],u=Math.max(0,Math.min(1,(z-p[0])/(q[0]-p[0]))),r=p.map((v,m)=>v+(q[m]-v)*u),
@@ -2489,12 +2550,13 @@ function render(name,weap,dir,pose,frame,fit){
   part('hood');if(L.hood){ell(hp(0,-.8,.9),3.1*HS,3.1*HS,3.1*HS,L.hood,0,2);loft([[hp(0,-1.6,0),3*HS,2*HS],[hp(0,-2,-4),3.8*HS,1.8*HS],[hp(0,-1.6,-7),3*HS,1.2*HS]],L.hood,0,2)}
   part('cap');if(L.cap){ell(hp(0,-.4,1.7),2.8*HS,2.95*HS,2.1*HS,L.cap,20,2);loft([[hp(0,-.3,1.1),2.95*HS,3.05*HS],[hp(0,-.3,1.7),2.9*HS,3*HS]],L.cap.map(c=>c*.7),0,2)}
   part('helm');if(L.helm){ell(hp(0,-.3,1.3),2.85*HS,3.05*HS,2.6*HS,L.helm,150);cap(hp(0,2.7,2.2),hp(0,3.1,-.6),.45,.38,L.helm,150);
-    loft([[hp(0,-1,0),2.8*HS,2.2*HS],[hp(0,-1.6,-3),2.7*HS,1.8*HS]],L.mail?L.torso:L.helm.map(c=>c*.8),0,1)}
+    loft([[hp(0,-1,0),2.8*HS,2.2*HS],[hp(0,-1.6,-3),2.7*HS,1.8*HS]],L.coif||(L.mail?L.torso:L.helm.map(c=>c*.8)),0,1)}
   // arms: left carries the shield, right the weapon
   const sx=4.75*W2*(L.female?.9:1+.05*brawn)*(1+(L.hero||0)),sh=[sx,lean*.75,37.1+bob-drop*.3],sw=walk?Math.sin(ph):0;
   const wd=(L.hips||0)*.7,le=[-(sx+1.35+wd*.6),lean*.7-sw*1.7,30.4+bob],lh=carry?[-(sx+1.3),lean*.6+3.9-sw*1.6,27+bob]:[-(sx+1.6+wd),lean*.8+1.2-sw*3.8,23.6+bob];
   let re=[sx+1.35+wd*.6,lean*.7+sw*1.7,30.4+bob],rh=[sx+1.55+wd,lean*.8+1.6+sw*3.8,24.6+bob],tilt=.75;
   let yaw=0;
+  if(held==='spear')tilt=1.5; // carried upright on the march
   warp=null;let ls=[-sh[0],sh[1],sh[2]],rs=sh;
   if(run){ // bent arms pumping against the legs; elves let theirs trail behind
     const arm=(d,amp)=>{const p=(cycle+(d>0?0:.5))%1-.9,th=-Math.cos(Math.PI*2*p)*amp-M.trail,fold=M.fold+(-Math.cos(Math.PI*2*(p-feel.drag))*amp-M.trail)*.45,s0=flow([d*sx,lean*.75,37.1+bob-drop*.3]);
@@ -2583,6 +2645,9 @@ function render(name,weap,dir,pose,frame,fit){
     const lead=[Math.sin(yaw)*Math.sin(tilt),Math.cos(yaw)*Math.sin(tilt),-Math.cos(tilt)],head=along(9.6);
     cap(along(-2.6),along(10.7),.45,.5,wood,0,2);cap(add(head,lead.map(e=>e*-2)),add(head,lead.map(e=>e*2.1)),1.05,1.2,[112,118,128],120);
     if(whack)for(const d of [-.4,.4])cap(add(lh,[d,-1.6,.3]),[d*.7,17,21.5],.24,.2,[92,96,104],90)}
+  else if(held==='spear'){ // an ash shaft, a leaf-shaped steel head and an iron butt
+    cap(along(-11),along(19),.42,.4,wood,0,2);cap(along(-12.2),along(-11),.3,.55,[92,96,102],90);
+    cap(along(18.2),along(19.6),.62,.62,[120,126,136],110);cap(along(19.4),along(21.8),.5,1.15,steel,190);cap(along(21.8),along(25.4),1.15,.1,steel,190)}
   else if(held==='club'){cap(along(-3),along(8),.6,.85,wood,0,2);cap(along(8),along(13),1.1,1.7,wood,0,2)}
   else if(held==='bow'){ // held in the left hand; the string follows the drawing hand
     const t=(frame+.5)/ATK_FRAMES,drawn=pose==='attack'&&t>.2&&t<.69,arc=[];
@@ -2625,7 +2690,7 @@ function render(name,weap,dir,pose,frame,fit){
     const c=carry?add(lh,[-1,.6,.6]):[0,y,32];
     const pt=(t,r)=>carry?[c[0]+Math.cos(t)*r*.55-.8,c[1]+Math.cos(t)*r*.45+.8,c[2]+Math.sin(t)*r]:back([c[0]+Math.cos(t)*r*.92,y,c[2]+Math.sin(t)*r]);
     const boss=carry?add(c,[-1.6,1.2,0]):back([0,y-1.4,32]);
-    for(let i=0;i<16;i++){const t=i*Math.PI/8,u=t+Math.PI/8;tri(boss,pt(t,5.9),pt(u,5.9),i%8<4?[112,36,34]:[138,118,78],25,2);cap(pt(t,5.9),pt(u,5.9),.45,.45,[128,132,140],120)}
+    for(let i=0;i<16;i++){const t=i*Math.PI/8,u=t+Math.PI/8;tri(boss,pt(t,5.9),pt(u,5.9),(L.shieldCols||[[112,36,34],[138,118,78]])[i%8<4?0:1],25,2);cap(pt(t,5.9),pt(u,5.9),.45,.45,[128,132,140],120)}
     ball(carry?add(c,[-1.7,1.3,0]):back([0,y-1.6,32]),1.15,[170,176,186],180)}
   if(item){ // small things the figure shows only as a dab of colour: x across, y towards the eye, z up
     show=true;const col=fit.col,dim=(c,v)=>c.map(e=>e*v);
@@ -2694,7 +2759,7 @@ function render(name,weap,dir,pose,frame,fit){
   if(!fit)sprites.set(key,out);return out;
 }
 const held_=()=>weapon==4?'bow':weapon==3||weapon==5?'sword':weapon==2?'broad':weapon==1?'dagger':'none';
-const weaponOf=e=>e.bones?'none':e===player?held_():e.name==='Orc Brute'?'axe':e.name==='Skeleton Archer'?(e.close||!e.arrows?'dagger':'bow'):e.name==='Alchemist'?(e.angry?'dagger':'none'):e.name==='Blacksmith'?'hammer':['Merchant','Baker','Cook','Alewife','Blacksmith\'s Apprentice','Mummy'].includes(e.name)?'none':'dagger';
+const weaponOf=e=>e.bones?'none':e===player?held_():e.name==='Town Guard'?'spear':e.name==='Orc Brute'?'axe':e.name==='Skeleton Archer'?(e.close||!e.arrows?'dagger':'bow'):e.name==='Alchemist'?(e.angry?'dagger':'none'):e.name==='Blacksmith'?'hammer':['Merchant','Baker','Cook','Alewife','Blacksmith\'s Apprentice','Mummy'].includes(e.name)?'none':'dagger';
 function figure(e){
   const alive_=e.hp>0,still=!moving(e)&&!(e.coast>0&&!(e.atk>0)&&!(e.hurt>0)),ready=alive_&&(e===player?attack:!!(e.alert||e.angry));
   // out of attack mode your weapon is put away ('~' marks it stowed)
@@ -2705,9 +2770,9 @@ function figure(e){
   else   if(alive_&&still&&e.atk>0){pose='attack';frame=Math.min(ATK_FRAMES-1,(1-e.atk/e.atkDur)*ATK_FRAMES|0)}
   else if(alive_&&still&&e.hurt>0){pose=ready?'hurtguard':'hurt';frame=Math.min(HURT_FRAMES-1,(1-e.hurt/HURT_TIME)*HURT_FRAMES|0)}
   else if(alive_&&!still){ // includes the frame where one step ends and the next has not begun
-    const run=e===player&&wantsSprint(),n=run?RUN_FRAMES:WALK_FRAMES,
-      cycle=run?(LOOKS[e.look].run||HUMAN_RUN).cycle*SPRINT.stride:e===player?(M||HUMAN_GAIT).cycle*STROLL.stride:M?M.cycle:1.2;
-    pose=(e===player&&attack?'guard':'')+(run?'run':'walk');frame=((e.walked||0)/cycle*n|0)%n;
+    const run=e===player?wantsSprint():!!e.running,n=run?RUN_FRAMES:WALK_FRAMES,
+      cycle=run?(LOOKS[e.look||e.name].run||HUMAN_RUN).cycle*SPRINT.stride:e===player?(M||HUMAN_GAIT).cycle*STROLL.stride:M?M.cycle:1.2;
+    pose=(e===player?attack:run)?'guard':'';pose+=(run?'run':'walk');frame=((e.walked||0)/cycle*n|0)%n;
   }else if(e.stirring&&!e.angry){pose='stir';frame=stirFrame()}
   else if(e.forging&&!e.angry){pose='hammer';frame=hammerFrame()}
   else if(e.job&&!e.angry){pose=e.job;frame=jobFrame()}
